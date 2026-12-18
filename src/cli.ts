@@ -227,7 +227,12 @@ function isDirectRun(): boolean {
 }
 
 if (isDirectRun()) {
-  main(process.argv.slice(2), { out: console.log, err: console.error }).then((code) => {
-    process.exitCode = code;
-  });
+  main(process.argv.slice(2), { out: console.log, err: console.error })
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((error: unknown) => {
+      console.error(`error: ${messageOf(error)}`);
+      process.exitCode = 1;
+    });
 }
