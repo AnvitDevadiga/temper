@@ -95,5 +95,5 @@ export async function revertStray(repoDir: string, allowedTestDir: string): Prom
   const allowed = resolve(repoDir, allowedTestDir);
   const strays = (await listChanges(repoDir)).filter((change) => !isWithin(allowed, resolve(repoDir, change.path)));
   for (const change of strays) await revert(repoDir, change);
-  return strays.map((change) => change.path).sort();
+  return strays.map((change) => change.path).sort((a, b) => a.localeCompare(b));
 }
