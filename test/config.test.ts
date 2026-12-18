@@ -66,6 +66,7 @@ describe("loadConfig", () => {
       tsconfig: "tsconfig.json",
       testTimeoutMs: 60000,
       crew: DEFAULT_CREW,
+      publish: null,
     });
   });
 
@@ -84,6 +85,7 @@ describe("loadConfig", () => {
       tsconfig: null,
       testTimeoutMs: 60000,
       crew: DEFAULT_CREW,
+      publish: null,
     });
   });
 
@@ -121,6 +123,50 @@ describe("loadConfig", () => {
 
   it("accepts an explicit null tsconfig", async () => {
     expect(loadConfig(await writeConfig(withTarget({ tsconfig: null }))).tsconfig).toBeNull();
+  });
+
+  it("reads a publish section and fills its defaults", async () => {
+    const path = await writeConfig({ ...withTarget({}), publish: { repo: "anvit/temper" } });
+    expect(loadConfig(path).publish).toEqual({
+      repo: "anvit/temper",
+      baseBranch: "main",
+      requiredCheck: "SonarQube",
+      checkTimeoutMin: 45,
+      pollSeconds: 30,
+      merge: true,
+      maxPulls: 100,
+    });
+  });
+
+  it("reads every publish field", async () => {
+    const publish = {
+      repo: "a.b/c-d",
+      baseBranch: "dev",
+      requiredCheck: "Sonar",
+      checkTimeoutMin: 5,
+      pollSeconds: 1,
+      merge: false,
+      maxPulls: 3,
+    };
+    expect(loadConfig(await writeConfig({ ...withTarget({}), publish })).publish).toEqual(publish);
+  });
+
+  const PUBLISH_VIOLATIONS: Array<[string, unknown, RegExp]> = [
+    ["a publish that is not an object", [], /publish must be an object/],
+    ["a publish without a repo", {}, /publish\.repo must be owner\/name/],
+    ["a repo without a slash", { repo: "temper" }, /publish\.repo must be owner\/name/],
+    ["a repo that is a URL", { repo: "https://github.com/a/b" }, /publish\.repo must be owner\/name/],
+    ["an empty baseBranch", { repo: "a/b", baseBranch: "" }, /publish\.baseBranch must be a non-empty string/],
+    ["an empty requiredCheck", { repo: "a/b", requiredCheck: "" }, /publish\.requiredCheck must be a non-empty string/],
+    ["a zero checkTimeoutMin", { repo: "a/b", checkTimeoutMin: 0 }, /publish\.checkTimeoutMin must be a positive integer/],
+    ["a fractional pollSeconds", { repo: "a/b", pollSeconds: 1.5 }, /publish\.pollSeconds must be a positive integer/],
+    ["a zero maxPulls", { repo: "a/b", maxPulls: 0 }, /publish\.maxPulls must be a positive integer/],
+    ["a merge that is not a boolean", { repo: "a/b", merge: "yes" }, /publish\.merge must be true or false/],
+  ];
+
+  it.each(PUBLISH_VIOLATIONS)("rejects %s", async (_name, publish, message) => {
+    const path = await writeConfig({ ...withTarget({}), publish });
+    expect(() => loadConfig(path)).toThrow(message);
   });
 
   const RULE_VIOLATIONS: Array<[string, Record<string, unknown>, RegExp]> = [

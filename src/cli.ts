@@ -8,11 +8,13 @@ import { type TemperConfig, loadConfig } from "./config.js";
 import { CrewBusyError, type CrewSummary, type StopReason, runCrew } from "./crew.js";
 import type { ExecResult } from "./exec.js";
 import { Ledger } from "./ledger.js";
+import { type PublishSummary, type PullRecord, runPublish } from "./publish.js";
 import { type RefereeOptions, judge, recover } from "./referee.js";
+import { buildReport, loadReportInput, resultSection } from "./report.js";
 import { RunLog, readLog } from "./runlog.js";
 import { createJestRunner } from "./runner-jest.js";
 import { type Check, installTooling, preflight, runScout } from "./scout.js";
-import type { Mutant } from "./types.js";
+import type { Mutant, MutationScore } from "./types.js";
 import { type WriterOptions, createWriter, writerPreflight } from "./writer.js";
 
 export interface Io {
@@ -37,6 +39,7 @@ export interface Deps {
   runCrew: typeof runCrew;
   createWriter: typeof createWriter;
   writerPreflight: typeof writerPreflight;
+  runPublish: typeof runPublish;
 }
 
 interface Flags {
@@ -47,6 +50,8 @@ interface Flags {
   runId: string | undefined;
   hours: string | undefined;
   maxMutants: string | undefined;
+  maxPrs: string | undefined;
+  out: string | undefined;
   fresh: boolean;
 }
 
@@ -55,6 +60,8 @@ type Handler = (flags: Flags, io: Io, deps: Deps) => Promise<number>;
 const DEFAULT_CONFIG = "temper.config.json";
 const LEDGER_FILE = "receipts.jsonl";
 const SCOUT_FILE = "scout.json";
+const AFTER_DIR = "after";
+const UNKNOWN_RUN = "unknown-run";
 const DEFAULT_RUN_ID = "manual";
 const LIST_LIMIT = 10;
 const USAGE_EXIT = 64;
@@ -80,10 +87,13 @@ const USAGE = [
   "  preflight          check the target repo, test runner and Stryker",
   "  install-tooling    install Stryker into the target repo",
   "  scout              run Stryker and rank surviving mutants",
+  "  rescore            run Stryker again into <stateDir>/after and score it",
+  "  report             write the morning report as markdown",
   "  judge              judge one test against one mutant",
   "  recover            restore a source file left mutated by an interrupted run",
   "  verify             check the receipt ledger's hash chain",
   "  run                run the crew: write, judge and record surviving mutants",
+  "  publish            open a pull request per proven test and merge it after the checks pass",
   "  status             show the last run, crew activity and the ledger",
   "  help               show this message",
   "",
@@ -96,6 +106,8 @@ const USAGE = [
   "  --new              start a new run id instead of resuming (run)",
   "  --hours <number>   stop after this many hours (run)",
   "  --max-mutants <n>  stop after this many mutants (run)",
+  "  --max-prs <n>      stop after this many pull requests (publish)",
+  "  --out <path>       report file (report)",
 ].join("\n");
 
 const OPTIONS = {
@@ -106,6 +118,8 @@ const OPTIONS = {
   "run-id": { type: "string" },
   hours: { type: "string" },
   "max-mutants": { type: "string" },
+  "max-prs": { type: "string" },
+  out: { type: "string" },
   new: { type: "boolean" },
 } as const;
 
@@ -119,6 +133,7 @@ const DEFAULT_DEPS: Deps = {
   runCrew,
   createWriter,
   writerPreflight,
+  runPublish,
 };
 
 function messageOf(error: unknown): string {
@@ -135,6 +150,8 @@ function parseFlags(args: string[]): Flags {
     runId: values["run-id"],
     hours: values.hours,
     maxMutants: values["max-mutants"],
+    maxPrs: values["max-prs"],
+    out: values.out,
     fresh: values.new ?? false,
   };
 }
@@ -178,20 +195,48 @@ const runInstall: Handler = async (flags, io, deps) => {
   return exec.exitCode === 0 && !exec.timedOut ? 0 : 1;
 };
 
-const runScoutCommand: Handler = async (flags, io, deps) => {
-  const config = loadConfig(configPath(flags));
+async function scoutPreflightPasses(config: TemperConfig, io: Io, deps: Deps): Promise<boolean> {
   const report = await deps.preflight(config);
   if (!report.ok) {
     for (const check of report.checks.filter((candidate) => candidate.status === "fail")) io.out(checkLine(check));
-    return 1;
   }
+  return report.ok;
+}
+
+function scoreLine(score: MutationScore): string {
+  return `mutation score ${score.score}% (${score.killed + score.timeout} of ${score.valid} caught)`;
+}
+
+const runScoutCommand: Handler = async (flags, io, deps) => {
+  const config = loadConfig(configPath(flags));
+  if (!(await scoutPreflightPasses(config, io, deps))) return 1;
   const result = await deps.runScout(config);
-  const { score } = result;
-  io.out(`mutation score ${score.score}% (${score.killed + score.timeout} of ${score.valid} caught)`);
+  io.out(scoreLine(result.score));
   io.out(`surviving mutants: ${result.ranked.length}`);
   for (const mutant of result.ranked.slice(0, LIST_LIMIT)) {
     io.out(`${mutant.id}  ${mutant.mutator}  ${mutant.file}:${mutant.start.line}`);
   }
+  return 0;
+};
+
+const runRescore: Handler = async (flags, io, deps) => {
+  const config = loadConfig(configPath(flags));
+  if (!(await scoutPreflightPasses(config, io, deps))) return 1;
+  const result = await deps.runScout({ ...config, stateDir: join(config.stateDir, AFTER_DIR) });
+  io.out(scoreLine(result.score));
+  io.out(`surviving mutants: ${result.ranked.length}`);
+  return 0;
+};
+
+const runReport: Handler = async (flags, io) => {
+  const config = loadConfig(configPath(flags));
+  const input = loadReportInput(config);
+  const markdown = buildReport(input);
+  const path = flags.out ?? join(config.runsDir, `${input.runId ?? UNKNOWN_RUN}-report.md`);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, markdown);
+  io.out(`report written to ${path}`);
+  for (const line of resultSection(markdown)) io.out(line);
   return 0;
 };
 
@@ -399,6 +444,56 @@ const runCrewCommand: Handler = async (flags, io, deps) => {
   }
 };
 
+function maxPullsFlag(flags: Flags): number | undefined {
+  const maxPulls = positiveNumber(flags.maxPrs, "--max-prs");
+  if (maxPulls !== undefined && !Number.isInteger(maxPulls)) throw new UsageError("--max-prs must be an integer");
+  return maxPulls;
+}
+
+function pullLine(record: PullRecord): string {
+  return `mutant ${record.mutantId}: ${record.state} ${record.url ?? "no pull request"} - ${record.detail}`;
+}
+
+function publishLines(summary: PublishSummary): string[] {
+  return [
+    `stop reason: ${summary.stopReason}`,
+    `merged: ${summary.merged}`,
+    `blocked: ${summary.blocked}`,
+    `errored: ${summary.errored}`,
+    `skipped: ${summary.skipped}`,
+    ...summary.records.map(pullLine),
+  ];
+}
+
+function publishExit(summary: PublishSummary): number {
+  if (summary.stopReason === "aborted") return SIGNAL_EXIT;
+  return summary.errored > 0 ? 1 : 0;
+}
+
+const runPublishCommand: Handler = async (flags, io, deps) => {
+  const maxPulls = maxPullsFlag(flags);
+  const config = loadConfig(configPath(flags));
+  if (config.publish === null) throw new Error("add a publish section to the config");
+  const run = readRunRecord(join(config.stateDir, RUN_FILE));
+  if (run === undefined) throw new Error("no run yet; run temper run first");
+  const controller = new AbortController();
+  const removeHandlers = installStopHandlers(controller, io);
+  try {
+    const summary = await deps.runPublish({
+      config,
+      log: new RunLog(join(config.runsDir, `${run.runId}.log`)),
+      ledger: new Ledger(join(config.stateDir, LEDGER_FILE)),
+      runId: run.runId,
+      signal: controller.signal,
+      maxPulls,
+    });
+    for (const line of publishLines(summary)) io.out(line);
+    return publishExit(summary);
+  } finally {
+    removeHandlers();
+  }
+};
+
 function lockPid(path: string): number | undefined {
   if (!existsSync(path)) return undefined;
   const pid = Number(readFileSync(path, "utf8").trim());
@@ -459,10 +554,13 @@ const COMMANDS = new Map<string, Handler>([
   ["preflight", runPreflight],
   ["install-tooling", runInstall],
   ["scout", runScoutCommand],
+  ["rescore", runRescore],
+  ["report", runReport],
   ["judge", runJudge],
   ["recover", runRecover],
   ["verify", runVerify],
   ["run", runCrewCommand],
+  ["publish", runPublishCommand],
   ["status", runStatus],
 ]);
 

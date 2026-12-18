@@ -116,6 +116,7 @@ function makeConfig(overrides: Partial<TemperConfig> = {}): TemperConfig {
         passEnv: [],
       },
     },
+    publish: null,
     ...overrides,
   };
 }

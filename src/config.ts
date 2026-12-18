@@ -12,6 +12,17 @@ export interface TemperConfig {
   tsconfig: string | null;
   testTimeoutMs: number;
   crew: CrewConfig;
+  publish: PublishConfig | null;
+}
+
+export interface PublishConfig {
+  repo: string;
+  baseBranch: string;
+  requiredCheck: string;
+  checkTimeoutMin: number;
+  pollSeconds: number;
+  merge: boolean;
+  maxPulls: number;
 }
 
 export interface CrewWriterConfig {
@@ -41,6 +52,12 @@ const DEFAULT_WRITER_COMMAND = "tirion";
 const DEFAULT_WRITER_PROVIDER = "claude_code";
 const DEFAULT_WRITER_MODEL = "claude-haiku-5-5";
 const DEFAULT_WRITER_TIMEOUT_SEC = 600;
+const DEFAULT_PUBLISH_BASE_BRANCH = "main";
+const DEFAULT_PUBLISH_CHECK = "SonarQube";
+const DEFAULT_PUBLISH_CHECK_TIMEOUT_MIN = 45;
+const DEFAULT_PUBLISH_POLL_SECONDS = 30;
+const DEFAULT_PUBLISH_MAX_PULLS = 100;
+const PUBLISH_REPO = /^[\w.-]+\/[\w.-]+$/;
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 type Dict = Record<string, unknown>;
@@ -185,6 +202,40 @@ function parseCrew(value: unknown): CrewConfig {
   };
 }
 
+function parseBoolean(value: unknown, what: string): boolean {
+  if (typeof value !== "boolean") throw new Error(`${what} must be true or false`);
+  return value;
+}
+
+function parsePublishRepo(value: unknown): string {
+  if (typeof value !== "string" || !PUBLISH_REPO.test(value)) throw new Error("publish.repo must be owner/name");
+  return value;
+}
+
+function parsePublish(value: unknown): PublishConfig | null {
+  if (value === undefined) return null;
+  const publish = requireDict(value, "publish");
+  return {
+    repo: parsePublishRepo(publish["repo"]),
+    baseBranch: withDefault(publish["baseBranch"], DEFAULT_PUBLISH_BASE_BRANCH, (v) =>
+      requireString(v, "publish.baseBranch"),
+    ),
+    requiredCheck: withDefault(publish["requiredCheck"], DEFAULT_PUBLISH_CHECK, (v) =>
+      requireString(v, "publish.requiredCheck"),
+    ),
+    checkTimeoutMin: withDefault(publish["checkTimeoutMin"], DEFAULT_PUBLISH_CHECK_TIMEOUT_MIN, (v) =>
+      parsePositiveInteger(v, "publish.checkTimeoutMin"),
+    ),
+    pollSeconds: withDefault(publish["pollSeconds"], DEFAULT_PUBLISH_POLL_SECONDS, (v) =>
+      parsePositiveInteger(v, "publish.pollSeconds"),
+    ),
+    merge: withDefault(publish["merge"], true, (v) => parseBoolean(v, "publish.merge")),
+    maxPulls: withDefault(publish["maxPulls"], DEFAULT_PUBLISH_MAX_PULLS, (v) =>
+      parsePositiveInteger(v, "publish.maxPulls"),
+    ),
+  };
+}
+
 export function loadConfig(filePath: string): TemperConfig {
   const raw = requireDict(readJson(filePath), "config");
   const target = requireDict(raw["target"], "target");
@@ -201,5 +252,6 @@ export function loadConfig(filePath: string): TemperConfig {
     tsconfig: parseTsconfig(target["tsconfig"]),
     testTimeoutMs: parseTimeout(target["testTimeoutMs"]),
     crew: parseCrew(raw["crew"]),
+    publish: parsePublish(raw["publish"]),
   };
 }

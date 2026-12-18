@@ -7,6 +7,7 @@ import { type Deps, type Io, main } from "../src/cli.js";
 import { CrewBusyError, type CrewSummary, type StopReason } from "../src/crew.js";
 import type { ExecResult } from "../src/exec.js";
 import { Ledger } from "../src/ledger.js";
+import type { PublishSummary, PullRecord } from "../src/publish.js";
 import type { Check, PreflightReport, ScoutResult } from "../src/scout.js";
 import type { Mutant, MutationScore, TestRunner, Verdict, VerdictKind } from "../src/types.js";
 import { issueVerdict } from "../src/verdict.js";
@@ -634,6 +635,172 @@ describe("cli", () => {
         exit.mockRestore();
       }
       expect(process.listenerCount("SIGINT")).toBe(listeners);
+    });
+  });
+
+  describe("publish", () => {
+    function publishSummary(overrides: Partial<PublishSummary> = {}): PublishSummary {
+      return { records: [], merged: 0, blocked: 0, errored: 0, skipped: 0, stopReason: "finished", ...overrides };
+    }
+
+    function pullRecord(overrides: Partial<PullRecord> = {}): PullRecord {
+      return {
+        mutantId: "m1",
+        testFile: "test/a.test.ts",
+        branch: "temper/m1",
+        prNumber: 7,
+        url: "https://github.com/o/r/pull/7",
+        state: "merged",
+        detail: "checks passed",
+        receiptSeq: 1,
+        ...overrides,
+      };
+    }
+
+    function withPublish(): void {
+      const raw = JSON.parse(readFileSync(configPath, "utf8")) as Record<string, unknown>;
+      writeFileSync(configPath, JSON.stringify({ ...raw, publish: { repo: "owner/repo" } }));
+    }
+
+    function writeRun(runId: string): void {
+      mkdirSync(stateDir, { recursive: true });
+      writeFileSync(join(stateDir, "run.json"), JSON.stringify({ runId, startedAt: NOW }));
+    }
+
+    function publishDeps(overrides: Partial<Deps> = {}): Partial<Deps> {
+      return { runPublish: async () => publishSummary(), ...overrides };
+    }
+
+    it("needs a publish section in the config", async () => {
+      writeRun("run-1");
+      const result = await run(cmd("publish"), publishDeps());
+      expect(result.code).toBe(1);
+      expect(result.err).toContain("error: add a publish section to the config");
+    });
+
+    it("needs a run before publishing and does not create one", async () => {
+      withPublish();
+      const result = await run(cmd("publish"), publishDeps());
+      expect(result.code).toBe(1);
+      expect(result.err).toContain("error: no run yet; run temper run first");
+      expect(existsSync(join(stateDir, "run.json"))).toBe(false);
+    });
+
+    it.each([
+      ["--max-prs=0", "--max-prs must be a positive number"],
+      ["--max-prs=abc", "--max-prs must be a positive number"],
+      ["--max-prs=2.5", "--max-prs must be an integer"],
+    ])("rejects %s with exit 64 before publishing", async (flag, message) => {
+      withPublish();
+      writeRun("run-1");
+      let called = false;
+      const result = await run(
+        cmd("publish", flag),
+        publishDeps({
+          runPublish: async () => {
+            called = true;
+            return publishSummary();
+          },
+        }),
+      );
+      expect(result.code).toBe(64);
+      expect(result.err).toContain(message);
+      expect(called).toBe(false);
+    });
+
+    it("prints the stop reason, the counts and one line per pull request", async () => {
+      withPublish();
+      writeRun("run-1");
+      const result = await run(
+        cmd("publish"),
+        publishDeps({
+          runPublish: async () =>
+            publishSummary({
+              merged: 1,
+              errored: 1,
+              skipped: 2,
+              records: [
+                pullRecord(),
+                pullRecord({ mutantId: "m2", state: "error", prNumber: null, url: null, detail: "boom" }),
+              ],
+            }),
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.out).toBe(
+        [
+          "stop reason: finished",
+          "merged: 1",
+          "blocked: 0",
+          "errored: 1",
+          "skipped: 2",
+          "mutant m1: merged https://github.com/o/r/pull/7 - checks passed",
+          "mutant m2: error no pull request - boom",
+        ].join("\n"),
+      );
+    });
+
+    it.each<[Partial<PublishSummary>, number]>([
+      [{ stopReason: "finished", errored: 0 }, 0],
+      [{ stopReason: "max_pulls", errored: 0 }, 0],
+      [{ stopReason: "finished", errored: 2 }, 1],
+      [{ stopReason: "aborted", errored: 0 }, 130],
+    ])("exits with %j as code %i", async (overrides, code) => {
+      withPublish();
+      writeRun("run-1");
+      const result = await run(cmd("publish"), publishDeps({ runPublish: async () => publishSummary(overrides) }));
+      expect(result.code).toBe(code);
+    });
+
+    it("passes --max-prs as maxPulls and writes to the run log", async () => {
+      withPublish();
+      writeRun("run-7");
+      const seen: { maxPulls?: number; runId?: string } = {};
+      const result = await run(
+        cmd("publish", "--max-prs", "3"),
+        publishDeps({
+          runPublish: async (options) => {
+            seen.maxPulls = options.maxPulls;
+            seen.runId = options.runId;
+            options.log.line("publish", "opened one pull request");
+            return publishSummary();
+          },
+        }),
+      );
+      expect(result.code).toBe(0);
+      expect(seen).toEqual({ maxPulls: 3, runId: "run-7" });
+      expect(readFileSync(join(dir, "runs", "run-7.log"), "utf8")).toContain("opened one pull request");
+    });
+
+    it("leaves maxPulls unset without --max-prs", async () => {
+      withPublish();
+      writeRun("run-1");
+      let maxPulls: number | undefined = 99;
+      await run(
+        cmd("publish"),
+        publishDeps({
+          runPublish: async (options) => {
+            maxPulls = options.maxPulls;
+            return publishSummary();
+          },
+        }),
+      );
+      expect(maxPulls).toBeUndefined();
+    });
+
+    it("reports a thrown publisher error with exit 1", async () => {
+      withPublish();
+      writeRun("run-1");
+      const result = await run(
+        cmd("publish"),
+        publishDeps({
+          runPublish: async () => {
+            throw new Error("origin is not github.com");
+          },
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.err).toBe("error: origin is not github.com");
     });
   });
 

@@ -23,9 +23,9 @@ Every verdict is written to a log where each entry contains the hash of the one 
 
 ## Status
 
-Working now: the Scout, the Writer, the Referee, and the overnight crew with crash recovery, all run from the command line.
+Working now: the Scout, the Writer, the Referee, the overnight crew with crash recovery, pull requests that merge only after their checks pass, and the morning report. All of it runs from the command line.
 
-In progress: pull requests gated by SonarQube, and the morning report.
+Tested so far: a real run on `cron-parser`, a kill with `kill -9` followed by a resume, and a real pull request merged on a fork after SonarQube and the other checks passed. The first full overnight run has not happened yet.
 
 ## Requirements
 
@@ -74,6 +74,15 @@ Create `temper.config.json`. Relative paths are resolved from this file.
       "timeoutSec": 600,
       "passEnv": []
     }
+  },
+  "publish": {
+    "repo": "AnvitDevadiga/cron-parser",
+    "baseBranch": "master",
+    "requiredCheck": "SonarQube",
+    "checkTimeoutMin": 45,
+    "pollSeconds": 30,
+    "merge": true,
+    "maxPulls": 100
   }
 }
 ```
@@ -81,6 +90,8 @@ Create `temper.config.json`. Relative paths are resolved from this file.
 `allowedTestDir` is the only place a new test may live. Temper rejects any run that changes files outside it.
 
 The `crew` block is optional and the values above are the defaults. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
+
+The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge.
 
 ## Use
 
@@ -92,11 +103,24 @@ temper judge --mutant <id> --test <file>
                         run the Referee on one test and one bug
 temper run              run the crew: write, judge and record a test per bug
 temper status           show the run, the crew, the log tail and the ledger
+temper publish          open a pull request per proven test and merge it after the checks pass
+temper rescore          measure the mutation score again, into a separate folder
+temper report           write the morning report as markdown
 temper recover          restore a source file left changed by a crash
 temper verify           check the verdict log is intact
 ```
 
-`temper run` accepts `--hours <n>`, `--max-mutants <n>` and `--new`. Without `--new` it resumes the last run.
+`temper run` accepts `--hours <n>`, `--max-mutants <n>` and `--new`. Without `--new` it resumes the last run. `temper publish` accepts `--max-prs <n>`. `temper report` accepts `--out <file>`.
+
+## Pull requests
+
+`temper publish` turns each proven test into a pull request on the repository named in the `publish` block.
+
+1. It opens one pull request per proven test, from a branch named `temper/m<id>`. Each branch contains only that test file.
+2. It waits for the checks. The pull request is merged only when the `requiredCheck` passes and no other check on it has failed or is still running.
+3. A pull request whose checks fail or time out is left open and appears in the report as blocked.
+
+Temper never force-pushes. It refuses to start if `origin` is not the configured repository. Every step is saved, so a run that is killed and started again does not open the same pull request twice. For this to protect you, turn on branch protection in the target repository and require the same check there. Then GitHub enforces the rule even if Temper has a bug.
 
 ## Run overnight
 
@@ -104,7 +128,7 @@ temper verify           check the verdict log is intact
 scripts/overnight.sh temper.config.json 8
 ```
 
-This keeps the Mac awake with `caffeinate`, runs the crew for 8 hours, and starts it again after 30 minutes if Tirion hits a usage limit. Keep the lid open and the charger plugged in, because a closed lid still sleeps the Mac. The run log is written to `runs/`, one timestamped line per event.
+This keeps the Mac awake with `caffeinate`, runs the crew for 8 hours, and starts it again after 30 minutes if Tirion hits a usage limit. When the crew stops, the script runs `temper publish`, then `temper rescore`, then `temper report`, and each step runs even if the one before it failed. Keep the lid open and the charger plugged in, because a closed lid still sleeps the Mac. The run log is written to `runs/`, one timestamped line per event, and the morning report is saved next to it.
 
 If the crew is killed or the power fails, run it again. Finished work is read back from the journal and not repeated. A step that was in flight is run once more.
 

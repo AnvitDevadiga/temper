@@ -171,6 +171,7 @@ function crewConfig(crew: Partial<CrewConfig> = {}): TemperConfig {
       },
       ...crew,
     },
+    publish: null,
   };
 }
 
