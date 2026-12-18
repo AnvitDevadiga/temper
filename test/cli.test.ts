@@ -4,11 +4,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Deps, type Io, main } from "../src/cli.js";
+import { CrewBusyError, type CrewSummary, type StopReason } from "../src/crew.js";
 import type { ExecResult } from "../src/exec.js";
 import { Ledger } from "../src/ledger.js";
 import type { Check, PreflightReport, ScoutResult } from "../src/scout.js";
 import type { Mutant, MutationScore, TestRunner, Verdict, VerdictKind } from "../src/types.js";
 import { issueVerdict } from "../src/verdict.js";
+import type { Writer } from "../src/writer.js";
 
 const CLI_PATH = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const NOW = "2026-03-04T05:06:07.000Z";
@@ -392,6 +394,309 @@ describe("cli", () => {
       const result = await run(["verify", "--config", join(dir, "missing.json")]);
       expect(result.code).toBe(1);
       expect(result.err).toMatch(/^error: config file not found/);
+    });
+  });
+
+  describe("run", () => {
+    const RUN_ID_PATTERN = /^run-\d{8}-\d{6}$/;
+
+    function summaryOf(stopReason: StopReason, runId: string): CrewSummary {
+      return {
+        runId,
+        stopReason,
+        outcomes: [],
+        counts: { proven: 2, gaveUp: 1, errored: 0, remaining: 4 },
+        tokens: { input: 100, output: 20 },
+        replayedSteps: 3,
+        freshSteps: 5,
+        startedAt: NOW,
+        endedAt: NOW,
+      };
+    }
+
+    function runDeps(overrides: Partial<Deps> = {}): Partial<Deps> {
+      return {
+        preflight: async () => report(true, []),
+        writerPreflight: async () => [],
+        createWriter: () => ({}) as Writer,
+        createJestRunner: () => idleRunner,
+        runCrew: async (options) => summaryOf("finished", options.runId),
+        ...overrides,
+      };
+    }
+
+    it.each([
+      ["--hours=abc", "--hours must be a positive number"],
+      ["--hours=0", "--hours must be a positive number"],
+      ["--max-mutants=-1", "--max-mutants must be a positive number"],
+      ["--max-mutants=2.5", "--max-mutants must be an integer"],
+    ])("rejects %s with exit 64 before the crew starts", async (flag, message) => {
+      writeScout([mutant("m1")]);
+      let started = false;
+      const result = await run(
+        cmd("run", flag),
+        runDeps({
+          runCrew: async (options) => {
+            started = true;
+            return summaryOf("finished", options.runId);
+          },
+        }),
+      );
+      expect(result.code).toBe(64);
+      expect(result.err).toBe(message);
+      expect(started).toBe(false);
+    });
+
+    it("stops with a clear message when scout.json is missing", async () => {
+      let started = false;
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runCrew: async (options) => {
+            started = true;
+            return summaryOf("finished", options.runId);
+          },
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.err).toMatch(/^error: scout\.json not found at .*run temper scout first$/);
+      expect(started).toBe(false);
+    });
+
+    it("resumes the stored run id, replaces it with --new, and recreates an unreadable one", async () => {
+      writeScout([mutant("m1")]);
+      const runFile = join(stateDir, "run.json");
+      writeFileSync(runFile, JSON.stringify({ runId: "run-old", startedAt: NOW }));
+      const seen: string[] = [];
+      const deps = runDeps({
+        runCrew: async (options) => {
+          seen.push(options.runId);
+          return summaryOf("finished", options.runId);
+        },
+      });
+      await run(cmd("run"), deps);
+      expect(seen).toEqual(["run-old"]);
+
+      await run(cmd("run", "--new"), deps);
+      expect(seen[1]).toMatch(RUN_ID_PATTERN);
+      expect(seen[1]).not.toBe("run-old");
+      expect(JSON.parse(readFileSync(runFile, "utf8"))).toMatchObject({ runId: seen[1] });
+
+      writeFileSync(runFile, "{not json");
+      await run(cmd("run"), deps);
+      expect(seen[2]).toMatch(RUN_ID_PATTERN);
+      expect(JSON.parse(readFileSync(runFile, "utf8"))).toMatchObject({ runId: seen[2] });
+    });
+
+    it("prints failing checks and does not start the crew when preflight fails", async () => {
+      writeScout([mutant("m1")]);
+      let started = false;
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          preflight: async () =>
+            report(false, [{ name: "test runner", status: "fail", detail: "jest is not installed" }]),
+          runCrew: async (options) => {
+            started = true;
+            return summaryOf("finished", options.runId);
+          },
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.out).toBe("fail  test runner  jest is not installed");
+      expect(started).toBe(false);
+    });
+
+    it("fails the writer preflight check the same way", async () => {
+      writeScout([mutant("m1")]);
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          writerPreflight: async () => [{ name: "writer", status: "fail", detail: "tirion not found" }],
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.out).toBe("fail  writer  tirion not found");
+    });
+
+    it.each([
+      ["finished", 0],
+      ["max_mutants", 0],
+      ["deadline", 0],
+      ["provider_unavailable", 1],
+      ["too_many_errors", 1],
+      ["aborted", 130],
+    ] as const)("exits %s with code %i", async (stopReason, code) => {
+      writeScout([mutant("m1")]);
+      const result = await run(
+        cmd("run"),
+        runDeps({ runCrew: async (options) => summaryOf(stopReason, options.runId) }),
+      );
+      expect(result.code).toBe(code);
+      expect(result.out).toContain(`stop reason: ${stopReason}`);
+    });
+
+    it("prints the message of a busy crew and returns 1", async () => {
+      writeScout([mutant("m1")]);
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runCrew: async () => {
+            throw new CrewBusyError("crew run pid 4 holds the lock");
+          },
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.err).toBe("crew run pid 4 holds the lock");
+    });
+
+    it("reports another crew error as an error with exit 1", async () => {
+      writeScout([mutant("m1")]);
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runCrew: async () => {
+            throw new Error("disk full");
+          },
+        }),
+      );
+      expect(result.code).toBe(1);
+      expect(result.err).toBe("error: disk full");
+    });
+
+    it("applies --hours and --max-mutants over the config", async () => {
+      writeScout([mutant("m1")]);
+      let crew: unknown;
+      await run(
+        cmd("run", "--hours=2.5", "--max-mutants=5"),
+        runDeps({
+          runCrew: async (options) => {
+            crew = options.config.crew;
+            return summaryOf("finished", options.runId);
+          },
+        }),
+      );
+      expect(crew).toMatchObject({ maxHours: 2.5, maxMutants: 5 });
+    });
+
+    it("prints the summary, the ledger state and the run log path", async () => {
+      writeScout([mutant("m1")]);
+      let receiptHash = "";
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runCrew: async (options) => {
+            receiptHash = options.ledger.append(verdictOf("proven", "x"), options.runId, new Date(NOW)).hash;
+            return summaryOf("max_mutants", options.runId);
+          },
+        }),
+      );
+      const record = JSON.parse(readFileSync(join(stateDir, "run.json"), "utf8")) as { runId: string };
+      expect(result.code).toBe(0);
+      expect(result.out).toBe(
+        [
+          "stop reason: max_mutants",
+          "proven: 2",
+          "gave up: 1",
+          "errored: 0",
+          "remaining: 4",
+          "tokens in 100 out 20",
+          "steps replayed 3 fresh 5",
+          "ledger length 1",
+          `ledger head ${receiptHash}`,
+          "ledger verify ok",
+          `run log: ${join(dir, "runs", `${record.runId}.log`)}`,
+        ].join("\n"),
+      );
+    });
+
+    it("aborts the crew on the first signal and exits with 130 on the second", async () => {
+      writeScout([mutant("m1")]);
+      const exit = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
+      const listeners = process.listenerCount("SIGINT");
+      let abortedAfterFirst = false;
+      try {
+        const result = await run(
+          cmd("run"),
+          runDeps({
+            runCrew: async (options) => {
+              process.emit("SIGINT");
+              abortedAfterFirst = options.signal?.aborted === true;
+              process.emit("SIGINT");
+              return summaryOf("aborted", options.runId);
+            },
+          }),
+        );
+        expect(abortedAfterFirst).toBe(true);
+        expect(exit).toHaveBeenCalledWith(130);
+        expect(result.code).toBe(130);
+      } finally {
+        exit.mockRestore();
+      }
+      expect(process.listenerCount("SIGINT")).toBe(listeners);
+    });
+  });
+
+  describe("status", () => {
+    it("reports no run, no crew and an empty ledger when nothing exists", async () => {
+      const result = await run(cmd("status"));
+      expect(result.code).toBe(0);
+      expect(result.out).toBe(
+        [
+          "run: no run yet",
+          "crew: not running",
+          "last crew: no summary",
+          "survivors: no scout.json",
+          "ledger length 0",
+          "ledger head none",
+          "ledger verify ok",
+        ].join("\n"),
+      );
+    });
+
+    it("reports the run, a live crew lock, the last counts, survivors, ledger and log tail", async () => {
+      writeScout([mutant("m1"), mutant("m2")]);
+      writeFileSync(join(stateDir, "run.json"), JSON.stringify({ runId: "run-7", startedAt: NOW }));
+      writeFileSync(join(stateDir, "crew.lock"), String(process.pid));
+      writeFileSync(
+        join(stateDir, "crew-summary.json"),
+        JSON.stringify({ counts: { proven: 2, gaveUp: 1, errored: 0, remaining: 4 } }),
+      );
+      const { hash } = new Ledger(join(stateDir, "receipts.jsonl")).append(
+        verdictOf("proven", "x"),
+        "run-7",
+        new Date(NOW),
+      );
+      mkdirSync(join(dir, "runs"), { recursive: true });
+      const log = Array.from({ length: 7 }, (_, i) => `line ${i + 1}`);
+      writeFileSync(join(dir, "runs", "run-7.log"), `${log.join("\n")}\n`);
+      const result = await run(cmd("status"));
+      expect(result.code).toBe(0);
+      expect(result.out).toBe(
+        [
+          `run: run-7 started ${NOW}`,
+          `crew: running, pid ${process.pid}`,
+          "last crew: proven 2, gave up 1, errored 0, remaining 4",
+          "survivors: 2",
+          "ledger length 1",
+          `ledger head ${hash}`,
+          "ledger verify ok",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+        ].join("\n"),
+      );
+    });
+
+    it("reports a stale crew lock as not running", async () => {
+      writeScout([]);
+      writeFileSync(join(stateDir, "crew.lock"), "999999");
+      const result = await run(cmd("status"));
+      expect(result.code).toBe(0);
+      expect(result.out).toContain("crew: not running (stale lock from pid 999999)");
+      expect(result.out).toContain("survivors: 0");
     });
   });
 

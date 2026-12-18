@@ -14,6 +14,21 @@ const TARGET = {
   testTimeoutMs: 60000,
 };
 
+const DEFAULT_CREW = {
+  maxMutants: 200,
+  maxHours: null,
+  maxAttempts: 2,
+  pauseMs: 0,
+  writer: {
+    command: "tirion",
+    commandArgs: [],
+    provider: "claude_code",
+    model: "claude-haiku-5-5",
+    timeoutSec: 600,
+    passEnv: [],
+  },
+};
+
 let dir: string;
 let confDir: string;
 
@@ -39,16 +54,18 @@ function withTarget(patch: Record<string, unknown>): Record<string, unknown> {
 
 describe("loadConfig", () => {
   it("reads every field and resolves relative paths against the config directory", async () => {
-    const path = await writeConfig({ ...withTarget({}), stateDir: "state" });
+    const path = await writeConfig({ ...withTarget({}), stateDir: "state", runsDir: "logs" });
     expect(loadConfig(path)).toEqual({
       repoDir: join(dir, "x"),
       stateDir: join(confDir, "state"),
+      runsDir: join(confDir, "logs"),
       runner: "jest",
       env: { TZ: "UTC" },
       mutate: ["src/**/*.ts"],
       allowedTestDir: "tests/mutants",
       tsconfig: "tsconfig.json",
       testTimeoutMs: 60000,
+      crew: DEFAULT_CREW,
     });
   });
 
@@ -59,13 +76,47 @@ describe("loadConfig", () => {
     expect(loadConfig(path)).toEqual({
       repoDir: "/abs/repo",
       stateDir: join(confDir, ".temper-state"),
+      runsDir: join(confDir, "runs"),
       runner: "jest",
       env: {},
       mutate: ["a.ts"],
       allowedTestDir: "t",
       tsconfig: null,
       testTimeoutMs: 60000,
+      crew: DEFAULT_CREW,
     });
+  });
+
+  it("reads crew overrides and keeps unset crew fields at their defaults", async () => {
+    const path = await writeConfig({
+      ...withTarget({}),
+      crew: {
+        maxMutants: 5,
+        maxHours: 2.5,
+        maxAttempts: 5,
+        pauseMs: 1000,
+        writer: { command: "/opt/tirion", commandArgs: ["--fast"], timeoutSec: 30, passEnv: ["ANTHROPIC_KEY"] },
+      },
+    });
+    expect(loadConfig(path).crew).toEqual({
+      maxMutants: 5,
+      maxHours: 2.5,
+      maxAttempts: 5,
+      pauseMs: 1000,
+      writer: {
+        command: "/opt/tirion",
+        commandArgs: ["--fast"],
+        provider: "claude_code",
+        model: "claude-haiku-5-5",
+        timeoutSec: 30,
+        passEnv: ["ANTHROPIC_KEY"],
+      },
+    });
+  });
+
+  it("accepts a null maxHours as no deadline", async () => {
+    const path = await writeConfig({ ...withTarget({}), crew: { maxHours: null } });
+    expect(loadConfig(path).crew.maxHours).toBeNull();
   });
 
   it("accepts an explicit null tsconfig", async () => {
@@ -96,9 +147,44 @@ describe("loadConfig", () => {
     expect(() => loadConfig(path)).toThrow(message);
   });
 
+  const CREW_VIOLATIONS: Array<[string, unknown, RegExp]> = [
+    ["a crew that is not an object", [], /crew must be an object/],
+    ["a zero maxMutants", { maxMutants: 0 }, /crew\.maxMutants must be a positive integer/],
+    ["a fractional maxMutants", { maxMutants: 2.5 }, /crew\.maxMutants must be a positive integer/],
+    ["a zero maxHours", { maxHours: 0 }, /crew\.maxHours must be a positive number or null/],
+    ["a negative maxHours", { maxHours: -1 }, /crew\.maxHours must be a positive number or null/],
+    ["a string maxHours", { maxHours: "2" }, /crew\.maxHours must be a positive number or null/],
+    ["maxAttempts of zero", { maxAttempts: 0 }, /crew\.maxAttempts must be an integer from 1 to 5/],
+    ["maxAttempts above five", { maxAttempts: 6 }, /crew\.maxAttempts must be an integer from 1 to 5/],
+    ["a fractional maxAttempts", { maxAttempts: 1.5 }, /crew\.maxAttempts must be an integer from 1 to 5/],
+    ["a negative pauseMs", { pauseMs: -1 }, /crew\.pauseMs must be an integer of at least 0/],
+    ["a fractional pauseMs", { pauseMs: 0.5 }, /crew\.pauseMs must be an integer of at least 0/],
+    ["a writer that is not an object", { writer: "tirion" }, /crew\.writer must be an object/],
+    ["an empty writer command", { writer: { command: "" } }, /crew\.writer\.command must be a non-empty string/],
+    ["an empty writer provider", { writer: { provider: "" } }, /crew\.writer\.provider must be a non-empty string/],
+    ["an empty writer model", { writer: { model: "" } }, /crew\.writer\.model must be a non-empty string/],
+    ["a writer commandArgs string", { writer: { commandArgs: "--x" } }, /crew\.writer\.commandArgs must be an array of strings/],
+    ["a writer commandArgs with a number", { writer: { commandArgs: [1] } }, /crew\.writer\.commandArgs must be an array of strings/],
+    ["a zero writer timeout", { writer: { timeoutSec: 0 } }, /crew\.writer\.timeoutSec must be a positive integer/],
+    ["a fractional writer timeout", { writer: { timeoutSec: 1.5 } }, /crew\.writer\.timeoutSec must be a positive integer/],
+    ["a passEnv that is a value rather than a name", { writer: { passEnv: ["sk-abc=123"] } }, /crew\.writer\.passEnv must be an array of environment variable names/],
+    ["a passEnv name starting with a digit", { writer: { passEnv: ["1KEY"] } }, /crew\.writer\.passEnv must be an array of environment variable names/],
+    ["a passEnv that is not a list", { writer: { passEnv: "KEY" } }, /crew\.writer\.passEnv must be an array of environment variable names/],
+  ];
+
+  it.each(CREW_VIOLATIONS)("rejects %s", async (_name, crew, message) => {
+    const path = await writeConfig({ ...withTarget({}), crew });
+    expect(() => loadConfig(path)).toThrow(message);
+  });
+
   it("rejects a stateDir that is not a string", async () => {
     const path = await writeConfig({ ...withTarget({}), stateDir: 5 });
     expect(() => loadConfig(path)).toThrow(/stateDir must be a non-empty string/);
+  });
+
+  it("rejects a runsDir that is not a string", async () => {
+    const path = await writeConfig({ ...withTarget({}), runsDir: [] });
+    expect(() => loadConfig(path)).toThrow(/runsDir must be a non-empty string/);
   });
 
   it("rejects a config without a target object", async () => {

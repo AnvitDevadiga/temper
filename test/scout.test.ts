@@ -95,12 +95,27 @@ function makeConfig(overrides: Partial<TemperConfig> = {}): TemperConfig {
   return {
     repoDir,
     stateDir,
+    runsDir: join(root, "runs"),
     runner: "jest",
     env: fakeEnv(),
     mutate: ["src/**/*.ts"],
     allowedTestDir: "tests/mutants",
     tsconfig: null,
     testTimeoutMs: 60_000,
+    crew: {
+      maxMutants: 200,
+      maxHours: null,
+      maxAttempts: 2,
+      pauseMs: 0,
+      writer: {
+        command: "tirion",
+        commandArgs: [],
+        provider: "claude_code",
+        model: "claude-haiku-5-5",
+        timeoutSec: 600,
+        passEnv: [],
+      },
+    },
     ...overrides,
   };
 }

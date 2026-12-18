@@ -4,16 +4,44 @@ import { dirname, isAbsolute, resolve } from "node:path";
 export interface TemperConfig {
   repoDir: string;
   stateDir: string;
+  runsDir: string;
   runner: "jest";
   env: Record<string, string>;
   mutate: string[];
   allowedTestDir: string;
   tsconfig: string | null;
   testTimeoutMs: number;
+  crew: CrewConfig;
+}
+
+export interface CrewWriterConfig {
+  command: string;
+  commandArgs: string[];
+  provider: string;
+  model: string;
+  timeoutSec: number;
+  passEnv: string[];
+}
+
+export interface CrewConfig {
+  maxMutants: number;
+  maxHours: number | null;
+  maxAttempts: number;
+  pauseMs: number;
+  writer: CrewWriterConfig;
 }
 
 const DEFAULT_STATE_DIR = ".temper-state";
+const DEFAULT_RUNS_DIR = "runs";
 const DEFAULT_TIMEOUT_MS = 60_000;
+const DEFAULT_CREW_MAX_MUTANTS = 200;
+const DEFAULT_CREW_MAX_ATTEMPTS = 2;
+const CREW_MAX_ATTEMPTS_LIMIT = 5;
+const DEFAULT_WRITER_COMMAND = "tirion";
+const DEFAULT_WRITER_PROVIDER = "claude_code";
+const DEFAULT_WRITER_MODEL = "claude-haiku-5-5";
+const DEFAULT_WRITER_TIMEOUT_SEC = 600;
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 type Dict = Record<string, unknown>;
 
@@ -84,6 +112,79 @@ function parseTsconfig(value: unknown): string | null {
   return requireString(value, "target.tsconfig");
 }
 
+function withDefault<T>(value: unknown, fallback: T, parse: (value: unknown) => T): T {
+  return value === undefined ? fallback : parse(value);
+}
+
+function parsePositiveInteger(value: unknown, what: string): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
+    throw new Error(`${what} must be a positive integer`);
+  }
+  return value;
+}
+
+function parseMaxHours(value: unknown): number | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new Error("crew.maxHours must be a positive number or null");
+  }
+  return value;
+}
+
+function parseMaxAttempts(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > CREW_MAX_ATTEMPTS_LIMIT) {
+    throw new Error(`crew.maxAttempts must be an integer from 1 to ${CREW_MAX_ATTEMPTS_LIMIT}`);
+  }
+  return value;
+}
+
+function parsePauseMs(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new Error("crew.pauseMs must be an integer of at least 0");
+  }
+  return value;
+}
+
+function parseStringList(value: unknown, what: string, rule: (item: string) => boolean, expected: string): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string" && rule(item))) {
+    throw new Error(`${what} must be ${expected}`);
+  }
+  return value;
+}
+
+function parseWriter(value: unknown): CrewWriterConfig {
+  const writer: Dict = value === undefined ? {} : requireDict(value, "crew.writer");
+  return {
+    command: withDefault(writer["command"], DEFAULT_WRITER_COMMAND, (v) => requireString(v, "crew.writer.command")),
+    commandArgs: parseStringList(writer["commandArgs"], "crew.writer.commandArgs", () => true, "an array of strings"),
+    provider: withDefault(writer["provider"], DEFAULT_WRITER_PROVIDER, (v) => requireString(v, "crew.writer.provider")),
+    model: withDefault(writer["model"], DEFAULT_WRITER_MODEL, (v) => requireString(v, "crew.writer.model")),
+    timeoutSec: withDefault(writer["timeoutSec"], DEFAULT_WRITER_TIMEOUT_SEC, (v) =>
+      parsePositiveInteger(v, "crew.writer.timeoutSec"),
+    ),
+    passEnv: parseStringList(
+      writer["passEnv"],
+      "crew.writer.passEnv",
+      (item) => ENV_NAME.test(item),
+      "an array of environment variable names",
+    ),
+  };
+}
+
+function parseCrew(value: unknown): CrewConfig {
+  const crew: Dict = value === undefined ? {} : requireDict(value, "crew");
+  return {
+    maxMutants: withDefault(crew["maxMutants"], DEFAULT_CREW_MAX_MUTANTS, (v) =>
+      parsePositiveInteger(v, "crew.maxMutants"),
+    ),
+    maxHours: parseMaxHours(crew["maxHours"]),
+    maxAttempts: withDefault(crew["maxAttempts"], DEFAULT_CREW_MAX_ATTEMPTS, parseMaxAttempts),
+    pauseMs: withDefault(crew["pauseMs"], 0, parsePauseMs),
+    writer: parseWriter(crew["writer"]),
+  };
+}
+
 export function loadConfig(filePath: string): TemperConfig {
   const raw = requireDict(readJson(filePath), "config");
   const target = requireDict(raw["target"], "target");
@@ -92,11 +193,13 @@ export function loadConfig(filePath: string): TemperConfig {
   return {
     repoDir: resolve(baseDir, requireString(target["repoDir"], "target.repoDir")),
     stateDir: resolve(baseDir, stateDir),
+    runsDir: resolve(baseDir, withDefault(raw["runsDir"], DEFAULT_RUNS_DIR, (value) => requireString(value, "runsDir"))),
     runner: parseRunner(target["runner"]),
     env: parseEnv(target["env"]),
     mutate: parseMutate(target["mutate"]),
     allowedTestDir: parseAllowedTestDir(target["allowedTestDir"]),
     tsconfig: parseTsconfig(target["tsconfig"]),
     testTimeoutMs: parseTimeout(target["testTimeoutMs"]),
+    crew: parseCrew(raw["crew"]),
   };
 }
