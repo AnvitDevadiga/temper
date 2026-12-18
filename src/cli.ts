@@ -426,9 +426,19 @@ async function executeCrew(
   return STOP_EXIT[summary.stopReason];
 }
 
+async function ensureScout(config: TemperConfig, io: Io, deps: Deps): Promise<boolean> {
+  if (existsSync(join(config.stateDir, SCOUT_FILE))) return true;
+  io.out("scout.json not found; running the Scout first");
+  if (!(await scoutPreflightPasses(config, io, deps))) return false;
+  const result = await deps.runScout(config);
+  io.out(scoreLine(result.score));
+  io.out(`surviving mutants: ${result.ranked.length}`);
+  return true;
+}
+
 const runCrewCommand: Handler = async (flags, io, deps) => {
   const config = withCrewOverrides(loadConfig(configPath(flags)), flags);
-  requireScout(config.stateDir);
+  if (!(await ensureScout(config, io, deps))) return 1;
   if (!(await preflightPasses(config, io, deps))) return 1;
   const run = await resolveRun(config.stateDir, flags.fresh);
   const controller = new AbortController();

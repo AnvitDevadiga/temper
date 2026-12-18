@@ -481,7 +481,8 @@ async function commitTest(ctx: RunContext, outcome: ProvenOutcome, subject: stri
 }
 
 function assertTestPath(allowedTestDir: string, testFile: string): void {
-  const inside = testFile.startsWith(`${allowedTestDir.replace(/\/+$/, "")}/`);
+  const folder = allowedTestDir.split("/").filter((part) => part !== "").join("/");
+  const inside = testFile.startsWith(`${folder}/`);
   if (!inside || isAbsolute(testFile) || testFile.split("/").includes("..")) {
     throw new Error(`${testFile} is not inside ${allowedTestDir}`);
   }

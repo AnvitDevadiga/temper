@@ -1,0 +1,35 @@
+{
+  "target": {
+    "repoDir": "../cron-parser",
+    "runner": "jest",
+    "env": { "TZ": "UTC" },
+    "mutate": ["src/**/*.ts", "!src/index.ts"],
+    "allowedTestDir": "tests/mutants",
+    "tsconfig": "tsconfig.json",
+    "testTimeoutMs": 60000
+  },
+  "stateDir": ".temper-state",
+  "runsDir": "runs",
+  "crew": {
+    "maxMutants": 160,
+    "maxAttempts": 2,
+    "maxHours": null,
+    "pauseMs": 90000,
+    "writer": {
+      "command": "tirion",
+      "provider": "claude_code",
+      "model": "claude-haiku-5-5",
+      "timeoutSec": 600,
+      "passEnv": []
+    }
+  },
+  "publish": {
+    "repo": "AnvitDevadiga/cron-parser",
+    "baseBranch": "master",
+    "requiredCheck": "SonarQube",
+    "checkTimeoutMin": 45,
+    "pollSeconds": 30,
+    "merge": true,
+    "maxPulls": 200
+  }
+}

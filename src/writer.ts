@@ -1,6 +1,6 @@
-import { existsSync } from "node:fs";
+import { accessSync, constants, existsSync, statSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import {
   FileSubagentSessionStore,
   LocalSandbox,
@@ -125,7 +125,7 @@ async function runTirion(options: WriterOptions, request: WriterRequest, prompt:
     const profile = createShellSubagentProfile({
       id: "temper-writer",
       name: "Temper test writer",
-      command: options.command,
+      command: resolveCommand(options.command),
       args: tirionArgs(options, request),
       env: workerEnv(options),
       timeoutMs: (options.timeoutSec + TIMEOUT_GRACE_SEC) * 1000,
@@ -135,6 +135,24 @@ async function runTirion(options: WriterOptions, request: WriterRequest, prompt:
     return reportOf(await supervisor.wait(session.id));
   } finally {
     supervisor.dispose();
+  }
+}
+
+export function resolveCommand(command: string, pathEnv: string | undefined = process.env["PATH"]): string {
+  if (command.includes("/") || pathEnv === undefined) return command;
+  for (const folder of pathEnv.split(delimiter).filter((entry) => entry !== "")) {
+    const candidate = resolve(folder, command);
+    if (isExecutableFile(candidate)) return candidate;
+  }
+  return command;
+}
+
+function isExecutableFile(path: string): boolean {
+  try {
+    accessSync(path, constants.X_OK);
+    return statSync(path).isFile();
+  } catch {
+    return false;
   }
 }
 

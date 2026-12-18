@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildPrompt,
   createWriter,
+  resolveCommand,
   writerPreflight,
   WriterUnavailableError,
   type WriterOptions,
@@ -266,6 +267,42 @@ describe("worker environment", () => {
     expect(env["LOGNAME"]).toBe("tester");
     expect(env["TEMPER_TEST_SECRET"]).toBeUndefined();
     expect(env["TIRION_BUILD_PROVIDER_PROFILE"]).toBe("claude_code");
+  });
+});
+
+describe("resolveCommand", () => {
+  async function tool(folder: string, name: string, mode: number): Promise<string> {
+    const path = join(dir, folder, name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, "#!/bin/sh\n", { mode });
+    return path;
+  }
+
+  it("turns a plain command name into the full path found on PATH", async () => {
+    const found = await tool("bin-b", "mytool", 0o755);
+    const path = [join(dir, "bin-a"), join(dir, "bin-b")].join(delimiter);
+    expect(resolveCommand("mytool", path)).toBe(found);
+  });
+
+  it("takes the first folder on PATH that has the command", async () => {
+    const first = await tool("bin-a", "mytool", 0o755);
+    await tool("bin-b", "mytool", 0o755);
+    expect(resolveCommand("mytool", [join(dir, "bin-a"), join(dir, "bin-b")].join(delimiter))).toBe(first);
+  });
+
+  it("skips a file that is not executable and a folder with the same name", async () => {
+    await tool("bin-a", "mytool", 0o644);
+    await mkdir(join(dir, "bin-b", "mytool"), { recursive: true });
+    const path = [join(dir, "bin-a"), join(dir, "bin-b")].join(delimiter);
+    expect(resolveCommand("mytool", path)).toBe("mytool");
+  });
+
+  it("leaves a command with a slash and a command that is not found unchanged", () => {
+    expect(resolveCommand("/opt/tools/mytool", join(dir, "bin-a"))).toBe("/opt/tools/mytool");
+    expect(resolveCommand("./mytool", join(dir, "bin-a"))).toBe("./mytool");
+    expect(resolveCommand("missing-tool", join(dir, "nowhere"))).toBe("missing-tool");
+    expect(resolveCommand("mytool", undefined)).toBe("mytool");
+    expect(resolveCommand("mytool", "")).toBe("mytool");
   });
 });
 

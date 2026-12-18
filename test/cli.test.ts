@@ -448,11 +448,34 @@ describe("cli", () => {
       expect(started).toBe(false);
     });
 
-    it("stops with a clear message when scout.json is missing", async () => {
+    it("runs the Scout first when scout.json is missing, then the crew", async () => {
+      const order: string[] = [];
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runScout: async () => {
+            order.push("scout");
+            writeScout([mutant("m1")]);
+            return scoutResult([mutant("m1")]);
+          },
+          runCrew: async (options) => {
+            order.push("crew");
+            return summaryOf("finished", options.runId);
+          },
+        }),
+      );
+      expect(result.code).toBe(0);
+      expect(order).toEqual(["scout", "crew"]);
+      expect(result.out).toContain("scout.json not found; running the Scout first");
+      expect(result.out).toContain("mutation score 66.67% (4 of 6 caught)");
+    });
+
+    it("does not start the crew when the Scout preflight fails", async () => {
       let started = false;
       const result = await run(
         cmd("run"),
         runDeps({
+          preflight: async () => report(false, [{ name: "stryker", status: "fail", detail: "not installed" }]),
           runCrew: async (options) => {
             started = true;
             return summaryOf("finished", options.runId);
@@ -460,8 +483,24 @@ describe("cli", () => {
         }),
       );
       expect(result.code).toBe(1);
-      expect(result.err).toMatch(/^error: scout\.json not found at .*run temper scout first$/);
+      expect(result.out).toContain("fail  stryker  not installed");
       expect(started).toBe(false);
+    });
+
+    it("does not run the Scout when scout.json already exists", async () => {
+      writeScout([mutant("m1")]);
+      let scouted = false;
+      const result = await run(
+        cmd("run"),
+        runDeps({
+          runScout: async () => {
+            scouted = true;
+            return scoutResult([]);
+          },
+        }),
+      );
+      expect(result.code).toBe(0);
+      expect(scouted).toBe(false);
     });
 
     it("resumes the stored run id, replaces it with --new, and recreates an unreadable one", async () => {

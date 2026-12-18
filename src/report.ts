@@ -397,8 +397,10 @@ function ledgerProblems(input: ReportInput): string[] {
 }
 
 function parseLogLine(line: string): { role: string; message: string } {
-  const match = /^\S+\s+(\S+)\s+(.*)$/.exec(line);
-  return { role: match?.[1] ?? "", message: match?.[2] ?? "" };
+  const afterTime = line.slice(line.indexOf(" ") + 1).trimStart();
+  const roleEnd = afterTime.indexOf(" ");
+  if (line !== line.trimStart() || !line.includes(" ") || roleEnd < 0) return { role: "", message: "" };
+  return { role: afterTime.slice(0, roleEnd), message: afterTime.slice(roleEnd).trimStart() };
 }
 
 function countMessages(lines: string[], text: string): number {
