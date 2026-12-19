@@ -148,7 +148,7 @@ function parseCheck(value: unknown, index: number): RepoCheck {
 function parseChecks(value: unknown): RepoCheck[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error("target.checks must be an array");
-  return value.map(parseCheck);
+  return value.map((entry, index) => parseCheck(entry, index));
 }
 
 function parseTsconfig(value: unknown): string | null {
