@@ -1,0 +1,147 @@
+2026-12-18T14:52:34Z overnight run for 8 hours, config temper.config.json
+scout.json not found; running the Scout first
+mutation score 89.31% (1245 of 1394 caught)
+surviving mutants: 149
+ok    repo  git work tree at /Users/anvit/Downloads/Projects/cron-parser
+ok    clean tree  no uncommitted changes
+ok    package.json  package.json is readable
+ok    test runner  jest 30.5.2
+ok    stryker  @stryker-mutator/core 10.1.1
+ok    tooling mismatch  no Mocha conflict
+ok    node  Node 26.7.0
+ok    tirion  tirion --version exits 0
+ok    claude login env  USER and LOGNAME are set
+2026-12-18T15:14:00Z overnight run for 8 hours, config temper.config.json
+ok    repo  git work tree at /Users/anvit/Downloads/Projects/cron-parser
+warn  clean tree  5 path(s) have uncommitted changes
+ok    package.json  package.json is readable
+ok    test runner  jest 30.5.2
+ok    stryker  @stryker-mutator/core 10.1.1
+ok    tooling mismatch  no Mocha conflict
+ok    node  Node 26.7.0
+ok    tirion  tirion --version exits 0
+ok    claude login env  USER and LOGNAME are set
+stop reason: finished
+proven: 87
+gave up: 62
+errored: 0
+remaining: 0
+tokens in 21644368 out 729660
+steps replayed 20 fresh 356
+ledger length 144
+ledger head ae15a612e24ce6c2f7f64e3db4eeb6f152263ef9277bfc21ff8b238c23d3de14
+ledger verify ok
+run log: /Users/anvit/Downloads/Projects/temper/runs/run-20261218-145941.log
+2026-12-18T20:16:27Z crew finished
+2026-12-18T20:16:27Z publish started
+stop reason: finished
+merged: 82
+blocked: 5
+errored: 0
+skipped: 0
+mutant 59: merged https://github.com/AnvitDevadiga/cron-parser/pull/4 - the required check passed and the pull request was merged
+mutant 61: merged https://github.com/AnvitDevadiga/cron-parser/pull/5 - the required check passed and the pull request was merged
+mutant 257: merged https://github.com/AnvitDevadiga/cron-parser/pull/6 - the required check passed and the pull request was merged
+mutant 260: merged https://github.com/AnvitDevadiga/cron-parser/pull/7 - the required check passed and the pull request was merged
+mutant 261: merged https://github.com/AnvitDevadiga/cron-parser/pull/8 - the required check passed and the pull request was merged
+mutant 290: merged https://github.com/AnvitDevadiga/cron-parser/pull/9 - the required check passed and the pull request was merged
+mutant 301: merged https://github.com/AnvitDevadiga/cron-parser/pull/10 - the required check passed and the pull request was merged
+mutant 304: merged https://github.com/AnvitDevadiga/cron-parser/pull/11 - the required check passed and the pull request was merged
+mutant 307: merged https://github.com/AnvitDevadiga/cron-parser/pull/12 - the required check passed and the pull request was merged
+mutant 345: merged https://github.com/AnvitDevadiga/cron-parser/pull/13 - the required check passed and the pull request was merged
+mutant 380: merged https://github.com/AnvitDevadiga/cron-parser/pull/14 - the required check passed and the pull request was merged
+mutant 420: merged https://github.com/AnvitDevadiga/cron-parser/pull/15 - the required check passed and the pull request was merged
+mutant 495: merged https://github.com/AnvitDevadiga/cron-parser/pull/16 - the required check passed and the pull request was merged
+mutant 496: merged https://github.com/AnvitDevadiga/cron-parser/pull/17 - the required check passed and the pull request was merged
+mutant 555: merged https://github.com/AnvitDevadiga/cron-parser/pull/18 - the required check passed and the pull request was merged
+mutant 629: merged https://github.com/AnvitDevadiga/cron-parser/pull/19 - the required check passed and the pull request was merged
+mutant 632: merged https://github.com/AnvitDevadiga/cron-parser/pull/20 - the required check passed and the pull request was merged
+mutant 633: merged https://github.com/AnvitDevadiga/cron-parser/pull/21 - the required check passed and the pull request was merged
+mutant 680: merged https://github.com/AnvitDevadiga/cron-parser/pull/22 - the required check passed and the pull request was merged
+mutant 777: merged https://github.com/AnvitDevadiga/cron-parser/pull/23 - the required check passed and the pull request was merged
+mutant 782: merged https://github.com/AnvitDevadiga/cron-parser/pull/24 - the required check passed and the pull request was merged
+mutant 818: merged https://github.com/AnvitDevadiga/cron-parser/pull/25 - the required check passed and the pull request was merged
+mutant 900: merged https://github.com/AnvitDevadiga/cron-parser/pull/26 - the required check passed and the pull request was merged
+mutant 903: merged https://github.com/AnvitDevadiga/cron-parser/pull/27 - the required check passed and the pull request was merged
+mutant 922: merged https://github.com/AnvitDevadiga/cron-parser/pull/28 - the required check passed and the pull request was merged
+mutant 952: merged https://github.com/AnvitDevadiga/cron-parser/pull/29 - the required check passed and the pull request was merged
+mutant 953: merged https://github.com/AnvitDevadiga/cron-parser/pull/30 - the required check passed and the pull request was merged
+mutant 962: merged https://github.com/AnvitDevadiga/cron-parser/pull/31 - the required check passed and the pull request was merged
+mutant 973: merged https://github.com/AnvitDevadiga/cron-parser/pull/32 - the required check passed and the pull request was merged
+mutant 975: merged https://github.com/AnvitDevadiga/cron-parser/pull/33 - the required check passed and the pull request was merged
+mutant 976: merged https://github.com/AnvitDevadiga/cron-parser/pull/34 - the required check passed and the pull request was merged
+mutant 986: merged https://github.com/AnvitDevadiga/cron-parser/pull/35 - the required check passed and the pull request was merged
+mutant 1004: merged https://github.com/AnvitDevadiga/cron-parser/pull/36 - the required check passed and the pull request was merged
+mutant 1025: merged https://github.com/AnvitDevadiga/cron-parser/pull/37 - the required check passed and the pull request was merged
+mutant 1081: merged https://github.com/AnvitDevadiga/cron-parser/pull/38 - the required check passed and the pull request was merged
+mutant 1086: merged https://github.com/AnvitDevadiga/cron-parser/pull/39 - the required check passed and the pull request was merged
+mutant 1134: merged https://github.com/AnvitDevadiga/cron-parser/pull/40 - the required check passed and the pull request was merged
+mutant 1304: merged https://github.com/AnvitDevadiga/cron-parser/pull/41 - the required check passed and the pull request was merged
+mutant 1380: merged https://github.com/AnvitDevadiga/cron-parser/pull/42 - the required check passed and the pull request was merged
+mutant 1382: merged https://github.com/AnvitDevadiga/cron-parser/pull/43 - the required check passed and the pull request was merged
+mutant 1386: merged https://github.com/AnvitDevadiga/cron-parser/pull/44 - the required check passed and the pull request was merged
+mutant 1488: merged https://github.com/AnvitDevadiga/cron-parser/pull/45 - the required check passed and the pull request was merged
+mutant 1539: merged https://github.com/AnvitDevadiga/cron-parser/pull/46 - the required check passed and the pull request was merged
+mutant 1553: merged https://github.com/AnvitDevadiga/cron-parser/pull/47 - the required check passed and the pull request was merged
+mutant 1554: merged https://github.com/AnvitDevadiga/cron-parser/pull/48 - the required check passed and the pull request was merged
+mutant 1559: merged https://github.com/AnvitDevadiga/cron-parser/pull/49 - the required check passed and the pull request was merged
+mutant 1560: merged https://github.com/AnvitDevadiga/cron-parser/pull/50 - the required check passed and the pull request was merged
+mutant 1567: merged https://github.com/AnvitDevadiga/cron-parser/pull/51 - the required check passed and the pull request was merged
+mutant 1568: merged https://github.com/AnvitDevadiga/cron-parser/pull/52 - the required check passed and the pull request was merged
+mutant 1610: merged https://github.com/AnvitDevadiga/cron-parser/pull/53 - the required check passed and the pull request was merged
+mutant 1611: merged https://github.com/AnvitDevadiga/cron-parser/pull/54 - the required check passed and the pull request was merged
+mutant 1615: merged https://github.com/AnvitDevadiga/cron-parser/pull/55 - the required check passed and the pull request was merged
+mutant 1617: merged https://github.com/AnvitDevadiga/cron-parser/pull/56 - the required check passed and the pull request was merged
+mutant 1629: merged https://github.com/AnvitDevadiga/cron-parser/pull/57 - the required check passed and the pull request was merged
+mutant 1638: merged https://github.com/AnvitDevadiga/cron-parser/pull/58 - the required check passed and the pull request was merged
+mutant 1639: merged https://github.com/AnvitDevadiga/cron-parser/pull/59 - the required check passed and the pull request was merged
+mutant 1640: merged https://github.com/AnvitDevadiga/cron-parser/pull/60 - the required check passed and the pull request was merged
+mutant 1641: merged https://github.com/AnvitDevadiga/cron-parser/pull/61 - the required check passed and the pull request was merged
+mutant 1734: merged https://github.com/AnvitDevadiga/cron-parser/pull/62 - the required check passed and the pull request was merged
+mutant 1738: merged https://github.com/AnvitDevadiga/cron-parser/pull/63 - the required check passed and the pull request was merged
+mutant 1740: merged https://github.com/AnvitDevadiga/cron-parser/pull/64 - the required check passed and the pull request was merged
+mutant 1742: merged https://github.com/AnvitDevadiga/cron-parser/pull/65 - the required check passed and the pull request was merged
+mutant 1743: merged https://github.com/AnvitDevadiga/cron-parser/pull/66 - the required check passed and the pull request was merged
+mutant 1744: merged https://github.com/AnvitDevadiga/cron-parser/pull/67 - the required check passed and the pull request was merged
+mutant 1775: gate_failed https://github.com/AnvitDevadiga/cron-parser/pull/68 - the required check or another check on the pull request failed
+mutant 1777: gate_failed https://github.com/AnvitDevadiga/cron-parser/pull/69 - the required check or another check on the pull request failed
+mutant 1790: merged https://github.com/AnvitDevadiga/cron-parser/pull/70 - the required check passed and the pull request was merged
+mutant 1825: merged https://github.com/AnvitDevadiga/cron-parser/pull/71 - the required check passed and the pull request was merged
+mutant 1827: merged https://github.com/AnvitDevadiga/cron-parser/pull/72 - the required check passed and the pull request was merged
+mutant 1747: merged https://github.com/AnvitDevadiga/cron-parser/pull/73 - the required check passed and the pull request was merged
+mutant 923: merged https://github.com/AnvitDevadiga/cron-parser/pull/74 - the required check passed and the pull request was merged
+mutant 1849: gate_failed https://github.com/AnvitDevadiga/cron-parser/pull/75 - the required check or another check on the pull request failed
+mutant 382: merged https://github.com/AnvitDevadiga/cron-parser/pull/76 - the required check passed and the pull request was merged
+mutant 476: merged https://github.com/AnvitDevadiga/cron-parser/pull/77 - the required check passed and the pull request was merged
+mutant 485: merged https://github.com/AnvitDevadiga/cron-parser/pull/78 - the required check passed and the pull request was merged
+mutant 40: merged https://github.com/AnvitDevadiga/cron-parser/pull/79 - the required check passed and the pull request was merged
+mutant 335: merged https://github.com/AnvitDevadiga/cron-parser/pull/80 - the required check passed and the pull request was merged
+mutant 754: merged https://github.com/AnvitDevadiga/cron-parser/pull/81 - the required check passed and the pull request was merged
+mutant 770: merged https://github.com/AnvitDevadiga/cron-parser/pull/82 - the required check passed and the pull request was merged
+mutant 793: merged https://github.com/AnvitDevadiga/cron-parser/pull/83 - the required check passed and the pull request was merged
+mutant 1706: gate_failed https://github.com/AnvitDevadiga/cron-parser/pull/84 - the required check or another check on the pull request failed
+mutant 1716: merged https://github.com/AnvitDevadiga/cron-parser/pull/85 - the required check passed and the pull request was merged
+mutant 1781: gate_failed https://github.com/AnvitDevadiga/cron-parser/pull/86 - the required check or another check on the pull request failed
+mutant 1435: merged https://github.com/AnvitDevadiga/cron-parser/pull/87 - the required check passed and the pull request was merged
+mutant 1461: merged https://github.com/AnvitDevadiga/cron-parser/pull/88 - the required check passed and the pull request was merged
+mutant 1666: merged https://github.com/AnvitDevadiga/cron-parser/pull/89 - the required check passed and the pull request was merged
+mutant 1669: merged https://github.com/AnvitDevadiga/cron-parser/pull/90 - the required check passed and the pull request was merged
+2026-12-18T21:00:10Z publish finished with code 0
+2026-12-18T21:00:10Z rescore started
+mutation score 95.55% (1332 of 1394 caught)
+surviving mutants: 62
+2026-12-18T21:13:29Z rescore finished with code 0
+2026-12-18T21:13:29Z report started
+report written to /Users/anvit/Downloads/Projects/temper/runs/run-20261218-145941-report.md
+## Result
+
+- Mutation score before: 89.31% (1245 of 1394 caught).
+- Mutation score after: 95.55% (1332 of 1394 caught), measured by a fresh Stryker run.
+- Proven: 87.
+- Gave up: 62.
+- Errored: 0.
+- Not reached: 0.
+- Stop reason: the crew finished the mutants it chose to try.
+- Pull requests: 87 opened, 82 merged after the checks passed, 5 blocked, 0 errored.
+
+2026-12-18T21:13:30Z report finished with code 0

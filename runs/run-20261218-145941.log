@@ -1,0 +1,791 @@
+2026-12-18T14:59:41.023Z crew     no source file was left mutated
+2026-12-18T14:59:41.047Z scout    149 surviving mutants in ranked order
+2026-12-18T14:59:41.051Z crew     new run run-20261218-145941
+2026-12-18T14:59:41.054Z crew     attempt 1 started on mutant 44: src/CronDate.ts line 64, ConditionalExpression
+2026-12-18T15:00:02.811Z writer   [44-a1-r0] equivalent tests/mutants/CronDate-ts-m44.test.ts in 21.7s, tokens in 34672 out 2073
+2026-12-18T15:00:02.835Z crew     gave_up mutant 44 after 1 attempt(s): Tirion says this mutant is equivalent: when `tz` is truthy and equals `this.#date.zoneName`, Luxon's `setZone` returns the same DateTime instance, so replacing the condition with `true` changes no observable behaviour and no test can tell them apart.
+2026-12-18T15:00:02.839Z crew     attempt 1 started on mutant 59: src/CronDate.ts line 76, ConditionalExpression
+2026-12-18T15:00:16.491Z writer   [59-a1-r0] written tests/mutants/CronDate-ts-m59.test.ts in 13.6s, tokens in 74766 out 1364
+2026-12-18T15:00:18.209Z referee  [59-a1-r0] proven for tests/mutants/CronDate-ts-m59.test.ts on mutant 59: passes on the real code and fails on the mutant
+2026-12-18T15:01:48.218Z crew     proven mutant 59 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:01:48.223Z crew     attempt 1 started on mutant 61: src/CronDate.ts line 76, ArithmeticOperator
+2026-12-18T15:02:13.754Z writer   [61-a1-r0] written tests/mutants/CronDate-ts-m61.test.ts in 25.5s, tokens in 74101 out 2088
+2026-12-18T15:02:15.405Z referee  [61-a1-r0] proven for tests/mutants/CronDate-ts-m61.test.ts on mutant 61: passes on the real code and fails on the mutant
+2026-12-18T15:03:45.413Z crew     proven mutant 61 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:03:45.419Z crew     attempt 1 started on mutant 155: src/CronDate.ts line 368, ConditionalExpression
+2026-12-18T15:04:47.017Z writer   [155-a1-r0] no_file tests/mutants/CronDate-ts-m155.test.ts in 61.5s, tokens in 62991 out 8890
+2026-12-18T15:06:17.027Z crew     attempt 2 started on mutant 155: src/CronDate.ts line 368, ConditionalExpression
+2026-12-18T15:07:00.968Z writer   [155-a2-r0] equivalent tests/mutants/CronDate-ts-m155.test.ts in 43.9s, tokens in 56926 out 7542
+2026-12-18T15:07:00.996Z crew     gave_up mutant 155 after 2 attempt(s): Tirion says this mutant is equivalent: the mutant only changes the result when `shift < 0` and the offset returns to the earlier value within the forward jump, which needs a brief offset period under about two hours that I have not found in the IANA zones; for `shift = 0` both versions return 0, so no test I can write distinguishes them,
+2026-12-18T15:07:01.000Z crew     attempt 1 started on mutant 156: src/CronDate.ts line 368, EqualityOperator
+2026-12-18T15:07:36.496Z writer   [156-a1-r0] equivalent tests/mutants/CronDate-ts-m156.test.ts in 35.5s, tokens in 59612 out 6180
+2026-12-18T15:07:36.523Z crew     gave_up mutant 156 after 1 attempt(s): Tirion says this mutant is equivalent: for `shift <= 0` the original returns 0 at once, and the mutant's `shift < 0 || …` check also returns 0 for negative shifts, while for `shift == 0` it returns `shift`, which is 0, so no input can tell them apart and I wrote no test file.
+2026-12-18T15:07:36.528Z crew     attempt 1 started on mutant 209: src/CronDate.ts line 500, ConditionalExpression
+2026-12-18T15:07:59.609Z writer   [209-a1-r0] equivalent tests/mutants/CronDate-ts-m209.test.ts in 23.1s, tokens in 54896 out 3386
+2026-12-18T15:07:59.636Z crew     gave_up mutant 209 after 1 attempt(s): Tirion says this mutant is equivalent: the mutant only skips a luxon `set` whose value already equals the current unit, and luxon's `set` reuses the DateTime's current offset (`objToTS(…, this.o, zone)`), so the instant, `toJSON()` and every getter are unchanged in all cases, so no test file was written.
+2026-12-18T15:07:59.639Z crew     attempt 1 started on mutant 257: src/CronDate.ts line 611, ConditionalExpression
+2026-12-18T15:08:21.113Z writer   [257-a1-r0] written tests/mutants/CronDate-ts-m257.test.ts in 21.5s, tokens in 72755 out 1594
+2026-12-18T15:08:22.783Z referee  [257-a1-r0] proven for tests/mutants/CronDate-ts-m257.test.ts on mutant 257: passes on the real code and fails on the mutant
+2026-12-18T15:09:52.790Z crew     proven mutant 257 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:09:52.797Z crew     attempt 1 started on mutant 260: src/CronDate.ts line 613, ArithmeticOperator
+2026-12-18T15:10:17.848Z writer   [260-a1-r0] written tests/mutants/CronDate-ts-m260.test.ts in 25.0s, tokens in 102967 out 2554
+2026-12-18T15:10:19.515Z referee  [260-a1-r0] proven for tests/mutants/CronDate-ts-m260.test.ts on mutant 260: passes on the real code and fails on the mutant
+2026-12-18T15:11:49.522Z crew     proven mutant 260 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:11:49.527Z crew     attempt 1 started on mutant 261: src/CronDate.ts line 613, ArithmeticOperator
+2026-12-18T15:12:13.864Z writer   [261-a1-r0] written tests/mutants/CronDate-ts-m261.test.ts in 24.3s, tokens in 82152 out 2544
+2026-12-18T15:12:15.550Z referee  [261-a1-r0] proven for tests/mutants/CronDate-ts-m261.test.ts on mutant 261: passes on the real code and fails on the mutant
+2026-12-18T15:13:45.558Z crew     proven mutant 261 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:13:45.562Z crew     attempt 1 started on mutant 263: src/CronDate.ts line 615, ArithmeticOperator
+2026-12-18T15:14:01.010Z crew     took over the lock left by dead pid 98701
+2026-12-18T15:14:01.016Z crew     no source file was left mutated
+2026-12-18T15:14:01.041Z scout    149 surviving mutants in ranked order
+2026-12-18T15:14:01.047Z crew     resumed run run-20261218-145941
+2026-12-18T15:14:01.051Z crew     attempt 1 started on mutant 44: src/CronDate.ts line 64, ConditionalExpression
+2026-12-18T15:14:01.071Z crew     gave_up mutant 44 after 1 attempt(s): Tirion says this mutant is equivalent: when `tz` is truthy and equals `this.#date.zoneName`, Luxon's `setZone` returns the same DateTime instance, so replacing the condition with `true` changes no observable behaviour and no test can tell them apart.
+2026-12-18T15:14:01.075Z crew     attempt 1 started on mutant 59: src/CronDate.ts line 76, ConditionalExpression
+2026-12-18T15:14:01.080Z crew     proven mutant 59 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:14:01.084Z crew     attempt 1 started on mutant 61: src/CronDate.ts line 76, ArithmeticOperator
+2026-12-18T15:14:01.088Z crew     proven mutant 61 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:14:01.091Z crew     attempt 1 started on mutant 155: src/CronDate.ts line 368, ConditionalExpression
+2026-12-18T15:14:01.096Z crew     attempt 2 started on mutant 155: src/CronDate.ts line 368, ConditionalExpression
+2026-12-18T15:14:01.115Z crew     gave_up mutant 155 after 2 attempt(s): Tirion says this mutant is equivalent: the mutant only changes the result when `shift < 0` and the offset returns to the earlier value within the forward jump, which needs a brief offset period under about two hours that I have not found in the IANA zones; for `shift = 0` both versions return 0, so no test I can write distinguishes them,
+2026-12-18T15:14:01.119Z crew     attempt 1 started on mutant 156: src/CronDate.ts line 368, EqualityOperator
+2026-12-18T15:14:01.142Z crew     gave_up mutant 156 after 1 attempt(s): Tirion says this mutant is equivalent: for `shift <= 0` the original returns 0 at once, and the mutant's `shift < 0 || …` check also returns 0 for negative shifts, while for `shift == 0` it returns `shift`, which is 0, so no input can tell them apart and I wrote no test file.
+2026-12-18T15:14:01.146Z crew     attempt 1 started on mutant 209: src/CronDate.ts line 500, ConditionalExpression
+2026-12-18T15:14:01.169Z crew     gave_up mutant 209 after 1 attempt(s): Tirion says this mutant is equivalent: the mutant only skips a luxon `set` whose value already equals the current unit, and luxon's `set` reuses the DateTime's current offset (`objToTS(…, this.o, zone)`), so the instant, `toJSON()` and every getter are unchanged in all cases, so no test file was written.
+2026-12-18T15:14:01.173Z crew     attempt 1 started on mutant 257: src/CronDate.ts line 611, ConditionalExpression
+2026-12-18T15:14:01.177Z crew     proven mutant 257 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:14:01.181Z crew     attempt 1 started on mutant 260: src/CronDate.ts line 613, ArithmeticOperator
+2026-12-18T15:14:01.185Z crew     proven mutant 260 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:14:01.189Z crew     attempt 1 started on mutant 261: src/CronDate.ts line 613, ArithmeticOperator
+2026-12-18T15:14:01.193Z crew     proven mutant 261 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:14:01.197Z crew     attempt 1 started on mutant 263: src/CronDate.ts line 615, ArithmeticOperator
+2026-12-18T15:14:01.201Z crew     taking over interrupted step write of epoch 263-a1-r0
+2026-12-18T15:14:25.333Z writer   [263-a1-r0] written tests/mutants/CronDate-ts-m263.test.ts in 24.1s, tokens in 81763 out 1988
+2026-12-18T15:14:26.787Z referee  [263-a1-r0] not_killing for tests/mutants/CronDate-ts-m263.test.ts on mutant 263: passes on the real code and on the mutant
+2026-12-18T15:15:56.818Z crew     attempt 2 started on mutant 263: src/CronDate.ts line 615, ArithmeticOperator
+2026-12-18T15:16:17.675Z writer   [263-a2-r0] written tests/mutants/CronDate-ts-m263.test.ts in 20.8s, tokens in 54217 out 1561
+2026-12-18T15:16:18.771Z referee  [263-a2-r0] not_killing for tests/mutants/CronDate-ts-m263.test.ts on mutant 263: passes on the real code and on the mutant
+2026-12-18T15:17:48.838Z crew     gave_up mutant 263 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:17:48.842Z crew     attempt 1 started on mutant 287: src/CronDate.ts line 635, ConditionalExpression
+2026-12-18T15:19:45.259Z writer   [287-a1-r0] written tests/mutants/CronDate-ts-m287.test.ts in 116.4s, tokens in 459247 out 13389
+2026-12-18T15:19:46.518Z referee  [287-a1-r0] not_killing for tests/mutants/CronDate-ts-m287.test.ts on mutant 287: passes on the real code and on the mutant
+2026-12-18T15:21:16.543Z crew     attempt 2 started on mutant 287: src/CronDate.ts line 635, ConditionalExpression
+2026-12-18T15:22:30.520Z writer   [287-a2-r0] written tests/mutants/CronDate-ts-m287.test.ts in 73.9s, tokens in 195726 out 11045
+2026-12-18T15:22:31.630Z referee  [287-a2-r0] not_killing for tests/mutants/CronDate-ts-m287.test.ts on mutant 287: passes on the real code and on the mutant
+2026-12-18T15:24:01.699Z crew     gave_up mutant 287 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:24:01.706Z crew     attempt 1 started on mutant 289: src/CronDate.ts line 635, ConditionalExpression
+2026-12-18T15:25:36.802Z writer   [289-a1-r0] written tests/mutants/CronDate-ts-m289.test.ts in 95.1s, tokens in 207488 out 12904
+2026-12-18T15:25:37.951Z referee  [289-a1-r0] not_killing for tests/mutants/CronDate-ts-m289.test.ts on mutant 289: passes on the real code and on the mutant
+2026-12-18T15:27:07.976Z crew     attempt 2 started on mutant 289: src/CronDate.ts line 635, ConditionalExpression
+2026-12-18T15:27:50.475Z writer   [289-a2-r0] written tests/mutants/CronDate-ts-m289.test.ts in 42.5s, tokens in 85053 out 6756
+2026-12-18T15:27:51.574Z referee  [289-a2-r0] not_killing for tests/mutants/CronDate-ts-m289.test.ts on mutant 289: passes on the real code and on the mutant
+2026-12-18T15:29:21.641Z crew     gave_up mutant 289 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:29:21.645Z crew     attempt 1 started on mutant 290: src/CronDate.ts line 635, EqualityOperator
+2026-12-18T15:29:53.141Z writer   [290-a1-r0] written tests/mutants/CronDate-ts-m290.test.ts in 31.5s, tokens in 162191 out 2371
+2026-12-18T15:29:54.816Z referee  [290-a1-r0] proven for tests/mutants/CronDate-ts-m290.test.ts on mutant 290: passes on the real code and fails on the mutant
+2026-12-18T15:31:24.823Z crew     proven mutant 290 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:31:24.829Z crew     attempt 1 started on mutant 301: src/CronDate.ts line 652, LogicalOperator
+2026-12-18T15:33:23.040Z writer   [301-a1-r0] written tests/mutants/CronDate-ts-m301.test.ts in 118.2s, tokens in 342916 out 17763
+2026-12-18T15:33:24.701Z referee  [301-a1-r0] proven for tests/mutants/CronDate-ts-m301.test.ts on mutant 301: passes on the real code and fails on the mutant
+2026-12-18T15:34:54.709Z crew     proven mutant 301 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:34:54.714Z crew     attempt 1 started on mutant 302: src/CronDate.ts line 652, ConditionalExpression
+2026-12-18T15:35:26.129Z writer   [302-a1-r0] written tests/mutants/CronDate-ts-m302.test.ts in 31.4s, tokens in 82415 out 5246
+2026-12-18T15:35:27.268Z referee  [302-a1-r0] not_killing for tests/mutants/CronDate-ts-m302.test.ts on mutant 302: passes on the real code and on the mutant
+2026-12-18T15:36:57.292Z crew     attempt 2 started on mutant 302: src/CronDate.ts line 652, ConditionalExpression
+2026-12-18T15:37:55.474Z writer   [302-a2-r0] written tests/mutants/CronDate-ts-m302.test.ts in 58.1s, tokens in 143167 out 10578
+2026-12-18T15:37:56.577Z referee  [302-a2-r0] not_killing for tests/mutants/CronDate-ts-m302.test.ts on mutant 302: passes on the real code and on the mutant
+2026-12-18T15:39:26.645Z crew     gave_up mutant 302 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:39:26.648Z crew     attempt 1 started on mutant 304: src/CronDate.ts line 652, ConditionalExpression
+2026-12-18T15:40:10.089Z writer   [304-a1-r0] written tests/mutants/CronDate-ts-m304.test.ts in 43.4s, tokens in 137414 out 7285
+2026-12-18T15:40:11.758Z referee  [304-a1-r0] proven for tests/mutants/CronDate-ts-m304.test.ts on mutant 304: passes on the real code and fails on the mutant
+2026-12-18T15:41:41.766Z crew     proven mutant 304 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:41:41.772Z crew     attempt 1 started on mutant 305: src/CronDate.ts line 652, EqualityOperator
+2026-12-18T15:42:03.139Z writer   [305-a1-r0] equivalent tests/mutants/CronDate-ts-m305.test.ts in 21.3s, tokens in 53651 out 3165
+2026-12-18T15:42:03.166Z crew     gave_up mutant 305 after 1 attempt(s): Tirion says this mutant is equivalent: the mutant only changes behaviour when the UTC offset is unchanged across an `Add` operation while the wall-clock hour advances by 2 or more. A single `Add Hour` with an unchanged offset advances the wall clock by exactly one hour, so the `advance >= 2` guard already excludes that case and `>` and `
+2026-12-18T15:42:03.171Z crew     attempt 1 started on mutant 307: src/CronDate.ts line 652, ConditionalExpression
+2026-12-18T15:42:31.091Z writer   [307-a1-r0] written tests/mutants/CronDate-ts-m307.test.ts in 27.9s, tokens in 116982 out 3850
+2026-12-18T15:42:32.746Z referee  [307-a1-r0] proven for tests/mutants/CronDate-ts-m307.test.ts on mutant 307: passes on the real code and fails on the mutant
+2026-12-18T15:44:02.753Z crew     proven mutant 307 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:44:02.759Z crew     attempt 1 started on mutant 311: src/CronDate.ts line 653, ConditionalExpression
+2026-12-18T15:44:43.970Z writer   [311-a1-r0] written tests/mutants/CronDate-ts-m311.test.ts in 41.2s, tokens in 133844 out 6971
+2026-12-18T15:44:45.110Z referee  [311-a1-r0] not_killing for tests/mutants/CronDate-ts-m311.test.ts on mutant 311: passes on the real code and on the mutant
+2026-12-18T15:46:15.133Z crew     attempt 2 started on mutant 311: src/CronDate.ts line 653, ConditionalExpression
+2026-12-18T15:47:21.108Z writer   [311-a2-r0] written tests/mutants/CronDate-ts-m311.test.ts in 65.9s, tokens in 152374 out 8971
+2026-12-18T15:47:22.214Z referee  [311-a2-r0] not_killing for tests/mutants/CronDate-ts-m311.test.ts on mutant 311: passes on the real code and on the mutant
+2026-12-18T15:48:52.280Z crew     gave_up mutant 311 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:48:52.284Z crew     attempt 1 started on mutant 336: src/CronExpression.ts line 42, BooleanLiteral
+2026-12-18T15:49:00.943Z writer   [336-a1-r0] equivalent tests/mutants/CronExpression-ts-m336.test.ts in 8.6s, tokens in 53560 out 773
+2026-12-18T15:49:00.970Z crew     gave_up mutant 336 after 1 attempt(s): Tirion says this mutant is equivalent: the initial value of `#isDstTransitionDay` is never observed, because `#checkDstTransition` only returns it after `#dstTransitionDayKey` has been set to a string in the same call (lines 130–136), so `false` vs `true` cannot change any result and no test file was written.
+2026-12-18T15:49:00.975Z crew     attempt 1 started on mutant 345: src/CronExpression.ts line 57, ConditionalExpression
+2026-12-18T15:49:32.834Z writer   [345-a1-r0] written tests/mutants/CronExpression-ts-m345.test.ts in 31.8s, tokens in 105455 out 5469
+2026-12-18T15:49:34.525Z referee  [345-a1-r0] proven for tests/mutants/CronExpression-ts-m345.test.ts on mutant 345: passes on the real code and fails on the mutant
+2026-12-18T15:51:04.533Z crew     proven mutant 345 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:51:04.538Z crew     attempt 1 started on mutant 353: src/CronExpression.ts line 59, EqualityOperator
+2026-12-18T15:51:15.374Z writer   [353-a1-r0] equivalent tests/mutants/CronExpression-ts-m353.test.ts in 10.8s, tokens in 16878 out 1591
+2026-12-18T15:51:15.404Z crew     gave_up mutant 353 after 1 attempt(s): Tirion says this mutant is equivalent: when `currentDate` equals `startDate`, the original and mutant both yield the same instant (`<` vs `<=` only changes which branch runs, and both branches set `currentDateValue` to an equal timestamp), so no test can distinguish them, and no test file was written.
+2026-12-18T15:51:15.408Z crew     attempt 1 started on mutant 360: src/CronExpression.ts line 61, EqualityOperator
+2026-12-18T15:51:32.374Z writer   [360-a1-r0] equivalent tests/mutants/CronExpression-ts-m360.test.ts in 16.9s, tokens in 56956 out 2641
+2026-12-18T15:51:32.399Z crew     gave_up mutant 360 after 1 attempt(s): Tirion says this mutant is equivalent: at line 61 the `>` and `>=` branches only differ when `currentDate` equals `endDate`, and both then yield a `CronDate` for the same instant in the same timezone, so no public output of the constructor can tell them apart, and I wrote no test file.
+2026-12-18T15:51:32.403Z crew     attempt 1 started on mutant 375: src/CronExpression.ts line 113, ArithmeticOperator
+2026-12-18T15:51:53.271Z writer   [375-a1-r0] written tests/mutants/CronExpression-ts-m375.test.ts in 20.8s, tokens in 117554 out 2382
+2026-12-18T15:51:54.444Z referee  [375-a1-r0] not_killing for tests/mutants/CronExpression-ts-m375.test.ts on mutant 375: passes on the real code and on the mutant
+2026-12-18T15:53:24.471Z crew     attempt 2 started on mutant 375: src/CronExpression.ts line 113, ArithmeticOperator
+2026-12-18T15:53:47.039Z writer   [375-a2-r0] written tests/mutants/CronExpression-ts-m375.test.ts in 22.5s, tokens in 76633 out 3302
+2026-12-18T15:53:48.149Z referee  [375-a2-r0] not_killing for tests/mutants/CronExpression-ts-m375.test.ts on mutant 375: passes on the real code and on the mutant
+2026-12-18T15:55:18.217Z crew     gave_up mutant 375 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T15:55:18.221Z crew     attempt 1 started on mutant 378: src/CronExpression.ts line 129, ArithmeticOperator
+2026-12-18T15:55:29.050Z writer   [378-a1-r0] equivalent tests/mutants/CronExpression-ts-m378.test.ts in 10.8s, tokens in 16876 out 1482
+2026-12-18T15:55:29.074Z crew     gave_up mutant 378 after 1 attempt(s): Tirion says this mutant is equivalent: The mutant's key `getMonth() - 1` is still a one-to-one mapping of (year, month, day), so the cache hits and misses are identical to the original, and no test can distinguish them.
+2026-12-18T15:55:29.079Z crew     attempt 1 started on mutant 380: src/CronExpression.ts line 130, ConditionalExpression
+2026-12-18T15:56:22.201Z writer   [380-a1-r0] written tests/mutants/CronExpression-ts-m380.test.ts in 53.1s, tokens in 224721 out 7630
+2026-12-18T15:56:23.892Z referee  [380-a1-r0] proven for tests/mutants/CronExpression-ts-m380.test.ts on mutant 380: passes on the real code and fails on the mutant
+2026-12-18T15:57:53.900Z crew     proven mutant 380 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T15:57:53.905Z crew     attempt 1 started on mutant 392: src/CronExpression.ts line 160, MethodExpression
+2026-12-18T15:58:08.069Z writer   [392-a1-r0] written tests/mutants/CronExpression-ts-m392.test.ts in 14.1s, tokens in 75408 out 1812
+2026-12-18T15:58:09.212Z referee  [392-a1-r0] not_killing for tests/mutants/CronExpression-ts-m392.test.ts on mutant 392: passes on the real code and on the mutant
+2026-12-18T15:59:39.238Z crew     attempt 2 started on mutant 392: src/CronExpression.ts line 160, MethodExpression
+2026-12-18T16:00:09.136Z writer   [392-a2-r0] written tests/mutants/CronExpression-ts-m392.test.ts in 29.8s, tokens in 146292 out 4114
+2026-12-18T16:00:10.213Z referee  [392-a2-r0] not_killing for tests/mutants/CronExpression-ts-m392.test.ts on mutant 392: passes on the real code and on the mutant
+2026-12-18T16:01:40.283Z crew     gave_up mutant 392 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:01:40.288Z crew     attempt 1 started on mutant 396: src/CronExpression.ts line 174, LogicalOperator
+2026-12-18T16:02:20.183Z writer   [396-a1-r0] written tests/mutants/CronExpression-ts-m396.test.ts in 39.9s, tokens in 188267 out 6752
+2026-12-18T16:02:21.338Z referee  [396-a1-r0] not_killing for tests/mutants/CronExpression-ts-m396.test.ts on mutant 396: passes on the real code and on the mutant
+2026-12-18T16:03:51.364Z crew     attempt 2 started on mutant 396: src/CronExpression.ts line 174, LogicalOperator
+2026-12-18T16:04:22.983Z writer   [396-a2-r0] written tests/mutants/CronExpression-ts-m396.test.ts in 31.6s, tokens in 104103 out 5082
+2026-12-18T16:04:24.098Z referee  [396-a2-r0] not_killing for tests/mutants/CronExpression-ts-m396.test.ts on mutant 396: passes on the real code and on the mutant
+2026-12-18T16:05:54.164Z crew     gave_up mutant 396 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:05:54.169Z crew     attempt 1 started on mutant 420: src/CronExpression.ts line 201, MethodExpression
+2026-12-18T16:06:15.525Z writer   [420-a1-r0] written tests/mutants/CronExpression-ts-m420.test.ts in 21.3s, tokens in 99021 out 2861
+2026-12-18T16:06:17.201Z referee  [420-a1-r0] proven for tests/mutants/CronExpression-ts-m420.test.ts on mutant 420: passes on the real code and fails on the mutant
+2026-12-18T16:07:47.209Z crew     proven mutant 420 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:07:47.214Z crew     attempt 1 started on mutant 433: src/CronExpression.ts line 219, MethodExpression
+2026-12-18T16:08:17.404Z writer   [433-a1-r0] equivalent tests/mutants/CronExpression-ts-m433.test.ts in 30.1s, tokens in 105362 out 4582
+2026-12-18T16:08:17.427Z crew     gave_up mutant 433 after 1 attempt(s): Tirion says this mutant is equivalent: the weekday validator accepts only 0-7 or `L` (it rejected `05L` with "expected range 0-7 or chars L"), so every reachable expression is a single digit optionally followed by `L`, or a bare `L`, where `charAt(0)` and the whole-string `parseInt` give the same value, so no test can separate the mutant
+2026-12-18T16:08:17.432Z crew     attempt 1 started on mutant 466: src/CronExpression.ts line 302, EqualityOperator
+2026-12-18T16:08:25.652Z writer   [466-a1-r0] equivalent tests/mutants/CronExpression-ts-m466.test.ts in 8.2s, tokens in 35545 out 995
+2026-12-18T16:08:25.678Z crew     gave_up mutant 466 after 1 attempt(s): Tirion says this mutant is equivalent: at `limit = 0` both branches return `[]` (the forward loop `i < 0` and the backward loop `i > 0` both run zero times), and for every other input, including fractional, negative, `-0` and `NaN`, the mutant takes the same branch and produces the same result, so no test can separate it from the origina
+2026-12-18T16:08:25.682Z crew     attempt 1 started on mutant 495: src/CronExpression.ts line 354, ConditionalExpression
+2026-12-18T16:08:39.678Z writer   [495-a1-r0] written tests/mutants/CronExpression-ts-m495.test.ts in 14.0s, tokens in 94855 out 1538
+2026-12-18T16:08:41.351Z referee  [495-a1-r0] proven for tests/mutants/CronExpression-ts-m495.test.ts on mutant 495: passes on the real code and fails on the mutant
+2026-12-18T16:10:11.358Z crew     proven mutant 495 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:10:11.363Z crew     attempt 1 started on mutant 496: src/CronExpression.ts line 354, LogicalOperator
+2026-12-18T16:10:23.902Z writer   [496-a1-r0] written tests/mutants/CronExpression-ts-m496.test.ts in 12.5s, tokens in 75870 out 1410
+2026-12-18T16:10:25.578Z referee  [496-a1-r0] proven for tests/mutants/CronExpression-ts-m496.test.ts on mutant 496: passes on the real code and fails on the mutant
+2026-12-18T16:11:55.585Z crew     proven mutant 496 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:11:55.591Z crew     attempt 1 started on mutant 555: src/CronExpression.ts line 423, LogicalOperator
+2026-12-18T16:12:11.337Z writer   [555-a1-r0] written tests/mutants/CronExpression-ts-m555.test.ts in 15.7s, tokens in 79344 out 2337
+2026-12-18T16:12:13.016Z referee  [555-a1-r0] proven for tests/mutants/CronExpression-ts-m555.test.ts on mutant 555: passes on the real code and fails on the mutant
+2026-12-18T16:13:43.024Z crew     proven mutant 555 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:13:43.029Z crew     attempt 1 started on mutant 613: src/CronExpression.ts line 487, ArithmeticOperator
+2026-12-18T16:17:48.078Z writer   [613-a1-r0] written tests/mutants/CronExpression-ts-m613.test.ts in 245.0s, tokens in 382068 out 45919
+2026-12-18T16:17:49.217Z referee  [613-a1-r0] not_killing for tests/mutants/CronExpression-ts-m613.test.ts on mutant 613: passes on the real code and on the mutant
+2026-12-18T16:19:19.240Z crew     attempt 2 started on mutant 613: src/CronExpression.ts line 487, ArithmeticOperator
+2026-12-18T16:20:11.474Z writer   [613-a2-r0] equivalent tests/mutants/CronExpression-ts-m613.test.ts in 52.2s, tokens in 95231 out 9476
+2026-12-18T16:20:11.497Z crew     gave_up mutant 613 after 2 attempt(s): Tirion says this mutant is equivalent: in reverse mode the mutant's extra steps only run after the original's loop has already run out, and the outer retry walks the same hour-by-hour sequence to the same first hour ≤ nextHour, so every observable `prev()` result is unchanged. The candidate test passed on the real code, so I deleted the 
+2026-12-18T16:20:11.501Z crew     attempt 1 started on mutant 614: src/CronExpression.ts line 487, ArithmeticOperator
+2026-12-18T16:20:46.370Z writer   [614-a1-r0] equivalent tests/mutants/CronExpression-ts-m614.test.ts in 34.9s, tokens in 103861 out 5687
+2026-12-18T16:20:46.395Z crew     gave_up mutant 614 after 1 attempt(s): Tirion says this mutant is equivalent: on DST days the forward loop breaks as soon as the wall-clock hour reaches `nextHour`, so the larger step count from the mutant only matters when the original's shorter loop stops early, and the caller then repeats the same hour-stepping to reach the identical wall-clock result, so no test can tell 
+2026-12-18T16:20:46.400Z crew     attempt 1 started on mutant 616: src/CronExpression.ts line 488, EqualityOperator
+2026-12-18T16:22:28.055Z writer   [616-a1-r0] equivalent tests/mutants/CronExpression-ts-m616.test.ts in 101.6s, tokens in 130761 out 8951
+2026-12-18T16:22:28.086Z crew     gave_up mutant 616 after 1 attempt(s): Tirion says this mutant is equivalent: the extra hour step only runs when the original loop ends short of `nextHour` on a fall-back day, and the outer loop then performs the same remaining step, so the final date and the total number of hour steps match; I deleted the test file I had drafted and did not run the mutant.
+2026-12-18T16:22:28.090Z crew     attempt 1 started on mutant 618: src/CronExpression.ts line 488, UpdateOperator
+2026-12-18T16:22:55.141Z writer   [618-a1-r0] written tests/mutants/CronExpression-ts-m618.test.ts in 27.0s, tokens in 85701 out 4469
+2026-12-18T16:22:56.300Z referee  [618-a1-r0] not_killing for tests/mutants/CronExpression-ts-m618.test.ts on mutant 618: passes on the real code and on the mutant
+2026-12-18T16:24:26.325Z crew     attempt 2 started on mutant 618: src/CronExpression.ts line 488, UpdateOperator
+2026-12-18T16:25:07.779Z writer   [618-a2-r0] written tests/mutants/CronExpression-ts-m618.test.ts in 41.4s, tokens in 180402 out 7585
+2026-12-18T16:25:08.866Z referee  [618-a2-r0] not_killing for tests/mutants/CronExpression-ts-m618.test.ts on mutant 618: passes on the real code and on the mutant
+2026-12-18T16:26:38.933Z crew     gave_up mutant 618 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:26:38.938Z crew     attempt 1 started on mutant 629: src/CronExpression.ts line 492, ConditionalExpression
+2026-12-18T16:27:01.413Z writer   [629-a1-r0] written tests/mutants/CronExpression-ts-m629.test.ts in 22.4s, tokens in 79958 out 3377
+2026-12-18T16:27:03.099Z referee  [629-a1-r0] proven for tests/mutants/CronExpression-ts-m629.test.ts on mutant 629: passes on the real code and fails on the mutant
+2026-12-18T16:28:33.106Z crew     proven mutant 629 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:28:33.111Z crew     attempt 1 started on mutant 631: src/CronExpression.ts line 492, ConditionalExpression
+2026-12-18T16:29:10.702Z writer   [631-a1-r0] written tests/mutants/CronExpression-ts-m631.test.ts in 37.5s, tokens in 96685 out 6092
+2026-12-18T16:29:11.862Z referee  [631-a1-r0] not_killing for tests/mutants/CronExpression-ts-m631.test.ts on mutant 631: passes on the real code and on the mutant
+2026-12-18T16:30:41.887Z crew     attempt 2 started on mutant 631: src/CronExpression.ts line 492, ConditionalExpression
+2026-12-18T16:31:15.048Z writer   [631-a2-r0] written tests/mutants/CronExpression-ts-m631.test.ts in 33.1s, tokens in 151193 out 5042
+2026-12-18T16:31:16.143Z referee  [631-a2-r0] not_killing for tests/mutants/CronExpression-ts-m631.test.ts on mutant 631: passes on the real code and on the mutant
+2026-12-18T16:32:46.211Z crew     gave_up mutant 631 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:32:46.215Z crew     attempt 1 started on mutant 632: src/CronExpression.ts line 492, EqualityOperator
+2026-12-18T16:33:29.418Z writer   [632-a1-r0] written tests/mutants/CronExpression-ts-m632.test.ts in 43.2s, tokens in 91767 out 8337
+2026-12-18T16:33:31.100Z referee  [632-a1-r0] proven for tests/mutants/CronExpression-ts-m632.test.ts on mutant 632: passes on the real code and fails on the mutant
+2026-12-18T16:35:01.106Z crew     proven mutant 632 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:35:01.112Z crew     attempt 1 started on mutant 633: src/CronExpression.ts line 492, EqualityOperator
+2026-12-18T16:35:20.891Z writer   [633-a1-r0] written tests/mutants/CronExpression-ts-m633.test.ts in 19.7s, tokens in 83470 out 2987
+2026-12-18T16:35:22.566Z referee  [633-a1-r0] proven for tests/mutants/CronExpression-ts-m633.test.ts on mutant 633: passes on the real code and fails on the mutant
+2026-12-18T16:36:52.575Z crew     proven mutant 633 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:36:52.579Z crew     attempt 1 started on mutant 644: src/CronExpression.ts line 511, ConditionalExpression
+2026-12-18T16:37:02.613Z writer   [644-a1-r0] equivalent tests/mutants/CronExpression-ts-m644.test.ts in 10.0s, tokens in 54777 out 987
+2026-12-18T16:37:02.638Z crew     gave_up mutant 644 after 1 attempt(s): Tirion says this mutant is equivalent: when both `#startDate` and `#endDate` are unset, the guard's early return only skips checks that all short-circuit to false, so the mutant's `false` makes no observable difference and no test can separate them.
+2026-12-18T16:37:02.643Z crew     attempt 1 started on mutant 680: src/CronExpression.ts line 544, EqualityOperator
+2026-12-18T16:37:28.125Z writer   [680-a1-r0] written tests/mutants/CronExpression-ts-m680.test.ts in 25.5s, tokens in 107061 out 4292
+2026-12-18T16:37:29.816Z referee  [680-a1-r0] proven for tests/mutants/CronExpression-ts-m680.test.ts on mutant 680: passes on the real code and fails on the mutant
+2026-12-18T16:38:59.825Z crew     proven mutant 680 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:38:59.830Z crew     attempt 1 started on mutant 777: src/CronExpressionParser.ts line 187, EqualityOperator
+2026-12-18T16:39:17.915Z writer   [777-a1-r0] written tests/mutants/CronExpressionParser-ts-m777.test.ts in 18.0s, tokens in 97206 out 2660
+2026-12-18T16:39:19.586Z referee  [777-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m777.test.ts on mutant 777: passes on the real code and fails on the mutant
+2026-12-18T16:40:49.595Z crew     proven mutant 777 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:40:49.601Z crew     attempt 1 started on mutant 782: src/CronExpressionParser.ts line 190, MethodExpression
+2026-12-18T16:41:15.902Z writer   [782-a1-r0] written tests/mutants/CronExpressionParser-ts-m782.test.ts in 26.3s, tokens in 97201 out 3361
+2026-12-18T16:41:17.569Z referee  [782-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m782.test.ts on mutant 782: passes on the real code and fails on the mutant
+2026-12-18T16:42:47.579Z crew     proven mutant 782 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:42:47.583Z crew     attempt 1 started on mutant 808: src/CronExpressionParser.ts line 198, ConditionalExpression
+2026-12-18T16:42:52.956Z writer   [808-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m808.test.ts in 5.3s, tokens in 16857 out 541
+2026-12-18T16:42:52.981Z crew     gave_up mutant 808 after 1 attempt(s): Tirion says this mutant is equivalent: when `atoms.length` is 6 (the only value that reaches line 198 after the earlier checks), `defaults.slice(0, 0)` is empty, so `unshift()` adds nothing and replacing the condition with `true` changes no output.
+2026-12-18T16:42:52.985Z crew     attempt 1 started on mutant 810: src/CronExpressionParser.ts line 198, EqualityOperator
+2026-12-18T16:42:58.444Z writer   [810-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m810.test.ts in 5.4s, tokens in 16867 out 613
+2026-12-18T16:42:58.474Z crew     gave_up mutant 810 after 1 attempt(s): Tirion says this mutant is equivalent: when `atoms.length` is 6, `defaults.slice(0, 0)` is empty, so `unshift()` changes nothing and the `<=` mutant behaves identically for every input that reaches line 198 (lengths above 6 throw earlier at line 194).
+2026-12-18T16:42:58.479Z crew     attempt 1 started on mutant 818: src/CronExpressionParser.ts line 225, ConditionalExpression
+2026-12-18T16:43:20.999Z writer   [818-a1-r0] written tests/mutants/CronExpressionParser-ts-m818.test.ts in 22.5s, tokens in 97472 out 3066
+2026-12-18T16:43:22.670Z referee  [818-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m818.test.ts on mutant 818: passes on the real code and fails on the mutant
+2026-12-18T16:44:52.682Z crew     proven mutant 818 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:44:52.687Z crew     attempt 1 started on mutant 891: src/CronExpressionParser.ts line 292, LogicalOperator
+2026-12-18T16:45:08.926Z writer   [891-a1-r0] written tests/mutants/CronExpressionParser-ts-m891.test.ts in 16.2s, tokens in 80528 out 2109
+2026-12-18T16:45:10.090Z referee  [891-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m891.test.ts on mutant 891: passes on the real code and on the mutant
+2026-12-18T16:46:40.116Z crew     attempt 2 started on mutant 891: src/CronExpressionParser.ts line 292, LogicalOperator
+2026-12-18T16:46:59.326Z writer   [891-a2-r0] written tests/mutants/CronExpressionParser-ts-m891.test.ts in 19.2s, tokens in 82366 out 2999
+2026-12-18T16:47:00.441Z referee  [891-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m891.test.ts on mutant 891: passes on the real code and on the mutant
+2026-12-18T16:48:30.508Z crew     gave_up mutant 891 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:48:30.512Z crew     attempt 1 started on mutant 900: src/CronExpressionParser.ts line 302, AssignmentOperator
+2026-12-18T16:48:51.444Z writer   [900-a1-r0] written tests/mutants/CronExpressionParser-ts-m900.test.ts in 20.9s, tokens in 100175 out 2267
+2026-12-18T16:48:52.581Z referee  [900-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m900.test.ts on mutant 900: passes on the real code and on the mutant
+2026-12-18T16:50:22.606Z crew     attempt 2 started on mutant 900: src/CronExpressionParser.ts line 302, AssignmentOperator
+2026-12-18T16:51:07.825Z writer   [900-a2-r0] written tests/mutants/CronExpressionParser-ts-m900.test.ts in 45.2s, tokens in 138477 out 7063
+2026-12-18T16:51:09.436Z referee  [900-a2-r0] proven for tests/mutants/CronExpressionParser-ts-m900.test.ts on mutant 900: passes on the real code and fails on the mutant
+2026-12-18T16:52:39.444Z crew     proven mutant 900 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:52:39.450Z crew     attempt 1 started on mutant 902: src/CronExpressionParser.ts line 302, ArithmeticOperator
+2026-12-18T16:53:08.277Z writer   [902-a1-r0] written tests/mutants/CronExpressionParser-ts-m902.test.ts in 28.8s, tokens in 101578 out 4095
+2026-12-18T16:53:09.409Z referee  [902-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m902.test.ts on mutant 902: passes on the real code and on the mutant
+2026-12-18T16:54:39.434Z crew     attempt 2 started on mutant 902: src/CronExpressionParser.ts line 302, ArithmeticOperator
+2026-12-18T16:55:38.398Z writer   [902-a2-r0] written tests/mutants/CronExpressionParser-ts-m902.test.ts in 58.9s, tokens in 232742 out 9942
+2026-12-18T16:55:39.490Z referee  [902-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m902.test.ts on mutant 902: passes on the real code and on the mutant
+2026-12-18T16:57:09.554Z crew     gave_up mutant 902 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T16:57:09.560Z crew     attempt 1 started on mutant 903: src/CronExpressionParser.ts line 302, ArithmeticOperator
+2026-12-18T16:57:48.346Z writer   [903-a1-r0] written tests/mutants/CronExpressionParser-ts-m903.test.ts in 38.8s, tokens in 134640 out 6253
+2026-12-18T16:57:50.008Z referee  [903-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m903.test.ts on mutant 903: passes on the real code and fails on the mutant
+2026-12-18T16:59:20.016Z crew     proven mutant 903 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T16:59:20.020Z crew     attempt 1 started on mutant 907: src/CronExpressionParser.ts line 307, LogicalOperator
+2026-12-18T16:59:28.065Z writer   [907-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m907.test.ts in 8.0s, tokens in 36206 out 888
+2026-12-18T16:59:28.089Z crew     gave_up mutant 907 after 1 attempt(s): Tirion says this mutant is equivalent: in the `#parseHashed` replace callback, `min` and `max` are capture groups of the same optional `H(\d+-\d+)` group, so they are either both defined or both undefined, and `min && max` and `min || max` always agree at line 307. No test file was written.
+2026-12-18T16:59:28.094Z crew     attempt 1 started on mutant 919: src/CronExpressionParser.ts line 323, AssignmentOperator
+2026-12-18T16:59:45.481Z writer   [919-a1-r0] written tests/mutants/CronExpressionParser-ts-m919.test.ts in 17.4s, tokens in 104247 out 1775
+2026-12-18T16:59:46.623Z referee  [919-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m919.test.ts on mutant 919: passes on the real code and on the mutant
+2026-12-18T17:01:16.648Z crew     attempt 2 started on mutant 919: src/CronExpressionParser.ts line 323, AssignmentOperator
+2026-12-18T17:01:53.634Z writer   [919-a2-r0] written tests/mutants/CronExpressionParser-ts-m919.test.ts in 36.9s, tokens in 138110 out 5677
+2026-12-18T17:01:54.751Z referee  [919-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m919.test.ts on mutant 919: passes on the real code and on the mutant
+2026-12-18T17:03:24.817Z crew     gave_up mutant 919 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T17:03:24.822Z crew     attempt 1 started on mutant 921: src/CronExpressionParser.ts line 323, ArithmeticOperator
+2026-12-18T17:04:26.483Z writer   [921-a1-r0] written tests/mutants/CronExpressionParser-ts-m921.test.ts in 61.6s, tokens in 174960 out 10732
+2026-12-18T17:04:27.626Z referee  [921-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m921.test.ts on mutant 921: passes on the real code and on the mutant
+2026-12-18T17:05:57.651Z crew     attempt 2 started on mutant 921: src/CronExpressionParser.ts line 323, ArithmeticOperator
+2026-12-18T17:06:31.536Z writer   [921-a2-r0] written tests/mutants/CronExpressionParser-ts-m921.test.ts in 33.8s, tokens in 125794 out 5351
+2026-12-18T17:06:32.629Z referee  [921-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m921.test.ts on mutant 921: passes on the real code and on the mutant
+2026-12-18T17:08:02.697Z crew     gave_up mutant 921 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T17:08:02.703Z crew     attempt 1 started on mutant 922: src/CronExpressionParser.ts line 323, ArithmeticOperator
+2026-12-18T17:08:42.791Z writer   [922-a1-r0] written tests/mutants/CronExpressionParser-ts-m922.test.ts in 40.1s, tokens in 140545 out 6363
+2026-12-18T17:08:44.454Z referee  [922-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m922.test.ts on mutant 922: passes on the real code and fails on the mutant
+2026-12-18T17:10:14.461Z crew     proven mutant 922 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:10:14.466Z crew     attempt 1 started on mutant 952: src/CronExpressionParser.ts line 376, ConditionalExpression
+2026-12-18T17:10:28.365Z writer   [952-a1-r0] written tests/mutants/CronExpressionParser-ts-m952.test.ts in 13.8s, tokens in 76378 out 1474
+2026-12-18T17:10:30.035Z referee  [952-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m952.test.ts on mutant 952: passes on the real code and fails on the mutant
+2026-12-18T17:12:00.042Z crew     proven mutant 952 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:12:00.048Z crew     attempt 1 started on mutant 953: src/CronExpressionParser.ts line 376, EqualityOperator
+2026-12-18T17:12:14.348Z writer   [953-a1-r0] written tests/mutants/CronExpressionParser-ts-m953.test.ts in 14.3s, tokens in 78674 out 1680
+2026-12-18T17:12:16.017Z referee  [953-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m953.test.ts on mutant 953: passes on the real code and fails on the mutant
+2026-12-18T17:13:46.022Z crew     proven mutant 953 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:13:46.027Z crew     attempt 1 started on mutant 962: src/CronExpressionParser.ts line 384, EqualityOperator
+2026-12-18T17:14:04.228Z writer   [962-a1-r0] written tests/mutants/CronExpressionParser-ts-m962.test.ts in 18.2s, tokens in 130197 out 1877
+2026-12-18T17:14:05.890Z referee  [962-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m962.test.ts on mutant 962: passes on the real code and fails on the mutant
+2026-12-18T17:15:35.896Z crew     proven mutant 962 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:15:35.901Z crew     attempt 1 started on mutant 973: src/CronExpressionParser.ts line 414, EqualityOperator
+2026-12-18T17:15:59.051Z writer   [973-a1-r0] written tests/mutants/CronExpressionParser-ts-m973.test.ts in 23.1s, tokens in 127027 out 2699
+2026-12-18T17:16:00.722Z referee  [973-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m973.test.ts on mutant 973: passes on the real code and fails on the mutant
+2026-12-18T17:17:30.730Z crew     proven mutant 973 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:17:30.736Z crew     attempt 1 started on mutant 975: src/CronExpressionParser.ts line 414, ArithmeticOperator
+2026-12-18T17:17:46.334Z writer   [975-a1-r0] written tests/mutants/CronExpressionParser-ts-m975.test.ts in 15.5s, tokens in 74869 out 1935
+2026-12-18T17:17:48.007Z referee  [975-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m975.test.ts on mutant 975: passes on the real code and fails on the mutant
+2026-12-18T17:19:18.014Z crew     proven mutant 975 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:19:18.020Z crew     attempt 1 started on mutant 976: src/CronExpressionParser.ts line 414, ArithmeticOperator
+2026-12-18T17:19:31.897Z writer   [976-a1-r0] written tests/mutants/CronExpressionParser-ts-m976.test.ts in 13.8s, tokens in 79700 out 1531
+2026-12-18T17:19:33.562Z referee  [976-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m976.test.ts on mutant 976: passes on the real code and fails on the mutant
+2026-12-18T17:21:03.569Z crew     proven mutant 976 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:21:03.575Z crew     attempt 1 started on mutant 986: src/CronExpressionParser.ts line 422, EqualityOperator
+2026-12-18T17:21:18.466Z writer   [986-a1-r0] written tests/mutants/CronExpressionParser-ts-m986.test.ts in 14.8s, tokens in 80217 out 1787
+2026-12-18T17:21:20.135Z referee  [986-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m986.test.ts on mutant 986: passes on the real code and fails on the mutant
+2026-12-18T17:22:50.142Z crew     proven mutant 986 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:22:50.148Z crew     attempt 1 started on mutant 1004: src/CronExpressionParser.ts line 442, EqualityOperator
+2026-12-18T17:23:57.234Z writer   [1004-a1-r0] written tests/mutants/CronExpressionParser-ts-m1004.test.ts in 67.0s, tokens in 216204 out 11277
+2026-12-18T17:23:58.895Z referee  [1004-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m1004.test.ts on mutant 1004: passes on the real code and fails on the mutant
+2026-12-18T17:25:28.901Z crew     proven mutant 1004 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:25:28.906Z crew     attempt 1 started on mutant 1025: src/CronExpressionParser.ts line 464, ConditionalExpression
+2026-12-18T17:25:42.060Z writer   [1025-a1-r0] written tests/mutants/CronExpressionParser-ts-m1025.test.ts in 13.1s, tokens in 72423 out 1296
+2026-12-18T17:25:43.195Z referee  [1025-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m1025.test.ts on mutant 1025: passes on the real code and on the mutant
+2026-12-18T17:27:13.220Z crew     attempt 2 started on mutant 1025: src/CronExpressionParser.ts line 464, ConditionalExpression
+2026-12-18T17:27:30.130Z writer   [1025-a2-r0] written tests/mutants/CronExpressionParser-ts-m1025.test.ts in 16.9s, tokens in 113688 out 1830
+2026-12-18T17:27:31.741Z referee  [1025-a2-r0] proven for tests/mutants/CronExpressionParser-ts-m1025.test.ts on mutant 1025: passes on the real code and fails on the mutant
+2026-12-18T17:29:01.749Z crew     proven mutant 1025 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:29:01.755Z crew     attempt 1 started on mutant 1081: src/CronExpressionParser.ts line 519, LogicalOperator
+2026-12-18T17:29:16.110Z writer   [1081-a1-r0] written tests/mutants/CronExpressionParser-ts-m1081.test.ts in 14.3s, tokens in 79237 out 1591
+2026-12-18T17:29:17.756Z referee  [1081-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m1081.test.ts on mutant 1081: passes on the real code and fails on the mutant
+2026-12-18T17:30:47.764Z crew     proven mutant 1081 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:30:47.769Z crew     attempt 1 started on mutant 1082: src/CronExpressionParser.ts line 519, ConditionalExpression
+2026-12-18T17:31:07.018Z writer   [1082-a1-r0] written tests/mutants/CronExpressionParser-ts-m1082.test.ts in 19.2s, tokens in 95082 out 2161
+2026-12-18T17:31:08.147Z referee  [1082-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m1082.test.ts on mutant 1082: passes on the real code and on the mutant
+2026-12-18T17:32:38.171Z crew     attempt 2 started on mutant 1082: src/CronExpressionParser.ts line 519, ConditionalExpression
+2026-12-18T17:32:57.758Z writer   [1082-a2-r0] equivalent tests/mutants/CronExpressionParser-ts-m1082.test.ts in 19.5s, tokens in 84112 out 2450
+2026-12-18T17:32:57.784Z crew     gave_up mutant 1082 after 2 attempt(s): Tirion says this mutant is equivalent: for numeric `min` and `max`, `isNaN` is true only when a value is NaN, and then `min >= constraints.min` or `max <= constraints.max` is already false, so the `!isNaN` checks never change the result. I deleted the stale `tests/mutants/CronExpressionParser-ts-m1082.test.ts`, since it passed on the mut
+2026-12-18T17:32:57.788Z crew     attempt 1 started on mutant 1083: src/CronExpressionParser.ts line 519, LogicalOperator
+2026-12-18T17:33:06.061Z writer   [1083-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m1083.test.ts in 8.3s, tokens in 16790 out 1047
+2026-12-18T17:33:06.086Z crew     gave_up mutant 1083 after 1 attempt(s): Tirion says this mutant is equivalent: NaN makes both `>=` and `<=` return false, so `min >= constraints.min && max <= constraints.max` is already false whenever either value is NaN, and the `&&`-to-`||` swap on the `isNaN` checks cannot change `isValid`, so no test file was written.
+2026-12-18T17:33:06.091Z crew     attempt 1 started on mutant 1086: src/CronExpressionParser.ts line 519, ConditionalExpression
+2026-12-18T17:33:21.166Z writer   [1086-a1-r0] written tests/mutants/CronExpressionParser-ts-m1086.test.ts in 15.1s, tokens in 76926 out 1580
+2026-12-18T17:33:22.827Z referee  [1086-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m1086.test.ts on mutant 1086: passes on the real code and fails on the mutant
+2026-12-18T17:34:52.835Z crew     proven mutant 1086 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:34:52.838Z crew     attempt 1 started on mutant 1134: src/CronExpressionParser.ts line 552, ArithmeticOperator
+2026-12-18T17:35:07.466Z writer   [1134-a1-r0] written tests/mutants/CronExpressionParser-ts-m1134.test.ts in 14.6s, tokens in 80911 out 1842
+2026-12-18T17:35:09.142Z referee  [1134-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m1134.test.ts on mutant 1134: passes on the real code and fails on the mutant
+2026-12-18T17:36:39.149Z crew     proven mutant 1134 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:36:39.154Z crew     attempt 1 started on mutant 1155: src/CronExpressionParser.ts line 580, UnaryOperator
+2026-12-18T17:36:55.776Z writer   [1155-a1-r0] written tests/mutants/CronExpressionParser-ts-m1155.test.ts in 16.6s, tokens in 79495 out 2079
+2026-12-18T17:36:56.926Z referee  [1155-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m1155.test.ts on mutant 1155: passes on the real code and on the mutant
+2026-12-18T17:38:26.951Z crew     attempt 2 started on mutant 1155: src/CronExpressionParser.ts line 580, UnaryOperator
+2026-12-18T17:38:56.198Z writer   [1155-a2-r0] equivalent tests/mutants/CronExpressionParser-ts-m1155.test.ts in 29.2s, tokens in 121377 out 3880
+2026-12-18T17:38:56.220Z crew     gave_up mutant 1155 after 2 attempt(s): Tirion says this mutant is equivalent: on line 580 `isNaN(-val)` and `isNaN(+val)` agree for every string (`-Number(s)` is NaN exactly when `Number(s)` is), so the ternary returns the same value either way, and no test can separate the mutant from the original. I deleted the earlier non-discriminating test file, so no test file remains f
+2026-12-18T17:38:56.224Z crew     attempt 1 started on mutant 1165: src/CronExpressionParser.ts line 586, Regex
+2026-12-18T17:39:34.420Z writer   [1165-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m1165.test.ts in 38.2s, tokens in 225178 out 4933
+2026-12-18T17:39:34.446Z crew     gave_up mutant 1165 after 1 attempt(s): Tirion says this mutant is equivalent: the `^` anchor only changes results for atoms that end in a digit but contain other characters, and the character check (`validChars`) plus the `/` step split leave no reachable atom like that where `+atom` is a finite number, so both regexes always produce the same value (digits, or NaN), and I del
+2026-12-18T17:39:34.450Z crew     attempt 1 started on mutant 1166: src/CronExpressionParser.ts line 586, Regex
+2026-12-18T17:41:21.499Z writer   [1166-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m1166.test.ts in 107.0s, tokens in 482303 out 15379
+2026-12-18T17:41:21.524Z crew     gave_up mutant 1166 after 1 attempt(s): Tirion says this mutant is equivalent: every range atom reaching `#parseRange` has passed the per-field `validChars` check, so it contains only digits plus `L` or `#`, and any atom with a trailing non-digit makes `+atom` NaN, the same as the original regex's NaN branch, so the mutant cannot be distinguished. I deleted the test file I had
+2026-12-18T17:41:21.529Z crew     attempt 1 started on mutant 1189: src/CronExpressionParser.ts line 609, OptionalChaining
+2026-12-18T17:41:25.608Z writer   [1189-a1-r0] equivalent tests/mutants/CronExpressionParser-ts-m1189.test.ts in 4.1s, tokens in 16826 out 322
+2026-12-18T17:41:25.634Z crew     gave_up mutant 1189 after 1 attempt(s): Tirion says this mutant is equivalent: the mutant only removes `?.` on `matches`, which is already checked to be non-null by the enclosing `if (matches !== null)`, so `matches[0]` and `matches?.[0]` always produce the same value and no test can tell them apart.
+2026-12-18T17:41:25.640Z crew     attempt 1 started on mutant 1290: src/CronFieldCollection.ts line 236, ConditionalExpression
+2026-12-18T17:41:42.442Z writer   [1290-a1-r0] written tests/mutants/CronFieldCollection-ts-m1290.test.ts in 16.8s, tokens in 101024 out 1902
+2026-12-18T17:41:43.573Z referee  [1290-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1290.test.ts on mutant 1290: passes on the real code and on the mutant
+2026-12-18T17:43:13.596Z crew     attempt 2 started on mutant 1290: src/CronFieldCollection.ts line 236, ConditionalExpression
+2026-12-18T17:43:30.603Z writer   [1290-a2-r0] equivalent tests/mutants/CronFieldCollection-ts-m1290.test.ts in 17.0s, tokens in 97879 out 1854
+2026-12-18T17:43:30.628Z crew     gave_up mutant 1290 after 2 attempt(s): Tirion says this mutant is equivalent: for any array input, the guard is redundant because an empty array makes `forEach` a no-op, leaving `current` undefined so the function returns `[]` either way, and the only input that would differ (a non-array with `length: 0`) is excluded by the `(number | CronChars)[]` signature. I deleted the no
+2026-12-18T17:43:30.633Z crew     attempt 1 started on mutant 1304: src/CronFieldCollection.ts line 252, LogicalOperator
+2026-12-18T17:43:48.022Z writer   [1304-a1-r0] written tests/mutants/CronFieldCollection-ts-m1304.test.ts in 17.4s, tokens in 86978 out 2547
+2026-12-18T17:43:49.148Z referee  [1304-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1304.test.ts on mutant 1304: passes on the real code and on the mutant
+2026-12-18T17:45:19.172Z crew     attempt 2 started on mutant 1304: src/CronFieldCollection.ts line 252, LogicalOperator
+2026-12-18T17:46:03.442Z writer   [1304-a2-r0] written tests/mutants/CronFieldCollection-ts-m1304.test.ts in 44.2s, tokens in 92312 out 8621
+2026-12-18T17:46:05.052Z referee  [1304-a2-r0] proven for tests/mutants/CronFieldCollection-ts-m1304.test.ts on mutant 1304: passes on the real code and fails on the mutant
+2026-12-18T17:47:35.061Z crew     proven mutant 1304 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:47:35.068Z crew     attempt 1 started on mutant 1325: src/CronFieldCollection.ts line 267, ConditionalExpression
+2026-12-18T17:47:51.441Z writer   [1325-a1-r0] written tests/mutants/CronFieldCollection-ts-m1325.test.ts in 16.3s, tokens in 100459 out 1917
+2026-12-18T17:47:52.564Z referee  [1325-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1325.test.ts on mutant 1325: passes on the real code and on the mutant
+2026-12-18T17:49:22.590Z crew     attempt 2 started on mutant 1325: src/CronFieldCollection.ts line 267, ConditionalExpression
+2026-12-18T17:50:25.279Z writer   [1325-a2-r0] written tests/mutants/CronFieldCollection-ts-m1325.test.ts in 62.6s, tokens in 117777 out 11546
+2026-12-18T17:50:26.368Z referee  [1325-a2-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1325.test.ts on mutant 1325: passes on the real code and on the mutant
+2026-12-18T17:51:56.436Z crew     gave_up mutant 1325 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T17:51:56.440Z crew     attempt 1 started on mutant 1380: src/CronFieldCollection.ts line 328, ConditionalExpression
+2026-12-18T17:52:18.649Z writer   [1380-a1-r0] written tests/mutants/CronFieldCollection-ts-m1380.test.ts in 22.2s, tokens in 101514 out 2692
+2026-12-18T17:52:19.772Z referee  [1380-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1380.test.ts on mutant 1380: passes on the real code and on the mutant
+2026-12-18T17:53:49.795Z crew     attempt 2 started on mutant 1380: src/CronFieldCollection.ts line 328, ConditionalExpression
+2026-12-18T17:54:06.258Z writer   [1380-a2-r0] written tests/mutants/CronFieldCollection-ts-m1380.test.ts in 16.4s, tokens in 83642 out 2431
+2026-12-18T17:54:07.864Z referee  [1380-a2-r0] proven for tests/mutants/CronFieldCollection-ts-m1380.test.ts on mutant 1380: passes on the real code and fails on the mutant
+2026-12-18T17:55:37.870Z crew     proven mutant 1380 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:55:37.875Z crew     attempt 1 started on mutant 1382: src/CronFieldCollection.ts line 328, ConditionalExpression
+2026-12-18T17:55:54.011Z writer   [1382-a1-r0] written tests/mutants/CronFieldCollection-ts-m1382.test.ts in 16.1s, tokens in 100963 out 2023
+2026-12-18T17:55:55.655Z referee  [1382-a1-r0] proven for tests/mutants/CronFieldCollection-ts-m1382.test.ts on mutant 1382: passes on the real code and fails on the mutant
+2026-12-18T17:57:25.661Z crew     proven mutant 1382 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T17:57:25.666Z crew     attempt 1 started on mutant 1386: src/CronFieldCollection.ts line 329, ConditionalExpression
+2026-12-18T17:57:41.817Z writer   [1386-a1-r0] written tests/mutants/CronFieldCollection-ts-m1386.test.ts in 16.1s, tokens in 77896 out 2170
+2026-12-18T17:57:42.942Z referee  [1386-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1386.test.ts on mutant 1386: passes on the real code and on the mutant
+2026-12-18T17:59:12.967Z crew     attempt 2 started on mutant 1386: src/CronFieldCollection.ts line 329, ConditionalExpression
+2026-12-18T17:59:55.766Z writer   [1386-a2-r0] written tests/mutants/CronFieldCollection-ts-m1386.test.ts in 42.8s, tokens in 208373 out 6900
+2026-12-18T17:59:57.377Z referee  [1386-a2-r0] proven for tests/mutants/CronFieldCollection-ts-m1386.test.ts on mutant 1386: passes on the real code and fails on the mutant
+2026-12-18T18:01:27.384Z crew     proven mutant 1386 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:01:27.388Z crew     attempt 1 started on mutant 1403: src/CronFieldCollection.ts line 335, ConditionalExpression
+2026-12-18T18:01:42.838Z writer   [1403-a1-r0] written tests/mutants/CronFieldCollection-ts-m1403.test.ts in 15.4s, tokens in 78749 out 2003
+2026-12-18T18:01:43.988Z referee  [1403-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1403.test.ts on mutant 1403: passes on the real code and on the mutant
+2026-12-18T18:03:14.012Z crew     attempt 2 started on mutant 1403: src/CronFieldCollection.ts line 335, ConditionalExpression
+2026-12-18T18:03:40.716Z writer   [1403-a2-r0] written tests/mutants/CronFieldCollection-ts-m1403.test.ts in 26.7s, tokens in 156566 out 3838
+2026-12-18T18:03:41.820Z referee  [1403-a2-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1403.test.ts on mutant 1403: passes on the real code and on the mutant
+2026-12-18T18:05:11.889Z crew     gave_up mutant 1403 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T18:05:11.894Z crew     attempt 1 started on mutant 1485: src/CronFieldCollection.ts line 398, ConditionalExpression
+2026-12-18T18:05:29.391Z writer   [1485-a1-r0] written tests/mutants/CronFieldCollection-ts-m1485.test.ts in 17.5s, tokens in 75714 out 2468
+2026-12-18T18:05:30.516Z referee  [1485-a1-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1485.test.ts on mutant 1485: passes on the real code and on the mutant
+2026-12-18T18:07:00.540Z crew     attempt 2 started on mutant 1485: src/CronFieldCollection.ts line 398, ConditionalExpression
+2026-12-18T18:07:36.067Z writer   [1485-a2-r0] written tests/mutants/CronFieldCollection-ts-m1485.test.ts in 35.5s, tokens in 133050 out 5958
+2026-12-18T18:07:37.160Z referee  [1485-a2-r0] not_killing for tests/mutants/CronFieldCollection-ts-m1485.test.ts on mutant 1485: passes on the real code and on the mutant
+2026-12-18T18:09:07.227Z crew     gave_up mutant 1485 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T18:09:07.232Z crew     attempt 1 started on mutant 1488: src/CronFieldCollection.ts line 398, ArithmeticOperator
+2026-12-18T18:09:48.061Z writer   [1488-a1-r0] written tests/mutants/CronFieldCollection-ts-m1488.test.ts in 40.8s, tokens in 269920 out 5302
+2026-12-18T18:09:49.704Z referee  [1488-a1-r0] proven for tests/mutants/CronFieldCollection-ts-m1488.test.ts on mutant 1488: passes on the real code and fails on the mutant
+2026-12-18T18:11:19.712Z crew     proven mutant 1488 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:11:19.718Z crew     attempt 1 started on mutant 1539: src/CronFileParser.ts line 60, Regex
+2026-12-18T18:11:58.823Z writer   [1539-a1-r0] written tests/mutants/CronFileParser-ts-m1539.test.ts in 39.1s, tokens in 252826 out 5271
+2026-12-18T18:12:00.474Z referee  [1539-a1-r0] proven for tests/mutants/CronFileParser-ts-m1539.test.ts on mutant 1539: passes on the real code and fails on the mutant
+2026-12-18T18:13:30.482Z crew     proven mutant 1539 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:13:30.487Z crew     attempt 1 started on mutant 1553: src/CronFileParser.ts line 65, Regex
+2026-12-18T18:13:42.310Z writer   [1553-a1-r0] written tests/mutants/CronFileParser-ts-m1553.test.ts in 11.8s, tokens in 72004 out 1283
+2026-12-18T18:13:43.982Z referee  [1553-a1-r0] proven for tests/mutants/CronFileParser-ts-m1553.test.ts on mutant 1553: passes on the real code and fails on the mutant
+2026-12-18T18:15:13.991Z crew     proven mutant 1553 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:15:13.995Z crew     attempt 1 started on mutant 1554: src/CronFileParser.ts line 65, Regex
+2026-12-18T18:15:26.696Z writer   [1554-a1-r0] written tests/mutants/CronFileParser-ts-m1554.test.ts in 12.7s, tokens in 75270 out 1328
+2026-12-18T18:15:28.363Z referee  [1554-a1-r0] proven for tests/mutants/CronFileParser-ts-m1554.test.ts on mutant 1554: passes on the real code and fails on the mutant
+2026-12-18T18:16:58.372Z crew     proven mutant 1554 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:16:58.376Z crew     attempt 1 started on mutant 1559: src/CronFileParser.ts line 67, BooleanLiteral
+2026-12-18T18:17:11.347Z writer   [1559-a1-r0] written tests/mutants/CronFileParser-ts-m1559.test.ts in 12.9s, tokens in 76239 out 1467
+2026-12-18T18:17:13.015Z referee  [1559-a1-r0] proven for tests/mutants/CronFileParser-ts-m1559.test.ts on mutant 1559: passes on the real code and fails on the mutant
+2026-12-18T18:18:43.024Z crew     proven mutant 1559 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:18:43.028Z crew     attempt 1 started on mutant 1560: src/CronFileParser.ts line 68, BooleanLiteral
+2026-12-18T18:18:56.017Z writer   [1560-a1-r0] written tests/mutants/CronFileParser-ts-m1560.test.ts in 12.9s, tokens in 78900 out 1613
+2026-12-18T18:18:57.681Z referee  [1560-a1-r0] proven for tests/mutants/CronFileParser-ts-m1560.test.ts on mutant 1560: passes on the real code and fails on the mutant
+2026-12-18T18:20:27.688Z crew     proven mutant 1560 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:20:27.693Z crew     attempt 1 started on mutant 1567: src/CronFileParser.ts line 80, BooleanLiteral
+2026-12-18T18:20:59.354Z writer   [1567-a1-r0] written tests/mutants/CronFileParser-ts-m1567.test.ts in 31.6s, tokens in 98151 out 1692
+2026-12-18T18:21:01.021Z referee  [1567-a1-r0] proven for tests/mutants/CronFileParser-ts-m1567.test.ts on mutant 1567: passes on the real code and fails on the mutant
+2026-12-18T18:22:31.029Z crew     proven mutant 1567 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:22:31.033Z crew     attempt 1 started on mutant 1568: src/CronFileParser.ts line 81, BooleanLiteral
+2026-12-18T18:22:42.476Z writer   [1568-a1-r0] written tests/mutants/CronFileParser-ts-m1568.test.ts in 11.4s, tokens in 74910 out 1403
+2026-12-18T18:22:44.141Z referee  [1568-a1-r0] proven for tests/mutants/CronFileParser-ts-m1568.test.ts on mutant 1568: passes on the real code and fails on the mutant
+2026-12-18T18:24:14.149Z crew     proven mutant 1568 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:24:14.153Z crew     attempt 1 started on mutant 1577: src/CronFileParser.ts line 99, MethodExpression
+2026-12-18T18:24:29.524Z writer   [1577-a1-r0] equivalent tests/mutants/CronFileParser-ts-m1577.test.ts in 15.3s, tokens in 106424 out 1250
+2026-12-18T18:24:29.549Z crew     gave_up mutant 1577 after 1 attempt(s): Tirion says this mutant is equivalent: `#parseEntry` is private and its `command` field is discarded (`parseContent` pushes only `parsedEntry.interval`), so no public call can observe the change from `atoms.slice(scheduleLength, atoms.length)` to `atoms`, and no test file was written.
+2026-12-18T18:24:29.554Z crew     attempt 1 started on mutant 1610: src/fields/CronDayOfMonth.ts line 54, Regex
+2026-12-18T18:24:44.988Z writer   [1610-a1-r0] written tests/mutants/CronDayOfMonth-ts-m1610.test.ts in 15.4s, tokens in 77488 out 1535
+2026-12-18T18:24:46.636Z referee  [1610-a1-r0] proven for tests/mutants/CronDayOfMonth-ts-m1610.test.ts on mutant 1610: passes on the real code and fails on the mutant
+2026-12-18T18:26:16.643Z crew     proven mutant 1610 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:26:16.647Z crew     attempt 1 started on mutant 1611: src/fields/CronDayOfMonth.ts line 54, Regex
+2026-12-18T18:26:35.787Z writer   [1611-a1-r0] written tests/mutants/CronDayOfMonth-ts-m1611.test.ts in 19.1s, tokens in 78571 out 1319
+2026-12-18T18:26:37.428Z referee  [1611-a1-r0] proven for tests/mutants/CronDayOfMonth-ts-m1611.test.ts on mutant 1611: passes on the real code and fails on the mutant
+2026-12-18T18:28:07.435Z crew     proven mutant 1611 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:28:07.441Z crew     attempt 1 started on mutant 1615: src/fields/CronDayOfMonth.ts line 54, Regex
+2026-12-18T18:28:22.195Z writer   [1615-a1-r0] written tests/mutants/CronDayOfMonth-ts-m1615.test.ts in 14.7s, tokens in 105009 out 1868
+2026-12-18T18:28:23.851Z referee  [1615-a1-r0] proven for tests/mutants/CronDayOfMonth-ts-m1615.test.ts on mutant 1615: passes on the real code and fails on the mutant
+2026-12-18T18:29:53.857Z crew     proven mutant 1615 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:29:53.863Z crew     attempt 1 started on mutant 1617: src/fields/CronDayOfMonth.ts line 54, Regex
+2026-12-18T18:30:08.208Z writer   [1617-a1-r0] written tests/mutants/CronDayOfMonth-ts-m1617.test.ts in 14.3s, tokens in 79990 out 2022
+2026-12-18T18:30:09.862Z referee  [1617-a1-r0] proven for tests/mutants/CronDayOfMonth-ts-m1617.test.ts on mutant 1617: passes on the real code and fails on the mutant
+2026-12-18T18:31:39.870Z crew     proven mutant 1617 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:31:39.875Z crew     attempt 1 started on mutant 1629: src/fields/CronDayOfWeek.ts line 27, Regex
+2026-12-18T18:31:51.278Z writer   [1629-a1-r0] written tests/mutants/CronDayOfWeek-ts-m1629.test.ts in 11.4s, tokens in 73994 out 1371
+2026-12-18T18:31:52.900Z referee  [1629-a1-r0] proven for tests/mutants/CronDayOfWeek-ts-m1629.test.ts on mutant 1629: passes on the real code and fails on the mutant
+2026-12-18T18:33:22.906Z crew     proven mutant 1629 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:33:22.910Z crew     attempt 1 started on mutant 1638: src/fields/CronDayOfWeek.ts line 31, Regex
+2026-12-18T18:33:42.661Z writer   [1638-a1-r0] written tests/mutants/CronDayOfWeek-ts-m1638.test.ts in 19.7s, tokens in 93902 out 1705
+2026-12-18T18:33:44.280Z referee  [1638-a1-r0] proven for tests/mutants/CronDayOfWeek-ts-m1638.test.ts on mutant 1638: passes on the real code and fails on the mutant
+2026-12-18T18:35:14.287Z crew     proven mutant 1638 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:35:14.291Z crew     attempt 1 started on mutant 1639: src/fields/CronDayOfWeek.ts line 31, Regex
+2026-12-18T18:35:28.594Z writer   [1639-a1-r0] written tests/mutants/CronDayOfWeek-ts-m1639.test.ts in 14.3s, tokens in 79359 out 1535
+2026-12-18T18:35:30.228Z referee  [1639-a1-r0] proven for tests/mutants/CronDayOfWeek-ts-m1639.test.ts on mutant 1639: passes on the real code and fails on the mutant
+2026-12-18T18:37:00.242Z crew     proven mutant 1639 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:37:00.248Z crew     attempt 1 started on mutant 1640: src/fields/CronDayOfWeek.ts line 31, Regex
+2026-12-18T18:37:14.986Z writer   [1640-a1-r0] written tests/mutants/CronDayOfWeek-ts-m1640.test.ts in 14.7s, tokens in 80586 out 1569
+2026-12-18T18:37:16.615Z referee  [1640-a1-r0] proven for tests/mutants/CronDayOfWeek-ts-m1640.test.ts on mutant 1640: passes on the real code and fails on the mutant
+2026-12-18T18:38:46.622Z crew     proven mutant 1640 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:38:46.627Z crew     attempt 1 started on mutant 1641: src/fields/CronDayOfWeek.ts line 31, Regex
+2026-12-18T18:38:59.046Z writer   [1641-a1-r0] written tests/mutants/CronDayOfWeek-ts-m1641.test.ts in 12.4s, tokens in 84105 out 1655
+2026-12-18T18:39:00.662Z referee  [1641-a1-r0] proven for tests/mutants/CronDayOfWeek-ts-m1641.test.ts on mutant 1641: passes on the real code and fails on the mutant
+2026-12-18T18:40:30.670Z crew     proven mutant 1641 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:40:30.675Z crew     attempt 1 started on mutant 1658: src/fields/CronField.ts line 33, BooleanLiteral
+2026-12-18T18:41:02.415Z writer   [1658-a1-r0] written tests/mutants/CronField-ts-m1658.test.ts in 31.7s, tokens in 228417 out 4193
+2026-12-18T18:41:03.527Z referee  [1658-a1-r0] not_killing for tests/mutants/CronField-ts-m1658.test.ts on mutant 1658: passes on the real code and on the mutant
+2026-12-18T18:42:33.551Z crew     attempt 2 started on mutant 1658: src/fields/CronField.ts line 33, BooleanLiteral
+2026-12-18T18:42:44.684Z writer   [1658-a2-r0] written tests/mutants/CronField-ts-m1658.test.ts in 11.1s, tokens in 40004 out 1526
+2026-12-18T18:42:45.747Z referee  [1658-a2-r0] not_killing for tests/mutants/CronField-ts-m1658.test.ts on mutant 1658: passes on the real code and on the mutant
+2026-12-18T18:44:15.810Z crew     gave_up mutant 1658 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T18:44:15.815Z crew     attempt 1 started on mutant 1659: src/fields/CronField.ts line 34, BooleanLiteral
+2026-12-18T18:44:28.952Z writer   [1659-a1-r0] equivalent tests/mutants/CronField-ts-m1659.test.ts in 13.1s, tokens in 79669 out 1123
+2026-12-18T18:44:28.975Z crew     gave_up mutant 1659 after 1 attempt(s): Tirion says this mutant is equivalent: the constructor unconditionally reassigns `#hasQuestionMarkChar` on line 111 after the field initializer runs, so the initial `false` or `true` on line 34 is never observable through `hasQuestionMarkChar` or anything else.
+2026-12-18T18:44:28.979Z crew     attempt 1 started on mutant 1660: src/fields/CronField.ts line 36, BooleanLiteral
+2026-12-18T18:44:44.218Z writer   [1660-a1-r0] written tests/mutants/CronField-ts-m1660.test.ts in 15.2s, tokens in 109073 out 1600
+2026-12-18T18:44:45.340Z referee  [1660-a1-r0] not_killing for tests/mutants/CronField-ts-m1660.test.ts on mutant 1660: passes on the real code and on the mutant
+2026-12-18T18:46:15.366Z crew     attempt 2 started on mutant 1660: src/fields/CronField.ts line 36, BooleanLiteral
+2026-12-18T18:46:49.572Z writer   [1660-a2-r0] written tests/mutants/CronField-ts-m1660.test.ts in 34.2s, tokens in 153771 out 5994
+2026-12-18T18:46:50.661Z referee  [1660-a2-r0] not_killing for tests/mutants/CronField-ts-m1660.test.ts on mutant 1660: passes on the real code and on the mutant
+2026-12-18T18:48:20.729Z crew     gave_up mutant 1660 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T18:48:20.734Z crew     attempt 1 started on mutant 1734: src/fields/CronField.ts line 181, ConditionalExpression
+2026-12-18T18:48:35.337Z writer   [1734-a1-r0] written tests/mutants/CronField-ts-m1734.test.ts in 14.6s, tokens in 109903 out 1772
+2026-12-18T18:48:36.968Z referee  [1734-a1-r0] proven for tests/mutants/CronField-ts-m1734.test.ts on mutant 1734: passes on the real code and fails on the mutant
+2026-12-18T18:50:06.976Z crew     proven mutant 1734 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:50:06.982Z crew     attempt 1 started on mutant 1738: src/fields/CronField.ts line 182, ConditionalExpression
+2026-12-18T18:50:19.590Z writer   [1738-a1-r0] written tests/mutants/CronField-ts-m1738.test.ts in 12.6s, tokens in 54303 out 1089
+2026-12-18T18:50:21.228Z referee  [1738-a1-r0] proven for tests/mutants/CronField-ts-m1738.test.ts on mutant 1738: passes on the real code and fails on the mutant
+2026-12-18T18:51:51.236Z crew     proven mutant 1738 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:51:51.242Z crew     attempt 1 started on mutant 1740: src/fields/CronField.ts line 182, LogicalOperator
+2026-12-18T18:52:01.271Z writer   [1740-a1-r0] written tests/mutants/CronField-ts-m1740.test.ts in 10.0s, tokens in 54231 out 1233
+2026-12-18T18:52:02.895Z referee  [1740-a1-r0] proven for tests/mutants/CronField-ts-m1740.test.ts on mutant 1740: passes on the real code and fails on the mutant
+2026-12-18T18:53:32.902Z crew     proven mutant 1740 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:53:32.907Z crew     attempt 1 started on mutant 1742: src/fields/CronField.ts line 183, ConditionalExpression
+2026-12-18T18:53:45.716Z writer   [1742-a1-r0] written tests/mutants/CronField-ts-m1742.test.ts in 12.8s, tokens in 83402 out 1622
+2026-12-18T18:53:47.331Z referee  [1742-a1-r0] proven for tests/mutants/CronField-ts-m1742.test.ts on mutant 1742: passes on the real code and fails on the mutant
+2026-12-18T18:55:17.339Z crew     proven mutant 1742 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:55:17.344Z crew     attempt 1 started on mutant 1743: src/fields/CronField.ts line 183, ConditionalExpression
+2026-12-18T18:55:31.805Z writer   [1743-a1-r0] written tests/mutants/CronField-ts-m1743.test.ts in 14.4s, tokens in 74667 out 1123
+2026-12-18T18:55:33.446Z referee  [1743-a1-r0] proven for tests/mutants/CronField-ts-m1743.test.ts on mutant 1743: passes on the real code and fails on the mutant
+2026-12-18T18:57:03.453Z crew     proven mutant 1743 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:57:03.457Z crew     attempt 1 started on mutant 1744: src/fields/CronField.ts line 183, LogicalOperator
+2026-12-18T18:57:17.398Z writer   [1744-a1-r0] written tests/mutants/CronField-ts-m1744.test.ts in 13.9s, tokens in 78617 out 1659
+2026-12-18T18:57:19.023Z referee  [1744-a1-r0] proven for tests/mutants/CronField-ts-m1744.test.ts on mutant 1744: passes on the real code and fails on the mutant
+2026-12-18T18:58:49.030Z crew     proven mutant 1744 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T18:58:49.036Z crew     attempt 1 started on mutant 1752: src/fields/CronField.ts line 197, ArithmeticOperator
+2026-12-18T18:58:54.270Z writer   [1752-a1-r0] equivalent tests/mutants/CronField-ts-m1752.test.ts in 5.2s, tokens in 16678 out 635
+2026-12-18T18:58:54.295Z crew     gave_up mutant 1752 after 1 attempt(s): Tirion says this mutant is equivalent: The mutant starts the reverse loop at `values.length + 1`, so it visits `values[length]` and `values[length + 1]`, which are `undefined`; `undefined < currentValue` is always false, so the extra iterations never return and the result is identical for every input.
+2026-12-18T18:58:54.299Z crew     attempt 1 started on mutant 1763: src/fields/CronField.ts line 203, EqualityOperator
+2026-12-18T18:58:59.597Z writer   [1763-a1-r0] equivalent tests/mutants/CronField-ts-m1763.test.ts in 5.3s, tokens in 16707 out 607
+2026-12-18T18:58:59.627Z crew     gave_up mutant 1763 after 1 attempt(s): Tirion says this mutant is equivalent: at `i == values.length` the mutant reads `values[values.length]`, which is `undefined`, and `undefined > currentValue` is always false, so the extra iteration changes nothing and the function returns the same result for every input. No test file was written.
+2026-12-18T18:58:59.631Z crew     attempt 1 started on mutant 1775: src/fields/CronField.ts line 240, ConditionalExpression
+2026-12-18T18:59:14.450Z writer   [1775-a1-r0] written tests/mutants/CronField-ts-m1775.test.ts in 14.8s, tokens in 74334 out 1222
+2026-12-18T18:59:16.084Z referee  [1775-a1-r0] proven for tests/mutants/CronField-ts-m1775.test.ts on mutant 1775: passes on the real code and fails on the mutant
+2026-12-18T19:00:46.092Z crew     proven mutant 1775 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:00:46.097Z crew     attempt 1 started on mutant 1777: src/fields/CronField.ts line 240, EqualityOperator
+2026-12-18T19:00:56.507Z writer   [1777-a1-r0] written tests/mutants/CronField-ts-m1777.test.ts in 10.4s, tokens in 82833 out 1170
+2026-12-18T19:00:58.155Z referee  [1777-a1-r0] proven for tests/mutants/CronField-ts-m1777.test.ts on mutant 1777: passes on the real code and fails on the mutant
+2026-12-18T19:02:28.163Z crew     proven mutant 1777 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:02:28.168Z crew     attempt 1 started on mutant 1790: src/fields/CronField.ts line 245, ConditionalExpression
+2026-12-18T19:02:38.459Z writer   [1790-a1-r0] written tests/mutants/CronField-ts-m1790.test.ts in 10.2s, tokens in 75727 out 1206
+2026-12-18T19:02:40.096Z referee  [1790-a1-r0] proven for tests/mutants/CronField-ts-m1790.test.ts on mutant 1790: passes on the real code and fails on the mutant
+2026-12-18T19:04:10.104Z crew     proven mutant 1790 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:04:10.109Z crew     attempt 1 started on mutant 1825: src/fields/CronField.ts line 270, ArithmeticOperator
+2026-12-18T19:04:24.187Z writer   [1825-a1-r0] written tests/mutants/CronField-ts-m1825.test.ts in 14.0s, tokens in 81713 out 2093
+2026-12-18T19:04:25.824Z referee  [1825-a1-r0] proven for tests/mutants/CronField-ts-m1825.test.ts on mutant 1825: passes on the real code and fails on the mutant
+2026-12-18T19:05:55.832Z crew     proven mutant 1825 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:05:55.838Z crew     attempt 1 started on mutant 1827: src/fields/CronField.ts line 270, ArithmeticOperator
+2026-12-18T19:06:11.963Z writer   [1827-a1-r0] written tests/mutants/CronField-ts-m1827.test.ts in 16.1s, tokens in 84222 out 2236
+2026-12-18T19:06:13.603Z referee  [1827-a1-r0] proven for tests/mutants/CronField-ts-m1827.test.ts on mutant 1827: passes on the real code and fails on the mutant
+2026-12-18T19:07:43.610Z crew     proven mutant 1827 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:07:43.616Z crew     attempt 1 started on mutant 1747: src/fields/CronField.ts line 184, UnaryOperator
+2026-12-18T19:07:53.092Z writer   [1747-a1-r0] written tests/mutants/CronField-ts-m1747.test.ts in 9.4s, tokens in 80035 out 1077
+2026-12-18T19:07:54.713Z referee  [1747-a1-r0] proven for tests/mutants/CronField-ts-m1747.test.ts on mutant 1747: passes on the real code and fails on the mutant
+2026-12-18T19:09:24.719Z crew     proven mutant 1747 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:09:24.724Z crew     attempt 1 started on mutant 603: src/CronExpression.ts line 475, CallExpression
+2026-12-18T19:10:10.462Z writer   [603-a1-r0] written tests/mutants/CronExpression-ts-m603.test.ts in 45.7s, tokens in 197608 out 7335
+2026-12-18T19:10:11.619Z referee  [603-a1-r0] not_killing for tests/mutants/CronExpression-ts-m603.test.ts on mutant 603: passes on the real code and on the mutant
+2026-12-18T19:11:41.644Z crew     attempt 2 started on mutant 603: src/CronExpression.ts line 475, CallExpression
+2026-12-18T19:12:13.513Z writer   [603-a2-r0] written tests/mutants/CronExpression-ts-m603.test.ts in 31.8s, tokens in 216582 out 4799
+2026-12-18T19:12:14.601Z referee  [603-a2-r0] not_killing for tests/mutants/CronExpression-ts-m603.test.ts on mutant 603: passes on the real code and on the mutant
+2026-12-18T19:13:44.661Z crew     gave_up mutant 603 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T19:13:44.667Z crew     attempt 1 started on mutant 756: src/CronExpressionParser.ts line 165, ObjectLiteral
+2026-12-18T19:14:14.389Z writer   [756-a1-r0] written tests/mutants/CronExpressionParser-ts-m756.test.ts in 29.7s, tokens in 226948 out 4260
+2026-12-18T19:14:15.549Z referee  [756-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m756.test.ts on mutant 756: passes on the real code and on the mutant
+2026-12-18T19:15:45.574Z crew     attempt 2 started on mutant 756: src/CronExpressionParser.ts line 165, ObjectLiteral
+2026-12-18T19:16:36.150Z writer   [756-a2-r0] written tests/mutants/CronExpressionParser-ts-m756.test.ts in 50.5s, tokens in 262593 out 8301
+2026-12-18T19:16:37.259Z referee  [756-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m756.test.ts on mutant 756: passes on the real code and on the mutant
+2026-12-18T19:18:07.327Z crew     gave_up mutant 756 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T19:18:07.332Z crew     attempt 1 started on mutant 760: src/CronExpressionParser.ts line 169, ObjectLiteral
+2026-12-18T19:19:14.881Z writer   [760-a1-r0] written tests/mutants/CronExpressionParser-ts-m760.test.ts in 67.5s, tokens in 640115 out 10063
+2026-12-18T19:19:16.031Z referee  [760-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m760.test.ts on mutant 760: passes on the real code and on the mutant
+2026-12-18T19:20:46.056Z crew     attempt 2 started on mutant 760: src/CronExpressionParser.ts line 169, ObjectLiteral
+2026-12-18T19:21:11.787Z writer   [760-a2-r0] written tests/mutants/CronExpressionParser-ts-m760.test.ts in 25.7s, tokens in 163844 out 3757
+2026-12-18T19:21:12.886Z referee  [760-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m760.test.ts on mutant 760: passes on the real code and on the mutant
+2026-12-18T19:22:42.952Z crew     gave_up mutant 760 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T19:22:42.957Z crew     attempt 1 started on mutant 904: src/CronExpressionParser.ts line 303, CallExpression
+2026-12-18T19:23:00.764Z writer   [904-a1-r0] written tests/mutants/CronExpressionParser-ts-m904.test.ts in 17.8s, tokens in 110214 out 2423
+2026-12-18T19:23:01.903Z referee  [904-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m904.test.ts on mutant 904: passes on the real code and on the mutant
+2026-12-18T19:24:31.926Z crew     attempt 2 started on mutant 904: src/CronExpressionParser.ts line 303, CallExpression
+2026-12-18T19:25:20.389Z writer   [904-a2-r0] written tests/mutants/CronExpressionParser-ts-m904.test.ts in 48.4s, tokens in 177526 out 8061
+2026-12-18T19:25:21.484Z referee  [904-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m904.test.ts on mutant 904: passes on the real code and on the mutant
+2026-12-18T19:26:51.551Z crew     gave_up mutant 904 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T19:26:51.556Z crew     attempt 1 started on mutant 923: src/CronExpressionParser.ts line 324, CallExpression
+2026-12-18T19:27:41.061Z writer   [923-a1-r0] written tests/mutants/CronExpressionParser-ts-m923.test.ts in 49.5s, tokens in 210141 out 8250
+2026-12-18T19:27:42.719Z referee  [923-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m923.test.ts on mutant 923: passes on the real code and fails on the mutant
+2026-12-18T19:29:12.725Z crew     proven mutant 923 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:29:12.730Z crew     attempt 1 started on mutant 1661: src/fields/CronField.ts line 37, ArrayDeclaration
+2026-12-18T19:29:28.457Z writer   [1661-a1-r0] equivalent tests/mutants/CronField-ts-m1661.test.ts in 15.7s, tokens in 80738 out 2219
+2026-12-18T19:29:28.483Z crew     gave_up mutant 1661 after 1 attempt(s): Tirion says this mutant is equivalent: `#values` is a private field whose initializer is only observable if the constructor never assigns it, and every constructor path that does not throw sets it from the validated input, so the `["Stryker was here"]` default can never reach a caller (I could not read the source to confirm this, so it r
+2026-12-18T19:29:28.487Z crew     attempt 1 started on mutant 1685: src/fields/CronField.ts line 95, ObjectLiteral
+2026-12-18T19:29:33.709Z writer   [1685-a1-r0] equivalent tests/mutants/CronField-ts-m1685.test.ts in 5.2s, tokens in 16755 out 639
+2026-12-18T19:29:33.734Z crew     gave_up mutant 1685 after 1 attempt(s): Tirion says this mutant is equivalent: the mutated default `{}` is normalized by `options.rawValue ?? ''` and the spread, so `this.options` is `{ rawValue: '' }` in both versions and no observable behaviour differs, so I wrote no test file.
+2026-12-18T19:29:33.738Z crew     attempt 1 started on mutant 1849: src/fields/CronMonth.ts line 38, CallExpression
+2026-12-18T19:29:51.425Z writer   [1849-a1-r0] written tests/mutants/CronMonth-ts-m1849.test.ts in 17.7s, tokens in 161435 out 2249
+2026-12-18T19:29:53.057Z referee  [1849-a1-r0] proven for tests/mutants/CronMonth-ts-m1849.test.ts on mutant 1849: passes on the real code and fails on the mutant
+2026-12-18T19:31:23.062Z crew     proven mutant 1849 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:31:23.067Z crew     attempt 1 started on mutant 382: src/CronExpression.ts line 130, BlockStatement
+2026-12-18T19:31:49.511Z writer   [382-a1-r0] written tests/mutants/CronExpression-ts-m382.test.ts in 26.4s, tokens in 141808 out 3982
+2026-12-18T19:31:51.191Z referee  [382-a1-r0] proven for tests/mutants/CronExpression-ts-m382.test.ts on mutant 382: passes on the real code and fails on the mutant
+2026-12-18T19:33:21.197Z crew     proven mutant 382 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:33:21.202Z crew     attempt 1 started on mutant 476: src/CronExpression.ts line 306, BlockStatement
+2026-12-18T19:33:32.908Z writer   [476-a1-r0] written tests/mutants/CronExpression-ts-m476.test.ts in 11.7s, tokens in 82030 out 1657
+2026-12-18T19:33:34.061Z referee  [476-a1-r0] not_killing for tests/mutants/CronExpression-ts-m476.test.ts on mutant 476: passes on the real code and on the mutant
+2026-12-18T19:35:04.091Z crew     attempt 2 started on mutant 476: src/CronExpression.ts line 306, BlockStatement
+2026-12-18T19:35:25.143Z writer   [476-a2-r0] written tests/mutants/CronExpression-ts-m476.test.ts in 21.0s, tokens in 126718 out 2972
+2026-12-18T19:35:26.782Z referee  [476-a2-r0] proven for tests/mutants/CronExpression-ts-m476.test.ts on mutant 476: passes on the real code and fails on the mutant
+2026-12-18T19:36:56.788Z crew     proven mutant 476 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:36:56.793Z crew     attempt 1 started on mutant 485: src/CronExpression.ts line 314, BlockStatement
+2026-12-18T19:37:16.554Z writer   [485-a1-r0] written tests/mutants/CronExpression-ts-m485.test.ts in 19.7s, tokens in 87248 out 2970
+2026-12-18T19:37:18.242Z referee  [485-a1-r0] proven for tests/mutants/CronExpression-ts-m485.test.ts on mutant 485: passes on the real code and fails on the mutant
+2026-12-18T19:38:48.248Z crew     proven mutant 485 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:38:48.253Z crew     attempt 1 started on mutant 648: src/CronExpression.ts line 511, BlockStatement
+2026-12-18T19:38:55.349Z writer   [648-a1-r0] equivalent tests/mutants/CronExpression-ts-m648.test.ts in 7.0s, tokens in 16736 out 785
+2026-12-18T19:38:55.375Z crew     gave_up mutant 648 after 1 attempt(s): Tirion says this mutant is equivalent: with no start or end date set, the original returns early and the mutant falls through to two checks that are both guarded by those same falsy fields, so neither throws and the only extra step is a side-effect-free `getTime()` call, so no test can tell them apart and I wrote no test file.
+2026-12-18T19:38:55.379Z crew     attempt 1 started on mutant 1292: src/CronFieldCollection.ts line 236, BlockStatement
+2026-12-18T19:39:15.237Z writer   [1292-a1-r0] equivalent tests/mutants/CronFieldCollection-ts-m1292.test.ts in 19.8s, tokens in 118036 out 2064
+2026-12-18T19:39:15.262Z crew     gave_up mutant 1292 after 1 attempt(s): Tirion says this mutant is equivalent: with an empty input, `current` stays `undefined`, the `forEach` does nothing, and the function's final `return output` yields `[]` anyway, so removing the early return cannot change any result; no test file was written.
+2026-12-18T19:39:15.267Z crew     attempt 1 started on mutant 40: src/CronDate.ts line 60, StringLiteral
+2026-12-18T19:39:25.546Z writer   [40-a1-r0] written tests/mutants/CronDate-ts-m40.test.ts in 10.3s, tokens in 78730 out 1097
+2026-12-18T19:39:27.221Z referee  [40-a1-r0] proven for tests/mutants/CronDate-ts-m40.test.ts on mutant 40: passes on the real code and fails on the mutant
+2026-12-18T19:40:57.229Z crew     proven mutant 40 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:40:57.234Z crew     attempt 1 started on mutant 335: src/CronExpression.ts line 23, StringLiteral
+2026-12-18T19:41:10.197Z writer   [335-a1-r0] written tests/mutants/CronExpression-ts-m335.test.ts in 12.9s, tokens in 76455 out 1616
+2026-12-18T19:41:11.907Z referee  [335-a1-r0] proven for tests/mutants/CronExpression-ts-m335.test.ts on mutant 335: passes on the real code and fails on the mutant
+2026-12-18T19:42:41.913Z crew     proven mutant 335 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:42:41.919Z crew     attempt 1 started on mutant 754: src/CronExpressionParser.ts line 116, StringLiteral
+2026-12-18T19:42:53.555Z writer   [754-a1-r0] written tests/mutants/CronExpressionParser-ts-m754.test.ts in 11.6s, tokens in 76901 out 1362
+2026-12-18T19:42:55.217Z referee  [754-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m754.test.ts on mutant 754: passes on the real code and fails on the mutant
+2026-12-18T19:44:25.224Z crew     proven mutant 754 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:44:25.230Z crew     attempt 1 started on mutant 770: src/CronExpressionParser.ts line 184, StringLiteral
+2026-12-18T19:44:35.311Z writer   [770-a1-r0] written tests/mutants/CronExpressionParser-ts-m770.test.ts in 10.0s, tokens in 73035 out 1067
+2026-12-18T19:44:36.961Z referee  [770-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m770.test.ts on mutant 770: passes on the real code and fails on the mutant
+2026-12-18T19:46:06.967Z crew     proven mutant 770 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:46:06.972Z crew     attempt 1 started on mutant 793: src/CronExpressionParser.ts line 192, StringLiteral
+2026-12-18T19:46:16.861Z writer   [793-a1-r0] written tests/mutants/CronExpressionParser-ts-m793.test.ts in 9.8s, tokens in 74309 out 1014
+2026-12-18T19:46:18.530Z referee  [793-a1-r0] proven for tests/mutants/CronExpressionParser-ts-m793.test.ts on mutant 793: passes on the real code and fails on the mutant
+2026-12-18T19:47:48.538Z crew     proven mutant 793 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:47:48.542Z crew     attempt 1 started on mutant 807: src/CronExpressionParser.ts line 197, StringLiteral
+2026-12-18T19:48:04.050Z writer   [807-a1-r0] written tests/mutants/CronExpressionParser-ts-m807.test.ts in 15.5s, tokens in 81246 out 2076
+2026-12-18T19:48:05.195Z referee  [807-a1-r0] not_killing for tests/mutants/CronExpressionParser-ts-m807.test.ts on mutant 807: passes on the real code and on the mutant
+2026-12-18T19:49:35.220Z crew     attempt 2 started on mutant 807: src/CronExpressionParser.ts line 197, StringLiteral
+2026-12-18T19:49:55.875Z writer   [807-a2-r0] written tests/mutants/CronExpressionParser-ts-m807.test.ts in 20.6s, tokens in 149831 out 2989
+2026-12-18T19:49:56.983Z referee  [807-a2-r0] not_killing for tests/mutants/CronExpressionParser-ts-m807.test.ts on mutant 807: passes on the real code and on the mutant
+2026-12-18T19:51:27.049Z crew     gave_up mutant 807 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T19:51:27.055Z crew     attempt 1 started on mutant 1663: src/fields/CronField.ts line 39, StringLiteral
+2026-12-18T19:51:47.279Z writer   [1663-a1-r0] written tests/mutants/CronField-ts-m1663.test.ts in 20.2s, tokens in 130184 out 2428
+2026-12-18T19:51:48.389Z referee  [1663-a1-r0] not_killing for tests/mutants/CronField-ts-m1663.test.ts on mutant 1663: passes on the real code and on the mutant
+2026-12-18T19:53:18.414Z crew     attempt 2 started on mutant 1663: src/fields/CronField.ts line 39, StringLiteral
+2026-12-18T19:53:36.112Z writer   [1663-a2-r0] equivalent tests/mutants/CronField-ts-m1663.test.ts in 17.6s, tokens in 121458 out 1888
+2026-12-18T19:53:36.137Z crew     gave_up mutant 1663 after 2 attempt(s): Tirion says this mutant is equivalent: the mutated field initializer at line 39 is always overwritten by the `this.options = {...}` assignment in the `CronField` constructor (line 106) before any code reads `options`, so no test can tell the mutant from the original. I deleted the stale test file, which passed on both versions, so no tes
+2026-12-18T19:53:36.141Z crew     attempt 1 started on mutant 1706: src/fields/CronField.ts line 106, StringLiteral
+2026-12-18T19:53:49.724Z writer   [1706-a1-r0] written tests/mutants/CronField-ts-m1706.test.ts in 13.6s, tokens in 99337 out 1558
+2026-12-18T19:53:51.341Z referee  [1706-a1-r0] proven for tests/mutants/CronField-ts-m1706.test.ts on mutant 1706: passes on the real code and fails on the mutant
+2026-12-18T19:55:21.349Z crew     proven mutant 1706 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:55:21.353Z crew     attempt 1 started on mutant 1716: src/fields/CronField.ts line 110, StringLiteral
+2026-12-18T19:55:33.332Z writer   [1716-a1-r0] written tests/mutants/CronField-ts-m1716.test.ts in 11.9s, tokens in 84758 out 1451
+2026-12-18T19:55:34.443Z referee  [1716-a1-r0] not_killing for tests/mutants/CronField-ts-m1716.test.ts on mutant 1716: passes on the real code and on the mutant
+2026-12-18T19:57:04.465Z crew     attempt 2 started on mutant 1716: src/fields/CronField.ts line 110, StringLiteral
+2026-12-18T19:57:31.658Z writer   [1716-a2-r0] written tests/mutants/CronField-ts-m1716.test.ts in 27.1s, tokens in 158093 out 3431
+2026-12-18T19:57:33.262Z referee  [1716-a2-r0] proven for tests/mutants/CronField-ts-m1716.test.ts on mutant 1716: passes on the real code and fails on the mutant
+2026-12-18T19:59:03.268Z crew     proven mutant 1716 after 2 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T19:59:03.274Z crew     attempt 1 started on mutant 1721: src/fields/CronField.ts line 111, StringLiteral
+2026-12-18T19:59:18.454Z writer   [1721-a1-r0] written tests/mutants/CronField-ts-m1721.test.ts in 15.1s, tokens in 108939 out 1643
+2026-12-18T19:59:19.555Z referee  [1721-a1-r0] not_killing for tests/mutants/CronField-ts-m1721.test.ts on mutant 1721: passes on the real code and on the mutant
+2026-12-18T20:00:49.579Z crew     attempt 2 started on mutant 1721: src/fields/CronField.ts line 111, StringLiteral
+2026-12-18T20:01:55.091Z writer   [1721-a2-r0] equivalent tests/mutants/CronField-ts-m1721.test.ts in 65.5s, tokens in 368835 out 9759
+2026-12-18T20:01:55.117Z crew     gave_up mutant 1721 after 2 attempt(s): Tirion says this mutant is equivalent: the mutant changes only the `values.includes('?')` check, which can be true only when `values` contains `''`, and every field's `validate()` (run right after `super()` in each subclass constructor) rejects `''` because `''` matches neither the numeric range nor any `chars` entry, so the constructor 
+2026-12-18T20:01:55.122Z crew     attempt 1 started on mutant 1780: src/fields/CronField.ts line 240, StringLiteral
+2026-12-18T20:02:06.462Z writer   [1780-a1-r0] written tests/mutants/CronField-ts-m1780.test.ts in 11.3s, tokens in 86747 out 1387
+2026-12-18T20:02:07.572Z referee  [1780-a1-r0] not_killing for tests/mutants/CronField-ts-m1780.test.ts on mutant 1780: passes on the real code and on the mutant
+2026-12-18T20:03:37.595Z crew     attempt 2 started on mutant 1780: src/fields/CronField.ts line 240, StringLiteral
+2026-12-18T20:03:57.842Z writer   [1780-a2-r0] written tests/mutants/CronField-ts-m1780.test.ts in 20.2s, tokens in 122051 out 2698
+2026-12-18T20:03:58.933Z referee  [1780-a2-r0] not_killing for tests/mutants/CronField-ts-m1780.test.ts on mutant 1780: passes on the real code and on the mutant
+2026-12-18T20:05:29.002Z crew     gave_up mutant 1780 after 2 attempt(s): passes on the real code and on the mutant
+2026-12-18T20:05:29.006Z crew     attempt 1 started on mutant 1781: src/fields/CronField.ts line 240, StringLiteral
+2026-12-18T20:05:38.801Z writer   [1781-a1-r0] written tests/mutants/CronField-ts-m1781.test.ts in 9.8s, tokens in 76449 out 1143
+2026-12-18T20:05:40.434Z referee  [1781-a1-r0] proven for tests/mutants/CronField-ts-m1781.test.ts on mutant 1781: passes on the real code and fails on the mutant
+2026-12-18T20:07:10.441Z crew     proven mutant 1781 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T20:07:10.447Z crew     attempt 1 started on mutant 1429: src/CronFieldCollection.ts line 356, StringLiteral
+2026-12-18T20:07:38.260Z writer   [1429-a1-r0] equivalent tests/mutants/CronFieldCollection-ts-m1429.test.ts in 27.8s, tokens in 138733 out 4674
+2026-12-18T20:07:38.285Z crew     gave_up mutant 1429 after 1 attempt(s): Tirion says this mutant is equivalent: the `if (!step)` guard in `#handleMultipleRanges` is only reached with a zero step, which `compactField` can produce only from duplicate values, and `CronField` validation rejects duplicates before stringification, so the replaced message cannot be observed.
+2026-12-18T20:07:38.289Z crew     attempt 1 started on mutant 1435: src/CronFieldCollection.ts line 360, StringLiteral
+2026-12-18T20:09:24.462Z writer   [1435-a1-r0] written tests/mutants/CronFieldCollection-ts-m1435.test.ts in 106.2s, tokens in 410423 out 12711
+2026-12-18T20:09:26.117Z referee  [1435-a1-r0] proven for tests/mutants/CronFieldCollection-ts-m1435.test.ts on mutant 1435: passes on the real code and fails on the mutant
+2026-12-18T20:10:56.125Z crew     proven mutant 1435 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T20:10:56.131Z crew     attempt 1 started on mutant 1449: src/CronFieldCollection.ts line 366, StringLiteral
+2026-12-18T20:11:01.421Z writer   [1449-a1-r0] equivalent tests/mutants/CronFieldCollection-ts-m1449.test.ts in 5.2s, tokens in 16711 out 603
+2026-12-18T20:11:01.445Z crew     gave_up mutant 1449 after 1 attempt(s): Tirion says this mutant is equivalent: The throw at line 366 sits inside `mapFn`, which runs only after the identical `typeof range.start !== 'number'` guard at line 371 has already passed, so the branch is unreachable and changing its message cannot change any observable behaviour.
+2026-12-18T20:11:01.450Z crew     attempt 1 started on mutant 1461: src/CronFieldCollection.ts line 372, StringLiteral
+2026-12-18T20:11:33.481Z writer   [1461-a1-r0] written tests/mutants/CronFieldCollection-ts-m1461.test.ts in 32.0s, tokens in 171073 out 4814
+2026-12-18T20:11:35.123Z referee  [1461-a1-r0] proven for tests/mutants/CronFieldCollection-ts-m1461.test.ts on mutant 1461: passes on the real code and fails on the mutant
+2026-12-18T20:13:05.131Z crew     proven mutant 1461 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T20:13:05.137Z crew     attempt 1 started on mutant 1666: src/fields/CronField.ts line 46, StringLiteral
+2026-12-18T20:13:15.996Z writer   [1666-a1-r0] written tests/mutants/CronField-ts-m1666.test.ts in 10.8s, tokens in 73983 out 937
+2026-12-18T20:13:17.631Z referee  [1666-a1-r0] proven for tests/mutants/CronField-ts-m1666.test.ts on mutant 1666: passes on the real code and fails on the mutant
+2026-12-18T20:14:47.638Z crew     proven mutant 1666 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T20:14:47.643Z crew     attempt 1 started on mutant 1669: src/fields/CronField.ts line 54, StringLiteral
+2026-12-18T20:14:55.998Z writer   [1669-a1-r0] written tests/mutants/CronField-ts-m1669.test.ts in 8.3s, tokens in 56656 out 873
+2026-12-18T20:14:57.626Z referee  [1669-a1-r0] proven for tests/mutants/CronField-ts-m1669.test.ts on mutant 1669: passes on the real code and fails on the mutant
+2026-12-18T20:16:27.633Z crew     proven mutant 1669 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-18T20:16:27.639Z crew     stopped: finished
+2026-12-18T20:25:55.799Z publisher mutant 59 pull request #4 on temper/m59: merged, the required check passed and the pull request was merged
+2026-12-18T20:26:04.192Z publisher mutant 61 pull request #5 on temper/m61: merged, the required check passed and the pull request was merged
+2026-12-18T20:26:11.251Z publisher mutant 257 pull request #6 on temper/m257: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:20.639Z publisher mutant 260 pull request #7 on temper/m260: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:28.255Z publisher mutant 261 pull request #8 on temper/m261: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:36.341Z publisher mutant 290 pull request #9 on temper/m290: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:44.121Z publisher mutant 301 pull request #10 on temper/m301: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:51.591Z publisher mutant 304 pull request #11 on temper/m304: merged, the required check passed and the pull request was merged
+2026-12-18T20:27:59.075Z publisher mutant 307 pull request #12 on temper/m307: merged, the required check passed and the pull request was merged
+2026-12-18T20:28:06.136Z publisher mutant 345 pull request #13 on temper/m345: merged, the required check passed and the pull request was merged
+2026-12-18T20:28:13.614Z publisher mutant 380 pull request #14 on temper/m380: merged, the required check passed and the pull request was merged
+2026-12-18T20:29:54.274Z publisher mutant 420 pull request #15 on temper/m420: merged, the required check passed and the pull request was merged
+2026-12-18T20:30:32.879Z publisher mutant 495 pull request #16 on temper/m495: merged, the required check passed and the pull request was merged
+2026-12-18T20:30:40.253Z publisher mutant 496 pull request #17 on temper/m496: merged, the required check passed and the pull request was merged
+2026-12-18T20:30:48.336Z publisher mutant 555 pull request #18 on temper/m555: merged, the required check passed and the pull request was merged
+2026-12-18T20:31:27.051Z publisher mutant 629 pull request #19 on temper/m629: merged, the required check passed and the pull request was merged
+2026-12-18T20:31:34.064Z publisher mutant 632 pull request #20 on temper/m632: merged, the required check passed and the pull request was merged
+2026-12-18T20:31:40.874Z publisher mutant 633 pull request #21 on temper/m633: merged, the required check passed and the pull request was merged
+2026-12-18T20:31:47.837Z publisher mutant 680 pull request #22 on temper/m680: merged, the required check passed and the pull request was merged
+2026-12-18T20:37:37.337Z publisher mutant 777 pull request #23 on temper/m777: merged, the required check passed and the pull request was merged
+2026-12-18T20:37:44.907Z publisher mutant 782 pull request #24 on temper/m782: merged, the required check passed and the pull request was merged
+2026-12-18T20:37:53.513Z publisher mutant 818 pull request #25 on temper/m818: merged, the required check passed and the pull request was merged
+2026-12-18T20:38:02.527Z publisher mutant 900 pull request #26 on temper/m900: merged, the required check passed and the pull request was merged
+2026-12-18T20:38:09.590Z publisher mutant 903 pull request #27 on temper/m903: merged, the required check passed and the pull request was merged
+2026-12-18T20:38:48.710Z publisher mutant 922 pull request #28 on temper/m922: merged, the required check passed and the pull request was merged
+2026-12-18T20:38:56.695Z publisher mutant 952 pull request #29 on temper/m952: merged, the required check passed and the pull request was merged
+2026-12-18T20:39:04.068Z publisher mutant 953 pull request #30 on temper/m953: merged, the required check passed and the pull request was merged
+2026-12-18T20:39:11.339Z publisher mutant 962 pull request #31 on temper/m962: merged, the required check passed and the pull request was merged
+2026-12-18T20:47:38.534Z publisher mutant 973 pull request #32 on temper/m973: merged, the required check passed and the pull request was merged
+2026-12-18T20:47:45.911Z publisher mutant 975 pull request #33 on temper/m975: merged, the required check passed and the pull request was merged
+2026-12-18T20:47:53.178Z publisher mutant 976 pull request #34 on temper/m976: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:00.850Z publisher mutant 986 pull request #35 on temper/m986: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:07.923Z publisher mutant 1004 pull request #36 on temper/m1004: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:14.987Z publisher mutant 1025 pull request #37 on temper/m1025: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:22.566Z publisher mutant 1081 pull request #38 on temper/m1081: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:30.141Z publisher mutant 1086 pull request #39 on temper/m1086: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:37.721Z publisher mutant 1134 pull request #40 on temper/m1134: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:45.095Z publisher mutant 1304 pull request #41 on temper/m1304: merged, the required check passed and the pull request was merged
+2026-12-18T20:48:52.263Z publisher mutant 1380 pull request #42 on temper/m1380: merged, the required check passed and the pull request was merged
+2026-12-18T20:49:01.173Z publisher mutant 1382 pull request #43 on temper/m1382: merged, the required check passed and the pull request was merged
+2026-12-18T20:49:08.955Z publisher mutant 1386 pull request #44 on temper/m1386: merged, the required check passed and the pull request was merged
+2026-12-18T20:49:17.040Z publisher mutant 1488 pull request #45 on temper/m1488: merged, the required check passed and the pull request was merged
+2026-12-18T20:49:24.211Z publisher mutant 1539 pull request #46 on temper/m1539: merged, the required check passed and the pull request was merged
+2026-12-18T20:50:34.870Z publisher mutant 1553 pull request #47 on temper/m1553: merged, the required check passed and the pull request was merged
+2026-12-18T20:50:42.242Z publisher mutant 1554 pull request #48 on temper/m1554: merged, the required check passed and the pull request was merged
+2026-12-18T20:50:49.718Z publisher mutant 1559 pull request #49 on temper/m1559: merged, the required check passed and the pull request was merged
+2026-12-18T20:50:57.500Z publisher mutant 1560 pull request #50 on temper/m1560: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:04.668Z publisher mutant 1567 pull request #51 on temper/m1567: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:11.939Z publisher mutant 1568 pull request #52 on temper/m1568: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:19.508Z publisher mutant 1610 pull request #53 on temper/m1610: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:27.811Z publisher mutant 1611 pull request #54 on temper/m1611: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:35.286Z publisher mutant 1615 pull request #55 on temper/m1615: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:42.661Z publisher mutant 1617 pull request #56 on temper/m1617: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:50.135Z publisher mutant 1629 pull request #57 on temper/m1629: merged, the required check passed and the pull request was merged
+2026-12-18T20:51:57.817Z publisher mutant 1638 pull request #58 on temper/m1638: merged, the required check passed and the pull request was merged
+2026-12-18T20:52:05.596Z publisher mutant 1639 pull request #59 on temper/m1639: merged, the required check passed and the pull request was merged
+2026-12-18T20:52:13.072Z publisher mutant 1640 pull request #60 on temper/m1640: merged, the required check passed and the pull request was merged
+2026-12-18T20:52:20.751Z publisher mutant 1641 pull request #61 on temper/m1641: merged, the required check passed and the pull request was merged
+2026-12-18T20:52:28.632Z publisher mutant 1734 pull request #62 on temper/m1734: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:16.745Z publisher mutant 1738 pull request #63 on temper/m1738: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:23.758Z publisher mutant 1740 pull request #64 on temper/m1740: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:31.232Z publisher mutant 1742 pull request #65 on temper/m1742: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:39.017Z publisher mutant 1743 pull request #66 on temper/m1743: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:46.492Z publisher mutant 1744 pull request #67 on temper/m1744: merged, the required check passed and the pull request was merged
+2026-12-18T20:57:47.571Z publisher mutant 1775 pull request #68 on temper/m1775: gate_failed, the required check or another check on the pull request failed
+2026-12-18T20:57:48.598Z publisher mutant 1777 pull request #69 on temper/m1777: gate_failed, the required check or another check on the pull request failed
+2026-12-18T20:57:56.526Z publisher mutant 1790 pull request #70 on temper/m1790: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:05.334Z publisher mutant 1825 pull request #71 on temper/m1825: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:13.534Z publisher mutant 1827 pull request #72 on temper/m1827: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:21.402Z publisher mutant 1747 pull request #73 on temper/m1747: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:29.093Z publisher mutant 923 pull request #74 on temper/m923: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:30.274Z publisher mutant 1849 pull request #75 on temper/m1849: gate_failed, the required check or another check on the pull request failed
+2026-12-18T20:58:37.479Z publisher mutant 382 pull request #76 on temper/m382: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:44.654Z publisher mutant 476 pull request #77 on temper/m476: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:51.720Z publisher mutant 485 pull request #78 on temper/m485: merged, the required check passed and the pull request was merged
+2026-12-18T20:58:59.197Z publisher mutant 40 pull request #79 on temper/m40: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:06.057Z publisher mutant 335 pull request #80 on temper/m335: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:13.734Z publisher mutant 754 pull request #81 on temper/m754: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:21.624Z publisher mutant 770 pull request #82 on temper/m770: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:29.609Z publisher mutant 793 pull request #83 on temper/m793: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:30.690Z publisher mutant 1706 pull request #84 on temper/m1706: gate_failed, the required check or another check on the pull request failed
+2026-12-18T20:59:39.132Z publisher mutant 1716 pull request #85 on temper/m1716: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:40.315Z publisher mutant 1781 pull request #86 on temper/m1781: gate_failed, the required check or another check on the pull request failed
+2026-12-18T20:59:47.223Z publisher mutant 1435 pull request #87 on temper/m1435: merged, the required check passed and the pull request was merged
+2026-12-18T20:59:54.800Z publisher mutant 1461 pull request #88 on temper/m1461: merged, the required check passed and the pull request was merged
+2026-12-18T21:00:02.734Z publisher mutant 1666 pull request #89 on temper/m1666: merged, the required check passed and the pull request was merged
+2026-12-18T21:00:10.519Z publisher mutant 1669 pull request #90 on temper/m1669: merged, the required check passed and the pull request was merged
