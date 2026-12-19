@@ -137,6 +137,7 @@ describe("loadConfig", () => {
       pollSeconds: 30,
       merge: true,
       maxPulls: 100,
+      branchPrefix: "temper",
     });
   });
 
@@ -149,6 +150,7 @@ describe("loadConfig", () => {
       pollSeconds: 1,
       merge: false,
       maxPulls: 3,
+      branchPrefix: "temper-pass2",
     };
     expect(loadConfig(await writeConfig({ ...withTarget({}), publish })).publish).toEqual(publish);
   });
@@ -163,6 +165,13 @@ describe("loadConfig", () => {
     ["a zero checkTimeoutMin", { repo: "a/b", checkTimeoutMin: 0 }, /publish\.checkTimeoutMin must be a positive integer/],
     ["a fractional pollSeconds", { repo: "a/b", pollSeconds: 1.5 }, /publish\.pollSeconds must be a positive integer/],
     ["a zero maxPulls", { repo: "a/b", maxPulls: 0 }, /publish\.maxPulls must be a positive integer/],
+    ["a branch prefix that is not a string", { repo: "a/b", branchPrefix: 5 }, /publish\.branchPrefix must be a non-empty string/],
+    ["an empty branch prefix", { repo: "a/b", branchPrefix: "" }, /publish\.branchPrefix must be a non-empty string/],
+    ["a branch prefix with a slash", { repo: "a/b", branchPrefix: "x/y" }, /publish\.branchPrefix must be one safe branch name part/],
+    ["a branch prefix starting with a dash", { repo: "a/b", branchPrefix: "-x" }, /publish\.branchPrefix must be one safe branch name part/],
+    ["a branch prefix with two dots", { repo: "a/b", branchPrefix: "a..b" }, /publish\.branchPrefix must be one safe branch name part/],
+    ["a branch prefix ending in a dot", { repo: "a/b", branchPrefix: "x." }, /publish\.branchPrefix must be one safe branch name part/],
+    ["a branch prefix ending in .lock", { repo: "a/b", branchPrefix: "x.lock" }, /publish\.branchPrefix must be one safe branch name part/],
     ["a merge that is not a boolean", { repo: "a/b", merge: "yes" }, /publish\.merge must be true or false/],
   ];
 

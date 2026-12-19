@@ -25,6 +25,8 @@ export interface PublishConfig {
   pollSeconds: number;
   merge: boolean;
   maxPulls: number;
+  /** Branches are named `<branchPrefix>/m<id>`. A separate prefix keeps one pass apart from an earlier one. */
+  branchPrefix: string;
 }
 
 export interface CrewWriterConfig {
@@ -60,6 +62,8 @@ const DEFAULT_PUBLISH_CHECK_TIMEOUT_MIN = 45;
 const DEFAULT_PUBLISH_POLL_SECONDS = 30;
 const DEFAULT_PUBLISH_MAX_PULLS = 100;
 const PUBLISH_REPO = /^[\w.-]+\/[\w.-]+$/;
+const DEFAULT_PUBLISH_BRANCH_PREFIX = "temper";
+const BRANCH_PREFIX = /^[A-Za-z0-9][\w.-]*$/;
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 type Dict = Record<string, unknown>;
@@ -239,6 +243,14 @@ function parsePublishRepo(value: unknown): string {
   return value;
 }
 
+function parseBranchPrefix(value: unknown): string {
+  const prefix = requireString(value, "publish.branchPrefix");
+  if (!BRANCH_PREFIX.test(prefix) || prefix.includes("..") || prefix.endsWith(".") || prefix.endsWith(".lock")) {
+    throw new Error("publish.branchPrefix must be one safe branch name part such as temper or temper-pass2");
+  }
+  return prefix;
+}
+
 function parsePublish(value: unknown): PublishConfig | null {
   if (value === undefined) return null;
   const publish = requireDict(value, "publish");
@@ -260,6 +272,7 @@ function parsePublish(value: unknown): PublishConfig | null {
     maxPulls: withDefault(publish["maxPulls"], DEFAULT_PUBLISH_MAX_PULLS, (v) =>
       parsePositiveInteger(v, "publish.maxPulls"),
     ),
+    branchPrefix: withDefault(publish["branchPrefix"], DEFAULT_PUBLISH_BRANCH_PREFIX, parseBranchPrefix),
   };
 }
 

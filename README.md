@@ -92,7 +92,8 @@ Create `temper.config.json`. Relative paths are resolved from this file.
     "checkTimeoutMin": 45,
     "pollSeconds": 30,
     "merge": true,
-    "maxPulls": 100
+    "maxPulls": 100,
+    "branchPrefix": "temper"
   }
 }
 ```
@@ -103,7 +104,7 @@ Create `temper.config.json`. Relative paths are resolved from this file.
 
 The `crew` block is optional and the values above are the defaults. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
 
-The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge.
+The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge. Branches are named `<branchPrefix>/m<id>`. Use a new prefix for each pass, so an earlier pull request is never mistaken for a new one.
 
 ## Use
 
@@ -141,6 +142,12 @@ scripts/overnight.sh temper.config.json 8
 ```
 
 This keeps the Mac awake with `caffeinate`, runs the crew for 8 hours, and starts it again after 30 minutes if Tirion hits a usage limit. When the crew stops, the script runs `temper publish`, then `temper rescore`, then `temper report`, and each step runs even if the one before it failed. Keep the lid open and the charger plugged in, because a closed lid still sleeps the Mac. The run log is written to `runs/`, one timestamped line per event, and the morning report is saved next to it.
+
+A second pass can retry what the first one gave up on. `temper.pass2.config.json` uses a stronger model, a new state folder, three attempts per bug and its own branch prefix. The Scout measures the survivors again, so the second pass starts from the current score.
+
+```
+scripts/overnight.sh temper.pass2.config.json 8
+```
 
 If the crew is killed or the power fails, run it again. Finished work is read back from the journal and not repeated. A step that was in flight is run once more.
 

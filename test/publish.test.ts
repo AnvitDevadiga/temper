@@ -155,7 +155,7 @@ class FakeExec {
     if (/^\d+$/.test(target)) {
       return reply(0, JSON.stringify({ state: this.merged.has(Number(target)) ? "MERGED" : "OPEN" }));
     }
-    const number = 100 + Number(target.replace("temper/m", ""));
+    const number = 100 + Number(target.slice(target.lastIndexOf("/m") + 2));
     return reply(0, JSON.stringify({ number, url: pullUrl(number) }));
   }
 }
@@ -199,6 +199,7 @@ function publishSettings(overrides: Partial<PublishConfig> = {}): PublishConfig 
     pollSeconds: 30,
     merge: true,
     maxPulls: 100,
+    branchPrefix: "temper",
     ...overrides,
   };
 }
@@ -332,6 +333,23 @@ describe("runPublish: refusals", () => {
   it("names the missing crew summary", async () => {
     const fake = new FakeExec();
     await expect(runPublish(optionsWith(fake))).rejects.toThrow("crew-summary.json not found");
+  });
+});
+
+describe("runPublish: a separate branch prefix", () => {
+  it("ignores an earlier merged pull request that used the default prefix", async () => {
+    await writeState([provenOutcome("1")]);
+    receiptFor("1");
+    const fake = new FakeExec();
+    const earlier = JSON.stringify([{ number: 7, url: pullUrl(7), state: "MERGED" }]);
+    fake.on(`gh pr list -R ${REPO} --head temper/m1 --state all --json number,url,state`, reply(0, earlier, ""));
+    const summary = await runPublish(optionsWith(fake, {}, { branchPrefix: "temper-pass2" }));
+    const keys = fake.calls.map(keyOf);
+    expect(keys.some((key) => key.includes("--head temper/m1"))).toBe(false);
+    expect(keys).toContain("git switch -c temper-pass2/m1 origin/main");
+    expect(keys).toContain("git push origin temper-pass2/m1");
+    expect(summary).toMatchObject({ merged: 1, blocked: 0, errored: 0 });
+    expect(summary.records[0]).toMatchObject({ branch: "temper-pass2/m1", prNumber: 101, state: "merged" });
   });
 });
 

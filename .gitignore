@@ -3,6 +3,7 @@ dist/
 coverage/
 .scannerwork/
 .temper-state/
+.temper-state-pass2/
 *.log
 !runs/*.log
 .DS_Store

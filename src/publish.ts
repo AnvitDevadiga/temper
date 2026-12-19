@@ -271,13 +271,13 @@ async function writePulls(ctx: RunContext, records: PullRecord[]): Promise<void>
 
 function baseOf(entry: Opened): Omit<PullRecord, "prNumber" | "url" | "state" | "detail"> {
   const { mutantId, testFile } = entry.item.outcome;
-  return { mutantId, testFile, branch: branchOf(mutantId), receiptSeq: entry.receipt?.seq ?? null };
+  return { mutantId, testFile, branch: entry.open.branch, receiptSeq: entry.receipt?.seq ?? null };
 }
 
 async function openOne(ctx: RunContext, item: WorkItem): Promise<Opened> {
   const { mutantId } = item.outcome;
   const receipt = latestReceipt(ctx.options, mutantId);
-  const branch = branchOf(mutantId);
+  const branch = branchOf(ctx.publish.branchPrefix, mutantId);
   try {
     const epoch = await runEpochOf(ctx, `m${mutantId}-open`, [OPEN_STEP], [openStep(ctx, item, receipt)]);
     return { item, receipt, open: resultsOf(epoch).open ?? openFailure(branch, "the open step did not finish") };
@@ -308,8 +308,8 @@ function latestReceipt(options: PublishOptions, mutantId: string): Receipt | und
   return matches[matches.length - 1];
 }
 
-function branchOf(mutantId: string): string {
-  return `temper/m${mutantId}`;
+function branchOf(prefix: string, mutantId: string): string {
+  return `${prefix}/m${mutantId}`;
 }
 
 async function runEpochOf(
@@ -344,7 +344,7 @@ async function unsafeStartedSteps(ctx: RunContext, epochId: string, stepIds: str
 }
 
 function openStep(ctx: RunContext, item: WorkItem, receipt: Receipt | undefined): OmegaDurableTaskStepDefinition {
-  const branch = branchOf(item.outcome.mutantId);
+  const branch = branchOf(ctx.publish.branchPrefix, item.outcome.mutantId);
   return {
     stepId: OPEN_STEP,
     stepKind: "activity",
@@ -434,7 +434,7 @@ function openedPull(branch: string, pull: PullRef, merged: boolean): OpenResult 
 }
 
 async function openPull(ctx: RunContext, item: WorkItem, receipt: Receipt | undefined): Promise<OpenResult> {
-  const branch = branchOf(item.outcome.mutantId);
+  const branch = branchOf(ctx.publish.branchPrefix, item.outcome.mutantId);
   try {
     return await openBranchPull(ctx, item, receipt, branch);
   } finally {

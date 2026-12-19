@@ -1,0 +1,44 @@
+{
+  "target": {
+    "repoDir": "../cron-parser",
+    "runner": "jest",
+    "env": { "TZ": "UTC" },
+    "mutate": ["src/**/*.ts", "!src/index.ts"],
+    "allowedTestDir": "tests/mutants",
+    "tsconfig": "tsconfig.json",
+    "testTimeoutMs": 60000,
+    "checks": [
+      {
+        "name": "tsc",
+        "command": "npx",
+        "args": ["--no-install", "tsc", "--noEmit", "--ignoreConfig", "--strict", "--target", "ESNext", "--module", "nodenext", "--moduleResolution", "nodenext", "--esModuleInterop", "--skipLibCheck", "--types", "node,jest", "{testFile}"],
+        "timeoutMs": 120000
+      }
+    ]
+  },
+  "stateDir": ".temper-state-pass2",
+  "runsDir": "runs",
+  "crew": {
+    "maxMutants": 160,
+    "maxAttempts": 3,
+    "maxHours": null,
+    "pauseMs": 90000,
+    "writer": {
+      "command": "tirion",
+      "provider": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "timeoutSec": 900,
+      "passEnv": []
+    }
+  },
+  "publish": {
+    "repo": "AnvitDevadiga/cron-parser",
+    "baseBranch": "master",
+    "requiredCheck": "SonarQube",
+    "checkTimeoutMin": 45,
+    "pollSeconds": 30,
+    "merge": true,
+    "maxPulls": 200,
+    "branchPrefix": "temper-pass2"
+  }
+}
