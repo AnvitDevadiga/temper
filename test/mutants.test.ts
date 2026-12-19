@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyMutant, parseReport, rankSurvivors, scoreOf, survivors } from "../src/mutants.js";
+import { applyMutant, parseReport, rankSurvivors, scoreOf, survivors, UnsafeMutantError } from "../src/mutants.js";
 import type { Mutant, MutantStatus } from "../src/types.js";
 
 const SOURCE = "export function add(a, b) {\n  return a + b;\n}\n";
@@ -35,7 +35,7 @@ function mutant(overrides: Partial<Mutant> = {}): Mutant {
   return {
     id: "m",
     file: "src/a.ts",
-    mutator: "ArithmeticOperator",
+    mutator: "StringLiteral",
     replacement: "",
     start: { line: 1, column: 1 },
     end: { line: 1, column: 1 },
@@ -253,11 +253,11 @@ describe("applyMutant", () => {
   const base = parsed as Mutant;
 
   it("replaces the span on one line", () => {
-    expect(applyMutant(SOURCE, base)).toBe("export function add(a, b) {\n  return a - b;\n}\n");
+    expect(applyMutant(SOURCE, base)).toBe("export function add(a, b) {\n  return (a - b);\n}\n");
   });
 
   it("replaces a multi-line span", () => {
-    const [block] = parseReport(report([raw({ replacement: "{}", location: loc(1, 27, 3, 2) })]));
+    const [block] = parseReport(report([raw({ mutatorName: "BlockStatement", replacement: "{}", location: loc(1, 27, 3, 2) })]));
     expect(applyMutant(SOURCE, block as Mutant)).toBe("export function add(a, b) {}\n");
   });
 
@@ -287,5 +287,108 @@ describe("applyMutant", () => {
 
   it("throws when the text in the span is not the original", () => {
     expect(() => applyMutant(SOURCE.replace("a + b", "a * b"), base)).toThrow(/stale/);
+  });
+});
+
+// A single-line mutant found by searching for its original text.
+function mutantAt(source: string, original: string, replacement: string, mutator: string): Mutant {
+  const before = source.slice(0, source.indexOf(original)).split("\n");
+  const line = before.length;
+  const column = (before[before.length - 1] as string).length + 1;
+  return mutant({
+    mutator,
+    replacement,
+    original,
+    start: { line, column },
+    end: { line, column: column + original.length },
+  });
+}
+
+describe("applyMutant: operator precedence", () => {
+  it("plants the real cron-parser mutant 555 the way Stryker reads it", () => {
+    const rule = "if (isDayOfMonthWildcardMatch && !isDayOfWeekWildcardMatch && matchedDOW) {";
+    const m = mutantAt(
+      rule,
+      "isDayOfMonthWildcardMatch && !isDayOfWeekWildcardMatch",
+      "isDayOfMonthWildcardMatch || !isDayOfWeekWildcardMatch",
+      "LogicalOperator",
+    );
+    expect(applyMutant(rule, m)).toBe("if ((isDayOfMonthWildcardMatch || !isDayOfWeekWildcardMatch) && matchedDOW) {");
+  });
+
+  it("keeps the left half of a longer chain together for arithmetic", () => {
+    const source = "const total = x * a * b;";
+    const m = mutantAt(source, "x * a", "x + a", "ArithmeticOperator");
+    expect(applyMutant(source, m)).toBe("const total = (x + a) * b;");
+  });
+
+  it("keeps an equality change together with its neighbours", () => {
+    const source = "const same = a === b && c;";
+    const m = mutantAt(source, "a === b", "a !== b", "EqualityOperator");
+    expect(applyMutant(source, m)).toBe("const same = (a !== b) && c;");
+  });
+
+  it.each([
+    ["StringLiteral", '""', '"Stryker was here!"'],
+    ["ConditionalExpression", "a && b", "false"],
+    ["BooleanLiteral", "!ready", "ready"],
+    ["BlockStatement", "{ run(); }", "{}"],
+    ["UnaryOperator", "-n", "+n"],
+  ])("pastes a %s replacement without parentheses", (mutator, original, replacement) => {
+    const source = `x = ${original};`;
+    expect(applyMutant(source, mutantAt(source, original, replacement, mutator))).toBe(`x = ${replacement};`);
+  });
+
+  it.each([
+    ["an identifier", "const a = b"],
+    ["a closing parenthesis", "call(a)"],
+    ["a closing bracket", "const a = list[0]"],
+    ["a quote", "const a = 'text'"],
+    ["a number", "const a = 12"],
+    ["a template string", "const a = `text`"],
+  ])("refuses a line that starts right after %s", (_name, before) => {
+    const source = `${before}\nx && y && z;\n`;
+    const m = mutantAt(source, "x && y", "x || y", "LogicalOperator");
+    expect(() => applyMutant(source, m)).toThrow(UnsafeMutantError);
+    expect(() => applyMutant(source, m)).toThrow(/cannot be planted safely/);
+  });
+
+  it("refuses an unsafe line with CRLF endings and tab indentation", () => {
+    const source = "const a = b\r\n\tx && y && z;\r\n";
+    const m = mutantAt(source, "x && y", "x || y", "LogicalOperator");
+    expect(() => applyMutant(source, m)).toThrow(UnsafeMutantError);
+  });
+
+  it.each([
+    ["a semicolon", "const a = b;"],
+    ["an opening brace", "if (ok) {"],
+    ["a closing brace", "if (ok) {}"],
+    ["an operator", "const a = first &&"],
+    ["a comma", "call(first,"],
+    ["an equals sign", "const a ="],
+    ["an arrow", "const f = () =>"],
+  ])("plants a line that starts right after %s", (_name, before) => {
+    const source = `${before}\n  x && y && z;\n`;
+    const m = mutantAt(source, "x && y", "x || y", "LogicalOperator");
+    expect(applyMutant(source, m)).toBe(`${before}\n  (x || y) && z;\n`);
+  });
+
+  it("plants a span at the very start of the file", () => {
+    const source = "x && y && z;\n";
+    const m = mutantAt(source, "x && y", "x || y", "LogicalOperator");
+    expect(applyMutant(source, m)).toBe("(x || y) && z;\n");
+  });
+
+  it("plants a span that has code before it on the same line", () => {
+    const source = "const a = b\nreturn x && y && z;\n";
+    const m = mutantAt(source, "x && y", "x || y", "LogicalOperator");
+    expect(applyMutant(source, m)).toBe("const a = b\nreturn (x || y) && z;\n");
+  });
+
+  it("still reports a stale span before it checks the line", () => {
+    const source = "const a = b\nx && y && z;\n";
+    const m = { ...mutantAt(source, "x && y", "x || y", "LogicalOperator"), original: "x && w" };
+    expect(() => applyMutant(source, m)).toThrow(/stale/);
+    expect(() => applyMutant(source, m)).not.toThrow(UnsafeMutantError);
   });
 });

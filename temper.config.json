@@ -6,7 +6,15 @@
     "mutate": ["src/**/*.ts", "!src/index.ts"],
     "allowedTestDir": "tests/mutants",
     "tsconfig": "tsconfig.json",
-    "testTimeoutMs": 60000
+    "testTimeoutMs": 60000,
+    "checks": [
+      {
+        "name": "tsc",
+        "command": "npx",
+        "args": ["--no-install", "tsc", "--noEmit", "--ignoreConfig", "--strict", "--target", "ESNext", "--module", "nodenext", "--moduleResolution", "nodenext", "--esModuleInterop", "--skipLibCheck", "--types", "node,jest", "{testFile}"],
+        "timeoutMs": 120000
+      }
+    ]
   },
   "stateDir": ".temper-state",
   "runsDir": "runs",

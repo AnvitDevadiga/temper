@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { runCommand } from "./exec.js";
-import { applyMutant } from "./mutants.js";
-import type { Mutant, RunRequest, RunResult, RunSummary, TestRunner, Verdict, VerdictKind } from "./types.js";
+import { applyMutant, UnsafeMutantError } from "./mutants.js";
+import type { Mutant, RepoCheck, RunRequest, RunResult, RunSummary, TestRunner, Verdict, VerdictKind } from "./types.js";
 import { issueVerdict } from "./verdict.js";
 
 export interface JudgeRequest {
@@ -18,6 +18,8 @@ export interface RefereeOptions {
   allowedTestDir: string;
   env: Record<string, string>;
   timeoutMs: number;
+  /** Commands from the target repo that every test file must pass before it is judged. */
+  checks: RepoCheck[];
   now?: () => Date;
 }
 
@@ -254,14 +256,17 @@ async function scopeProblem(request: JudgeRequest, options: RefereeOptions, afte
   return outcome("rejected", `${subject} outside ${options.allowedTestDir}: ${listed}`, after ?? NO_RUNS);
 }
 
-async function planMutation(request: JudgeRequest): Promise<Plan | null> {
+const STALE_MUTANT = "mutant no longer matches the source";
+
+// Returns the plan, or the reason the mutant cannot be planted.
+async function planMutation(request: JudgeRequest): Promise<Plan | string> {
   const file = await realpath(resolve(request.repoDir, request.mutant.file));
   const original = await readFile(file);
   try {
     const mutated = applyMutant(original.toString("utf8"), request.mutant);
     return { file, original, mutated, sha256: sha256Of(original) };
-  } catch {
-    return null;
+  } catch (error) {
+    return error instanceof UnsafeMutantError ? error.message : STALE_MUTANT;
   }
 }
 
@@ -283,6 +288,31 @@ async function withMutantPlanted<T>(plan: Plan, stateDir: string, action: () => 
 function summarize(result: RunResult): RunSummary {
   const { passed, failed, total, timedOut, durationMs } = result;
   return { passed, failed, total, timedOut, durationMs };
+}
+
+const MAX_CHECK_DETAIL = 400;
+
+function checkDetail(stdout: string, stderr: string): string {
+  const text = `${stdout}\n${stderr}`.split(/\s+/).filter((word) => word !== "").join(" ");
+  return text.length > MAX_CHECK_DETAIL ? `${text.slice(0, MAX_CHECK_DETAIL)}...` : text;
+}
+
+async function checkProblem(request: JudgeRequest, options: RefereeOptions): Promise<Outcome | null> {
+  for (const check of options.checks) {
+    const result = await runCommand({
+      command: check.command,
+      args: check.args.map((arg) => arg.replaceAll("{testFile}", request.testFile)),
+      cwd: request.repoDir,
+      env: options.env,
+      timeoutMs: check.timeoutMs ?? options.timeoutMs,
+    });
+    if (result.spawnError !== undefined) return outcome("inconclusive", `check "${check.name}" could not start: ${result.spawnError}`);
+    if (result.timedOut) return outcome("inconclusive", `check "${check.name}" timed out`);
+    if (result.exitCode !== 0) {
+      return outcome("broken_test", `the repository's check "${check.name}" rejects the test: ${checkDetail(result.stdout, result.stderr)}`);
+    }
+  }
+  return null;
 }
 
 function originalProblem(original: RunResult, runs: Runs): Outcome | null {
@@ -331,10 +361,10 @@ async function evaluate(request: JudgeRequest, options: RefereeOptions): Promise
   const unsafe = await scopeProblem(request, options);
   if (unsafe !== null) return unsafe;
   const plan = await planMutation(request);
-  if (plan === null) return outcome("inconclusive", "mutant no longer matches the source");
+  if (typeof plan === "string") return outcome("inconclusive", plan);
   const runs: Runs = { onOriginal: null, onMutant: null };
   try {
-    const decided = await runBoth(request, options, plan, runs);
+    const decided = (await checkProblem(request, options)) ?? (await runBoth(request, options, plan, runs));
     return (await scopeProblem(request, options, runs)) ?? decided;
   } catch (error) {
     if (error instanceof RestoreError) throw error;

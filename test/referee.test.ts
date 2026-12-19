@@ -6,10 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { judge, recover, type JudgeRequest, type RefereeOptions } from "../src/referee.js";
-import type { Mutant, RunRequest, RunResult, TestRunner } from "../src/types.js";
+import type { Mutant, RepoCheck, RunRequest, RunResult, TestRunner } from "../src/types.js";
 
 const SOURCE = ["export function add(a: number, b: number): number {", "  return a + b;", "}", ""].join("\n");
-const MUTATED = SOURCE.replace("a + b", "a - b");
+// The Referee plants an operator change inside parentheses, as Stryker does.
+const MUTATED = SOURCE.replace("a + b", "(a - b)");
 const TEST_TEXT = "test('adds', () => {});\n";
 const FIXED_NOW = new Date("2026-03-04T05:06:07.000Z");
 
@@ -91,13 +92,14 @@ function optionsFor(runner: TestRunner, overrides: Partial<RefereeOptions> = {})
     allowedTestDir: "test",
     env: { TEMPER: "1" },
     timeoutMs: 15_000,
+    checks: [],
     now: () => FIXED_NOW,
     ...overrides,
   };
 }
 
 function requestFor(overrides: Partial<JudgeRequest> = {}): JudgeRequest {
-  return { repoDir: fx.repo, mutant: mutantFor("+", "-"), testFile: "test/calc.test.ts", ...overrides };
+  return { repoDir: fx.repo, mutant: mutantFor("a + b", "a - b"), testFile: "test/calc.test.ts", ...overrides };
 }
 
 const killingRunner = (): TestRunner =>
@@ -187,7 +189,7 @@ describe("judge: decisions", () => {
   });
 
   it("handles a mutant that spans several lines", async () => {
-    const mutant = mutantFor("{\n  return a + b;\n}", "{\n  return 0;\n}");
+    const mutant = { ...mutantFor("{\n  return a + b;\n}", "{\n  return 0;\n}"), mutator: "BlockStatement" };
     const verdict = await judge(requestFor({ mutant }), optionsFor(killingRunner()));
     expect(verdict).toMatchObject({ kind: "proven", mutantLine: 1 });
     expect(fx.snapshots[1]?.source).toBe(SOURCE.replace("{\n  return a + b;\n}", "{\n  return 0;\n}"));
@@ -560,5 +562,120 @@ describe("judge: guards against false proofs", () => {
     await writeFile(join(fx.repo, "test", "imports.test.ts"), "import { add } from '../src/calc.ts';\ntest('x', () => add(1, 2));\n");
     const verdict = await judge(requestFor({ testFile: "test/imports.test.ts" }), optionsFor(killingRunner()));
     expect(verdict.kind).toBe("proven");
+  });
+});
+
+describe("judge: repository checks", () => {
+  const nodeCheck = (name: string, script: string, args: string[] = [], timeoutMs: number | null = null): RepoCheck => ({
+    name,
+    command: process.execPath,
+    args: ["-e", script, ...args],
+    timeoutMs,
+  });
+
+  it("behaves as before when there are no checks", async () => {
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { checks: [] }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("runs the test runner after a passing check", async () => {
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { checks: [nodeCheck("types", "process.exit(0)")] }));
+    expect(verdict.kind).toBe("proven");
+    expect(fx.snapshots).toHaveLength(3);
+  });
+
+  it("reports a failing check as broken_test without running the test", async () => {
+    const script = 'console.error("Type 100 is not assignable"); process.exit(1)';
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks: [nodeCheck("types", script)] }));
+    expect(verdict.kind).toBe("broken_test");
+    expect(verdict.reason).toContain(`the repository's check "types" rejects the test`);
+    expect(verdict.reason).toContain("Type 100 is not assignable");
+    expect(fx.snapshots).toHaveLength(0);
+    await expectSourceIntact();
+  });
+
+  it("does not run later checks after a check fails", async () => {
+    const marker = join(fx.repo, "marker.txt");
+    const checks = [
+      nodeCheck("types", "process.exit(1)"),
+      nodeCheck("second", 'require("node:fs").writeFileSync(process.argv[1], "ran")', [marker]),
+    ];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    expect(verdict.kind).toBe("broken_test");
+    expect(existsSync(marker)).toBe(false);
+    expect(fx.snapshots).toHaveLength(0);
+  });
+
+  it("names the second check when the first passes and the second fails", async () => {
+    const checks = [nodeCheck("lint", "process.exit(0)"), nodeCheck("types", 'console.error("bad"); process.exit(1)')];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    expect(verdict.kind).toBe("broken_test");
+    expect(verdict.reason).toContain(`the repository's check "types" rejects the test`);
+  });
+
+  it("replaces {testFile} in the check arguments", async () => {
+    const script = "process.exit(process.argv[1] === 'test/calc.test.ts' ? 0 : 1)";
+    const checks = [nodeCheck("path", script, ["{testFile}"])];
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { checks }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("runs a check inside the repository with the configured environment", async () => {
+    const script =
+      'const fs = require("node:fs"); process.exit(fs.realpathSync(process.cwd()) === fs.realpathSync(process.argv[1]) && process.env.TEMPER === "1" ? 0 : 1)';
+    const checks = [nodeCheck("where", script, [fx.repo])];
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { checks }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("is inconclusive when the check command does not exist", async () => {
+    const checks: RepoCheck[] = [{ name: "ghost", command: "temper-no-such-command-xyz", args: [], timeoutMs: null }];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    expect(verdict.kind).toBe("inconclusive");
+    expect(verdict.reason.startsWith('check "ghost" could not start')).toBe(true);
+  });
+
+  it("is inconclusive when a check outlives its own timeoutMs", async () => {
+    const checks = [nodeCheck("slow", "setTimeout(() => {}, 60000)", [], 300)];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    expect(verdict).toMatchObject({ kind: "inconclusive", reason: 'check "slow" timed out' });
+    // The run limit is 15 seconds, so stopping early proves the check's own limit was used.
+    expect(verdict.durationMs).toBeLessThan(5000);
+  });
+
+  it("falls back to options.timeoutMs when the check has no timeoutMs", async () => {
+    const checks = [nodeCheck("slow", "setTimeout(() => {}, 60000)")];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { timeoutMs: 500, checks }));
+    expect(verdict).toMatchObject({ kind: "inconclusive", reason: 'check "slow" timed out' });
+  });
+
+  it("truncates long check output to 400 characters plus an ellipsis", async () => {
+    const checks = [nodeCheck("long", 'console.error("y".repeat(1000)); process.exit(1)')];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    const prefix = `the repository's check "long" rejects the test: `;
+    expect(verdict.kind).toBe("broken_test");
+    expect(verdict.reason.startsWith(prefix)).toBe(true);
+    expect(verdict.reason.endsWith("...")).toBe(true);
+    expect(verdict.reason.slice(prefix.length).length).toBeLessThanOrEqual(403);
+  });
+
+  it("leaves onOriginal and onMutant null when a check fails", async () => {
+    const checks = [nodeCheck("types", "console.error('no'); process.exit(1)")];
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
+    expect(verdict).toMatchObject({ onOriginal: null, onMutant: null });
+  });
+});
+
+describe("judge: a mutant that cannot be planted safely", () => {
+  it("is inconclusive, says why, and does not run the test", async () => {
+    const source = "const a = b\nx && y && z;\n";
+    await writeFile(fx.sourcePath, source);
+    git(fx.repo, "commit", "-q", "-am", "source without semicolons");
+    const mutant: Mutant = { ...mutantFor("x && y", "x || y", source), mutator: "LogicalOperator" };
+    const verdict = await judge(requestFor({ mutant }), optionsFor(passingRunner()));
+    expect(verdict.kind).toBe("inconclusive");
+    expect(verdict.reason).toContain("cannot be planted safely");
+    expect(fx.snapshots).toHaveLength(0);
+    expect(await readFile(fx.sourcePath, "utf8")).toBe(source);
   });
 });

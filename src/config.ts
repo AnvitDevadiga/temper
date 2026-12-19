@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
+import type { RepoCheck } from "./types.js";
 
 export interface TemperConfig {
   repoDir: string;
@@ -11,6 +12,7 @@ export interface TemperConfig {
   allowedTestDir: string;
   tsconfig: string | null;
   testTimeoutMs: number;
+  checks: RepoCheck[];
   crew: CrewConfig;
   publish: PublishConfig | null;
 }
@@ -122,6 +124,31 @@ function parseTimeout(value: unknown): number {
     throw new Error("target.testTimeoutMs must be a positive integer");
   }
   return value;
+}
+
+function parseCheck(value: unknown, index: number): RepoCheck {
+  const label = `target.checks[${index}]`;
+  const entry = requireDict(value, label);
+  const args = entry["args"];
+  if (!Array.isArray(args) || !args.every((arg) => typeof arg === "string")) {
+    throw new Error(`${label}.args must be an array of strings`);
+  }
+  const timeout = entry["timeoutMs"];
+  if (timeout !== undefined && (typeof timeout !== "number" || !Number.isInteger(timeout) || timeout < 1)) {
+    throw new Error(`${label}.timeoutMs must be a positive integer`);
+  }
+  return {
+    name: requireString(entry["name"], `${label}.name`),
+    command: requireString(entry["command"], `${label}.command`),
+    args,
+    timeoutMs: timeout ?? null,
+  };
+}
+
+function parseChecks(value: unknown): RepoCheck[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error("target.checks must be an array");
+  return value.map(parseCheck);
 }
 
 function parseTsconfig(value: unknown): string | null {
@@ -251,6 +278,7 @@ export function loadConfig(filePath: string): TemperConfig {
     allowedTestDir: parseAllowedTestDir(target["allowedTestDir"]),
     tsconfig: parseTsconfig(target["tsconfig"]),
     testTimeoutMs: parseTimeout(target["testTimeoutMs"]),
+    checks: parseChecks(target["checks"]),
     crew: parseCrew(raw["crew"]),
     publish: parsePublish(raw["publish"]),
   };

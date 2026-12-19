@@ -161,10 +161,37 @@ export function rankSurvivors(mutants: Mutant[]): Mutant[] {
   return survivors(mutants).sort(compareMutants);
 }
 
+/** Raised when a mutant cannot be planted by pasting text without risking a different bug. */
+export class UnsafeMutantError extends Error {}
+
+// These mutators replace one operator inside a longer expression. Pasted as plain text, `a && b && c` with the
+// first `&&` flipped would read `a || b && c`, which groups differently from the `(a || b) && c` that Stryker tests.
+const NEEDS_PARENTHESES = new Set(["LogicalOperator", "ArithmeticOperator", "EqualityOperator"]);
+const ENDS_AN_EXPRESSION = /[\w$)\]'"`]/;
+
+// True when the span is the first thing on its line and the code before it could be joined to a "(".
+function startsLineAfterExpression(source: string, from: number): boolean {
+  let i = from - 1;
+  while (i >= 0 && (source[i] === " " || source[i] === "\t")) i--;
+  if (i >= 0 && source[i] !== "\n") return false;
+  while (i >= 0 && /\s/.test(source[i] as string)) i--;
+  return i >= 0 && ENDS_AN_EXPRESSION.test(source[i] as string);
+}
+
+function plantedText(source: string, from: number, mutant: Mutant): string {
+  if (!NEEDS_PARENTHESES.has(mutant.mutator)) return mutant.replacement;
+  if (startsLineAfterExpression(source, from)) {
+    throw new UnsafeMutantError(
+      `mutant ${mutant.id} in ${mutant.file} cannot be planted safely: a parenthesis at line ${mutant.start.line} would join the line before it`,
+    );
+  }
+  return `(${mutant.replacement})`;
+}
+
 export function applyMutant(source: string, mutant: Mutant): string {
   const [from, to] = spanOf(source, mutant.start, mutant.end);
   if (source.slice(from, to) !== mutant.original) {
     throw new Error(`mutant ${mutant.id} in ${mutant.file} is stale: source no longer matches the report`);
   }
-  return source.slice(0, from) + mutant.replacement + source.slice(to);
+  return source.slice(0, from) + plantedText(source, from, mutant) + source.slice(to);
 }

@@ -74,6 +74,16 @@ export type VerdictKind =
   | "inconclusive" // timeout, crash, or unreadable runner output
   | "rejected"; //    the change touched files it must not touch
 
+/** A command the target repo itself uses to judge a test file, such as a type check. */
+export interface RepoCheck {
+  name: string;
+  command: string;
+  /** Arguments. "{testFile}" is replaced with the test path relative to the repo root. */
+  args: string[];
+  /** Time limit for this check; null means the same limit as a test run. */
+  timeoutMs: number | null;
+}
+
 export interface RunSummary {
   passed: number;
   failed: number;

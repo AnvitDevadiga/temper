@@ -353,6 +353,7 @@ function refereeOptions(config: TemperConfig, deps: Deps): RefereeOptions {
     allowedTestDir: config.allowedTestDir,
     env: config.env,
     timeoutMs: config.testTimeoutMs,
+    checks: config.checks,
   };
 }
 

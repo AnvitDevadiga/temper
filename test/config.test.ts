@@ -65,6 +65,7 @@ describe("loadConfig", () => {
       allowedTestDir: "tests/mutants",
       tsconfig: "tsconfig.json",
       testTimeoutMs: 60000,
+      checks: [],
       crew: DEFAULT_CREW,
       publish: null,
     });
@@ -84,6 +85,7 @@ describe("loadConfig", () => {
       allowedTestDir: "t",
       tsconfig: null,
       testTimeoutMs: 60000,
+      checks: [],
       crew: DEFAULT_CREW,
       publish: null,
     });
@@ -250,5 +252,39 @@ describe("loadConfig", () => {
   it("reports invalid JSON", async () => {
     const path = await writeConfig("{ not json");
     expect(() => loadConfig(path)).toThrow(/is not valid JSON/);
+  });
+});
+
+describe("loadConfig repository checks", () => {
+  it("gives an empty list when checks is missing", async () => {
+    expect(loadConfig(await writeConfig(withTarget({})))).toMatchObject({ checks: [] });
+  });
+
+  it("reads checks and defaults timeoutMs to null", async () => {
+    const checks = [
+      { name: "types", command: "tsc", args: ["--noEmit"] },
+      { name: "lint", command: "eslint", args: ["{testFile}"], timeoutMs: 5000 },
+    ];
+    expect(loadConfig(await writeConfig(withTarget({ checks }))).checks).toEqual([
+      { name: "types", command: "tsc", args: ["--noEmit"], timeoutMs: null },
+      { name: "lint", command: "eslint", args: ["{testFile}"], timeoutMs: 5000 },
+    ]);
+  });
+
+  const CHECK_VIOLATIONS: Array<[string, unknown, RegExp]> = [
+    ["checks that is not an array", {}, /target\.checks must be an array/],
+    ["an entry that is not an object", ["tsc"], /target\.checks\[0\] must be an object/],
+    ["a check without a name", [{ command: "tsc", args: [] }], /target\.checks\[0\]\.name must be a non-empty string/],
+    ["a check without a command", [{ name: "types", args: [] }], /target\.checks\[0\]\.command must be a non-empty string/],
+    ["a check without args", [{ name: "types", command: "tsc" }], /target\.checks\[0\]\.args must be an array of strings/],
+    ["args with a non-string", [{ name: "types", command: "tsc", args: [1] }], /target\.checks\[0\]\.args must be an array of strings/],
+    ["a zero timeoutMs", [{ name: "types", command: "tsc", args: [], timeoutMs: 0 }], /target\.checks\[0\]\.timeoutMs must be a positive integer/],
+    ["a fractional timeoutMs", [{ name: "types", command: "tsc", args: [], timeoutMs: 1.5 }], /target\.checks\[0\]\.timeoutMs must be a positive integer/],
+    ["a string timeoutMs", [{ name: "types", command: "tsc", args: [], timeoutMs: "5" }], /target\.checks\[0\]\.timeoutMs must be a positive integer/],
+  ];
+
+  it.each(CHECK_VIOLATIONS)("rejects %s", async (_name, checks, message) => {
+    const path = await writeConfig(withTarget({ checks }));
+    expect(() => loadConfig(path)).toThrow(message);
   });
 });

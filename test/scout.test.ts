@@ -102,6 +102,7 @@ function makeConfig(overrides: Partial<TemperConfig> = {}): TemperConfig {
     allowedTestDir: "tests/mutants",
     tsconfig: null,
     testTimeoutMs: 60_000,
+    checks: [],
     crew: {
       maxMutants: 200,
       maxHours: null,
