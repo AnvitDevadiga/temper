@@ -16,7 +16,7 @@ Temper is a small crew with four roles.
 
 - **Scout** runs mutation testing and lists the surviving bugs, easiest first.
 - **Writer** is Tirion. It writes one test aimed at one surviving bug.
-- **Referee** runs that test on the real code and on the bugged code. The test counts as proven only if it passes on the real code, fails on the bugged code, and passes again on the real code afterward. It plants the bug the way Stryker reads it, and it can first run your repository's own checks, such as a type check, on the new test. The Referee never trusts the Writer.
+- **Referee** runs that test on the real code and on the bugged code. The test counts as proven only if it passes on the real code, fails on the bugged code, and passes again on the real code afterward. It plants the bug the way Stryker reads it, and it can first format the new test with your repository's formatter and run your repository's own checks, such as a type check, on it. The Referee never trusts the Writer.
 - **Reporter** writes a morning report: the score before and after, which tests were proven, and what failed.
 
 Every verdict is written to a log where each entry contains the hash of the one before it, so edits and deletions in the middle of the log are detected.
@@ -26,6 +26,8 @@ Every verdict is written to a log where each entry contains the hash of the one 
 Working now: the Scout, the Writer, the Referee, the overnight crew with crash recovery, pull requests that merge only after their checks pass, and the morning report. All of it runs from the command line.
 
 Tested so far: a full overnight run on a fork of `cron-parser`. The crew tried 149 bugs in 5 hours 17 minutes, proved 87, and merged 82 pull requests after their checks passed. A fresh Stryker run measured the score going from 89.31% to 95.55%. The log and the morning report are in `runs/`. During that run the crew was stopped with `kill -9` and resumed without repeating finished work.
+
+Timing of that run: it took 6 hours 21 minutes from the first start to the final report (14:52 to 21:13 UTC on 18 December 2026). The crew was killed once on purpose at about 15:13 UTC for the pull-the-plug test and restarted at 15:14. After the restart it ran untouched for 5 hours 59 minutes. Every step is timestamped in `runs/`.
 
 The run showed two gaps in the Referee, both fixed afterward. It planted some operator bugs differently from Stryker, so one proven test did not catch the real bug. And it did not run the repository's own checks, so 5 tests broke the type check and their pull requests were blocked.
 
@@ -68,7 +70,13 @@ Create `temper.config.json`. Relative paths are resolved from this file.
         "args": ["--no-install", "tsc", "--noEmit", "--ignoreConfig", "--strict", "--target", "ESNext", "--module", "nodenext", "--moduleResolution", "nodenext", "--esModuleInterop", "--skipLibCheck", "--types", "node,jest", "{testFile}"],
         "timeoutMs": 120000
       }
-    ]
+    ],
+    "format": {
+      "name": "prettier",
+      "command": "npx",
+      "args": ["--no-install", "prettier", "--write", "{testFile}"],
+      "timeoutMs": 60000
+    }
   },
   "stateDir": ".temper-state",
   "runsDir": "runs",
@@ -101,6 +109,8 @@ Create `temper.config.json`. Relative paths are resolved from this file.
 `allowedTestDir` is the only place a new test may live. Temper rejects any run that changes files outside it.
 
 `checks` is optional. Each check is a command that runs on the new test before the Referee judges it, and `{testFile}` is replaced with the path of that test. A test that fails a check is rejected, and the error is sent back to Tirion for its next try. Use it for rules your own CI applies to tests, such as a type check. Without it, a test can pass the Referee and still fail your CI.
+
+`format` is optional. It is one command that rewrites the new test into your repository's style, for example `prettier --write {testFile}`. It runs before the checks, and the Referee judges and records the formatted file, so the recorded hash matches the file that gets published. Use it when your CI rejects badly formatted tests. If the formatter fails, the test is rejected and the error is sent back to Tirion.
 
 The `crew` block is optional and the values above are the defaults. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
 

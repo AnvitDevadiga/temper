@@ -172,6 +172,7 @@ function baseConfig(): TemperConfig {
     tsconfig: null,
     testTimeoutMs: 1000,
     checks: [],
+    format: null,
     crew: {
       maxMutants: 200,
       maxHours: null,

@@ -157,6 +157,7 @@ function crewConfig(crew: Partial<CrewConfig> = {}): TemperConfig {
     tsconfig: null,
     testTimeoutMs: 1000,
     checks: [],
+    format: null,
     crew: {
       maxMutants: 200,
       maxHours: null,
@@ -190,6 +191,7 @@ function optionsWith(overrides: Partial<CrewOptions> = {}, crew: Partial<CrewCon
       allowedTestDir: ALLOWED,
       env: {},
       checks: [],
+      format: null,
       timeoutMs: 1000,
     },
     ledger: new Ledger(fx.ledgerPath),

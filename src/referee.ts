@@ -20,6 +20,8 @@ export interface RefereeOptions {
   timeoutMs: number;
   /** Commands from the target repo that every test file must pass before it is judged. */
   checks: RepoCheck[];
+  /** A command that rewrites each test into the repository's style before it is judged. */
+  format: RepoCheck | null;
   now?: () => Date;
 }
 
@@ -315,6 +317,24 @@ async function checkProblem(request: JudgeRequest, options: RefereeOptions): Pro
   return null;
 }
 
+async function formatProblem(request: JudgeRequest, options: RefereeOptions): Promise<Outcome | null> {
+  const format = options.format;
+  if (format === null) return null;
+  const result = await runCommand({
+    command: format.command,
+    args: format.args.map((arg) => arg.replaceAll("{testFile}", request.testFile)),
+    cwd: request.repoDir,
+    env: options.env,
+    timeoutMs: format.timeoutMs ?? options.timeoutMs,
+  });
+  if (result.spawnError !== undefined) return outcome("inconclusive", `formatter "${format.name}" could not start: ${result.spawnError}`);
+  if (result.timedOut) return outcome("inconclusive", `formatter "${format.name}" timed out`);
+  if (result.exitCode !== 0) {
+    return outcome("broken_test", `the repository's formatter "${format.name}" failed on the test: ${checkDetail(result.stdout, result.stderr)}`);
+  }
+  return null;
+}
+
 function originalProblem(original: RunResult, runs: Runs): Outcome | null {
   if (original.timedOut) return outcome("inconclusive", "test timed out on the real code", runs);
   if (original.exitCode === null) return outcome("inconclusive", "test runner did not finish on the real code", runs);
@@ -390,8 +410,10 @@ export async function judge(request: JudgeRequest, options: RefereeOptions): Pro
   await recover(options.stateDir);
   const rejected = await pathProblem(request, options);
   if (rejected !== null) return verdictOf(rejected, "");
+  const formatted = await formatProblem(request, options);
   const testBytes = await readFile(resolve(request.repoDir, request.testFile));
   const testSha256 = sha256Of(testBytes);
+  if (formatted !== null) return verdictOf(formatted, testSha256);
   const cheat = cheatProblem(testBytes.toString("utf8"), request.mutant);
   if (cheat !== null) return verdictOf(outcome("rejected", cheat), testSha256);
   return verdictOf(await evaluate(request, options), testSha256);

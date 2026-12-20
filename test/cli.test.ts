@@ -307,6 +307,44 @@ describe("cli", () => {
       expect(receipt?.runId).toBe("manual");
     });
 
+    it("passes the configured formatter and checks to the Referee", async () => {
+      writeScout([mutant("m1", 7)]);
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.target.format = { name: "prettier", command: "prettier", args: ["--write", "{testFile}"], timeoutMs: 9000 };
+      config.target.checks = [{ name: "types", command: "tsc", args: ["--noEmit", "{testFile}"] }];
+      writeFileSync(configPath, JSON.stringify(config));
+      let judgeOptions: Record<string, unknown> | undefined;
+      const result = await run(cmd("judge", "--mutant", "m1", "--test", "test/a.test.ts"), {
+        recover: async () => [],
+        judge: async (_request, options) => {
+          judgeOptions = { ...options };
+          return verdictOf("proven", "passes on the real code and fails on the mutant");
+        },
+        createJestRunner: () => idleRunner,
+      });
+      expect(result.code).toBe(0);
+      expect(judgeOptions).toMatchObject({
+        format: { name: "prettier", command: "prettier", args: ["--write", "{testFile}"], timeoutMs: 9000 },
+        checks: [{ name: "types", command: "tsc", args: ["--noEmit", "{testFile}"], timeoutMs: null }],
+      });
+    });
+
+    it("gives the Referee no formatter and no checks when the config has none", async () => {
+      writeScout([mutant("m1", 7)]);
+      let judgeOptions: Record<string, unknown> | undefined;
+      const result = await run(cmd("judge", "--mutant", "m1", "--test", "test/a.test.ts"), {
+        recover: async () => [],
+        judge: async (_request, options) => {
+          judgeOptions = { ...options };
+          return verdictOf("proven", "passes on the real code and fails on the mutant");
+        },
+        createJestRunner: () => idleRunner,
+      });
+      expect(result.code).toBe(0);
+      expect(judgeOptions?.format).toBeNull();
+      expect(judgeOptions?.checks).toEqual([]);
+    });
+
     it("returns 2 for a verdict that does not prove the mutant and honours --ledger and --run-id", async () => {
       writeScout([mutant("m1")]);
       const customLedger = join(dir, "custom.jsonl");

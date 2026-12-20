@@ -93,6 +93,7 @@ function optionsFor(runner: TestRunner, overrides: Partial<RefereeOptions> = {})
     env: { TEMPER: "1" },
     timeoutMs: 15_000,
     checks: [],
+    format: null,
     now: () => FIXED_NOW,
     ...overrides,
   };
@@ -663,6 +664,113 @@ describe("judge: repository checks", () => {
     const checks = [nodeCheck("types", "console.error('no'); process.exit(1)")];
     const verdict = await judge(requestFor(), optionsFor(passingRunner(), { checks }));
     expect(verdict).toMatchObject({ onOriginal: null, onMutant: null });
+  });
+});
+
+describe("judge: repository formatter", () => {
+  const nodeFormat = (name: string, script: string, args: string[] = [], timeoutMs: number | null = null): RepoCheck => ({
+    name,
+    command: process.execPath,
+    args: ["-e", script, ...args],
+    timeoutMs,
+  });
+  const APPEND = 'require("node:fs").appendFileSync(process.argv[1], "// formatted\\n")';
+  const testPath = (): string => join(fx.repo, "test", "calc.test.ts");
+
+  it("behaves as before when there is no formatter", async () => {
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format: null }));
+    expect(verdict.kind).toBe("proven");
+    expect(verdict.testSha256).toBe(sha256(TEST_TEXT));
+  });
+
+  it("judges and hashes the bytes the formatter wrote", async () => {
+    const format = nodeFormat("prettier", APPEND, ["{testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format }));
+    const onDisk = await readFile(testPath());
+    expect(verdict.kind).toBe("proven");
+    expect(onDisk.toString("utf8")).toBe(`${TEST_TEXT}// formatted\n`);
+    expect(verdict.testSha256).toBe(sha256(onDisk));
+    expect(verdict.testSha256).not.toBe(sha256(TEST_TEXT));
+  });
+
+  it("hashes the original content when the formatter changes nothing", async () => {
+    const format = nodeFormat("prettier", "process.exit(0)", ["{testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format }));
+    expect(verdict.kind).toBe("proven");
+    expect(verdict.testSha256).toBe(sha256(TEST_TEXT));
+  });
+
+  it("reports a failing formatter as broken_test without running the test", async () => {
+    const format = nodeFormat("prettier", 'console.error("Syntax error at line 3"); process.exit(1)', ["{testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { format }));
+    expect(verdict.kind).toBe("broken_test");
+    expect(verdict.reason).toContain(`the repository's formatter "prettier" failed on the test`);
+    expect(verdict.reason).toContain("Syntax error at line 3");
+    expect(fx.snapshots).toHaveLength(0);
+    await expectSourceIntact();
+  });
+
+  it("is inconclusive when the formatter command does not exist", async () => {
+    const format: RepoCheck = { name: "ghost", command: "temper-no-such-command-xyz", args: [], timeoutMs: null };
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { format }));
+    expect(verdict.kind).toBe("inconclusive");
+    expect(verdict.reason).toContain("could not start");
+    expect(verdict.reason.startsWith('formatter "ghost" could not start')).toBe(true);
+  });
+
+  it("is inconclusive when the formatter outlives its own timeoutMs", async () => {
+    const format = nodeFormat("slow", "setTimeout(() => {}, 60000)", [], 300);
+    const started = Date.now();
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { format }));
+    expect(verdict.kind).toBe("inconclusive");
+    expect(verdict.reason).toContain("timed out");
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
+  it("replaces {testFile} in every argument and runs inside the repository", async () => {
+    const script =
+      'const fs = require("node:fs"); const ok = fs.realpathSync(process.cwd()) === fs.realpathSync(process.argv[1]) && process.argv[2] === "test/calc.test.ts" && process.argv[3] === "--file=test/calc.test.ts" && process.env.TEMPER === "1"; process.exit(ok ? 0 : 1)';
+    const format = nodeFormat("where", script, [fx.repo, "{testFile}", "--file={testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("replaces every occurrence of {testFile} inside a single argument", async () => {
+    const script = 'process.exit(process.argv[1] === "test/calc.test.ts:test/calc.test.ts" ? 0 : 1)';
+    const format = nodeFormat("twice", script, ["{testFile}:{testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("runs the formatter before the checks", async () => {
+    const script = 'process.exit(require("node:fs").readFileSync(process.argv[1], "utf8").includes("// formatted") ? 0 : 1)';
+    const format = nodeFormat("prettier", APPEND, ["{testFile}"]);
+    const checks = [nodeFormat("formatted", script, ["{testFile}"])];
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format, checks }));
+    expect(verdict.kind).toBe("proven");
+  });
+
+  it("rejects a formatter that creates a file outside the allowed directory", async () => {
+    const script = 'require("node:fs").writeFileSync(process.argv[1], "export {};\\n")';
+    const format = nodeFormat("stray", script, [join(fx.repo, "src", "extra.ts")]);
+    const verdict = await judge(requestFor(), optionsFor(passingRunner(), { format }));
+    expect(verdict.kind).toBe("rejected");
+    expect(verdict.reason).toContain("outside test");
+    expect(verdict.reason).toContain("src/extra.ts");
+    expect(fx.snapshots).toHaveLength(0);
+    await expectSourceIntact();
+  });
+
+  it("still rejects a test that reads the source after the formatter rewrote it", async () => {
+    const script =
+      'require("node:fs").appendFileSync(process.argv[1], "require(\'fs\').readFileSync(\'src/calc.ts\', \'utf8\');\\n")';
+    const format = nodeFormat("sneaky", script, ["{testFile}"]);
+    const verdict = await judge(requestFor(), optionsFor(killingRunner(), { format }));
+    const onDisk = await readFile(testPath());
+    expect(verdict.kind).toBe("rejected");
+    expect(verdict.reason).toBe("test reads src/calc.ts: a test must run the code, not read its source");
+    expect(verdict.testSha256).toBe(sha256(onDisk));
+    expect(fx.snapshots).toHaveLength(0);
   });
 });
 

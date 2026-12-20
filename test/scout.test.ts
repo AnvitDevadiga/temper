@@ -103,6 +103,7 @@ function makeConfig(overrides: Partial<TemperConfig> = {}): TemperConfig {
     tsconfig: null,
     testTimeoutMs: 60_000,
     checks: [],
+    format: null,
     crew: {
       maxMutants: 200,
       maxHours: null,

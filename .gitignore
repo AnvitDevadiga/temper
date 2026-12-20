@@ -4,6 +4,7 @@ coverage/
 .scannerwork/
 .temper-state/
 .temper-state-pass2/
+.temper-state-cv/
 *.log
 !runs/*.log
 .DS_Store

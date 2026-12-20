@@ -66,6 +66,7 @@ describe("loadConfig", () => {
       tsconfig: "tsconfig.json",
       testTimeoutMs: 60000,
       checks: [],
+      format: null,
       crew: DEFAULT_CREW,
       publish: null,
     });
@@ -86,6 +87,7 @@ describe("loadConfig", () => {
       tsconfig: null,
       testTimeoutMs: 60000,
       checks: [],
+      format: null,
       crew: DEFAULT_CREW,
       publish: null,
     });
@@ -294,6 +296,50 @@ describe("loadConfig repository checks", () => {
 
   it.each(CHECK_VIOLATIONS)("rejects %s", async (_name, checks, message) => {
     const path = await writeConfig(withTarget({ checks }));
+    expect(() => loadConfig(path)).toThrow(message);
+  });
+});
+
+describe("target.format", () => {
+  it("is null when format is missing", async () => {
+    expect(loadConfig(await writeConfig(withTarget({}))).format).toBeNull();
+  });
+
+  it("is null when format is explicitly null", async () => {
+    expect(loadConfig(await writeConfig(withTarget({ format: null }))).format).toBeNull();
+  });
+
+  it("reads a format and defaults timeoutMs to null", async () => {
+    const format = { name: "prettier", command: "prettier", args: ["--write", "{testFile}"] };
+    expect(loadConfig(await writeConfig(withTarget({ format }))).format).toEqual({
+      name: "prettier",
+      command: "prettier",
+      args: ["--write", "{testFile}"],
+      timeoutMs: null,
+    });
+  });
+
+  it("keeps a given timeoutMs", async () => {
+    const format = { name: "prettier", command: "prettier", args: ["{testFile}"], timeoutMs: 5000 };
+    expect(loadConfig(await writeConfig(withTarget({ format }))).format?.timeoutMs).toBe(5000);
+  });
+
+  const FORMAT_VIOLATIONS: Array<[string, unknown, RegExp]> = [
+    ["a format that is a string", "prettier", /target\.format must be an object/],
+    ["a format that is an array", [], /target\.format must be an object/],
+    ["a format without a name", { command: "prettier", args: [] }, /target\.format\.name must be a non-empty string/],
+    ["a format without a command", { name: "prettier", args: [] }, /target\.format\.command must be a non-empty string/],
+    ["a format without args", { name: "prettier", command: "prettier" }, /target\.format\.args must be an array of strings/],
+    ["a format with args that is not an array", { name: "prettier", command: "prettier", args: "--write" }, /target\.format\.args must be an array of strings/],
+    ["a format whose args contain a number", { name: "prettier", command: "prettier", args: [1] }, /target\.format\.args must be an array of strings/],
+    ["a zero timeoutMs", { name: "prettier", command: "prettier", args: [], timeoutMs: 0 }, /target\.format\.timeoutMs must be a positive integer/],
+    ["a negative timeoutMs", { name: "prettier", command: "prettier", args: [], timeoutMs: -1 }, /target\.format\.timeoutMs must be a positive integer/],
+    ["a fractional timeoutMs", { name: "prettier", command: "prettier", args: [], timeoutMs: 1.5 }, /target\.format\.timeoutMs must be a positive integer/],
+    ["a string timeoutMs", { name: "prettier", command: "prettier", args: [], timeoutMs: "5" }, /target\.format\.timeoutMs must be a positive integer/],
+  ];
+
+  it.each(FORMAT_VIOLATIONS)("rejects %s", async (_name, format, message) => {
+    const path = await writeConfig(withTarget({ format }));
     expect(() => loadConfig(path)).toThrow(message);
   });
 });

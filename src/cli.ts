@@ -354,6 +354,7 @@ function refereeOptions(config: TemperConfig, deps: Deps): RefereeOptions {
     env: config.env,
     timeoutMs: config.testTimeoutMs,
     checks: config.checks,
+    format: config.format,
   };
 }
 

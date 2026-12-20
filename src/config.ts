@@ -13,6 +13,8 @@ export interface TemperConfig {
   tsconfig: string | null;
   testTimeoutMs: number;
   checks: RepoCheck[];
+  /** The repository's formatter, run on each test before it is judged. */
+  format: RepoCheck | null;
   crew: CrewConfig;
   publish: PublishConfig | null;
 }
@@ -130,8 +132,7 @@ function parseTimeout(value: unknown): number {
   return value;
 }
 
-function parseCheck(value: unknown, index: number): RepoCheck {
-  const label = `target.checks[${index}]`;
+function parseCheck(value: unknown, label: string): RepoCheck {
   const entry = requireDict(value, label);
   const args = entry["args"];
   if (!Array.isArray(args) || !args.every((arg) => typeof arg === "string")) {
@@ -152,7 +153,12 @@ function parseCheck(value: unknown, index: number): RepoCheck {
 function parseChecks(value: unknown): RepoCheck[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error("target.checks must be an array");
-  return value.map((entry, index) => parseCheck(entry, index));
+  return value.map((entry, index) => parseCheck(entry, `target.checks[${index}]`));
+}
+
+function parseFormat(value: unknown): RepoCheck | null {
+  if (value === undefined || value === null) return null;
+  return parseCheck(value, "target.format");
 }
 
 function parseTsconfig(value: unknown): string | null {
@@ -292,6 +298,7 @@ export function loadConfig(filePath: string): TemperConfig {
     tsconfig: parseTsconfig(target["tsconfig"]),
     testTimeoutMs: parseTimeout(target["testTimeoutMs"]),
     checks: parseChecks(target["checks"]),
+    format: parseFormat(target["format"]),
     crew: parseCrew(raw["crew"]),
     publish: parsePublish(raw["publish"]),
   };
