@@ -2,6 +2,20 @@
 
 Temper finds the bugs your tests miss, then writes tests that catch them. It is built to run overnight, and it proves every test by running it.
 
+Built for the WeMakeDevs Night Shift hackathon, with Tirion, Omega from Future AGI, and SonarQube Cloud from Sonar.
+
+## Results
+
+The overnight run on a fork of `class-validator`, 20 December 2026:
+
+| | |
+|---|---|
+| Mutation score | 78.8% to 96.3% (1,959 to 2,394 of 2,486 bugs caught) |
+| Time the crew ran untouched | 8 hours 0 minutes 29 seconds |
+| Tests proven by the Referee | 365, and 363 of them are merged after SonarQube and the other checks passed |
+| Independent re-run of the merged tests | 363 of 363 confirmed |
+| Crash recovery | `kill -9` test passed, see `runs/pull-the-plug-20261221.txt` |
+
 ## The problem
 
 Code coverage shows which lines your tests run. It does not show whether your tests would notice a bug on those lines.
@@ -45,7 +59,7 @@ The first publish stopped at the 300 pull request limit that we had set, which l
 | The crew survives being killed | The restart at 15:14 UTC in `runs/run-20261218-145941.log` ("took over the lock left by dead pid"), and a recorded repeat in `runs/pull-the-plug-20261221.txt` with its log |
 | What the run produced | `runs/run-20261220-112838-report.md`. The first version of the report is kept next to it, because the notes explain why it was replaced |
 | What was done by hand | `runs/run-20261220-112838-notes.md` |
-| How Tirion was used | `docs/tirion-build-record.md` and the task files in `docs/tirion-tasks/` |
+| How Tirion was used | `docs/tirion-build-record.md`, `docs/tirion-sessions.md` (from Tirion's own session records) and the task files in `docs/tirion-tasks/` |
 | The pull requests and their checks | [the pull requests on the fork](https://github.com/AnvitDevadiga/class-validator/pulls?q=is%3Apr) |
 | The quality gate of this repository | [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=AnvitDevadiga_temper) |
 
@@ -191,7 +205,7 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 
 ## Tools used
 
-- **Tirion** wrote or changed code in this repository through 19 task files, including the first version of the main modules, and it is the Writer in every overnight run. Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) lists every task, the model used and what is not recorded.
+- **Tirion** wrote or changed code in this repository through 19 task files, including the first version of the main modules, and it is the Writer in every overnight run. Its own records list 22 build sessions that sent 4,186 lines to `src/` and 5,978 lines to `test/` ([the table](docs/tirion-sessions.md)). Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) says what is not recorded.
 - **Omega** runs the crew and saves its progress.
 - **SonarQube Cloud** checks the quality of every change.
 - **Stryker** plants the bugs.
@@ -203,7 +217,8 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 - Some planted bugs change nothing a test can observe. No test can catch those.
 - Tirion may answer that a planted bug cannot be caught by any test. Temper records that as the model's claim and does not verify it. In the class-validator run this happened 31 times. In the earlier `cron-parser` run Tirion said it for 37 bugs, and a later pass proved a test for 7 of them, so the claim is sometimes wrong.
 - Some planted bugs make the target fail to compile. Jest then reports that no tests ran, and the Referee marks the bug inconclusive. In the class-validator run this stopped 65 bugs. We replayed each one: 60 fail the TypeScript check when planted, and 5 in `src/utils/get-global.util.ts` load fine in a bare import and we have not found why they fail. The script is `docs/no-tests-ran-check.mjs` and its output is `docs/no-tests-ran-check.txt`. Temper still retries these bugs, which wastes time.
-- The pause between Writer calls is a setting. In the class-validator run it took 4 hours 53 minutes of the 8 hours, and Tirion itself took about 3 hours. A shorter pause would try more bugs.
+- The pause after a Writer call is a setting. In the class-validator run the pauses took 4 hours 38 minutes of the 8 hours, and Tirion itself took about 3 hours. A shorter pause would try more bugs.
+- Pull requests were merged without a human review. The fork required only the SonarQube check, and `publish.merge` was `true` for the class-validator run. SonarQube has not rejected a test for its own findings: in the `cron-parser` run the 5 blocked pull requests passed SonarQube and failed the build, and in the class-validator run the 2 blocked ones failed on a GitHub error and a scanner error. Review the pull requests before you merge, or leave `merge` off.
 - A pull request can be blocked by the infrastructure and not by its test. Two were blocked in the class-validator run, one by a GitHub server error and one by a SonarQube scanner error. Both passed when their checks were run again. Temper does not retry a blocked pull request, and the two were left open.
 - Unattended runs refuse shell commands whose effect cannot be bounded. When Tirion tries one, Temper retries up to three times, then records a failure.
 - One crew can run per state folder. A second one refuses to start.

@@ -36,8 +36,10 @@ The files a task names include files it had to read as well as files it had to c
 
 ## What is and is not recorded
 
-- The six tasks from 20 and 21 December (`phase6-*` and `phase7-*`) have start and end times in `docs/tirion-tasks/tirion-runs.jsonl` and Tirion's own result files (`*.result.json`).
-- The earlier tasks were not logged that way. Their dates come from the Claude Code session record. Two follow-up runs (`d2b-crew`, `d2c-crew-tests`) and some re-runs of `d5b` and `d5d` continued tasks that were cut off. Their texts are not kept.
+- Tirion keeps its own record of every session. It lists 22 sessions for this repository, 18 on Claude Haiku 5.5 and 4 on Claude Sonnet 5.5, all in build mode. [Tirion sessions](tirion-sessions.md) has the table, with start time, model, tokens, write calls and the task file of each session. The table is made by `extract-tirion-sessions.py`.
+- 19 of the 22 sessions match a task file kept here. Three continued earlier tasks and their texts were not kept: a follow-up of `d2-crew`, the follow-up that wrote `test/crew.test.ts`, and a follow-up of `d5b-publish-tests`. The first `d2-crew` session was cancelled and then run again.
+- The six tasks from 20 and 21 December (`phase6-*` and `phase7-*`) also have start and end times in `docs/tirion-tasks/tirion-runs.jsonl` and Tirion's own result files (`*.result.json`). The earlier ones have only the session records, and their dates also agree with the Claude Code session record.
+- The session records are files on the author's laptop. They are written by Tirion, but they are not signed, and nobody else can check them without seeing the folder.
 - Claude Code wrote the task files and checked the results. It also edited files under `src/` by hand 34 times (2 with the editor tool and 32 with small scripted replacements). This count comes from the session record, so it is approximate.
-- This page does not say how many lines of the final code Tirion wrote and how many Claude Code edited.
+- Tirion's tool calls contain 4,186 lines for `src/` and 5,978 lines for `test/`. The repository now has 4,521 and 6,237. These numbers are not shares, because files were written more than once. We do not know how many lines of the final code Tirion wrote and how many Claude Code edited.
 - In the overnight runs Tirion is the Writer, and every call is recorded in the run log. The class-validator run made 586 Writer calls: 555 wrote a test and 31 said the bug cannot be caught.
