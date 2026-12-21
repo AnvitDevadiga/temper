@@ -106,6 +106,52 @@ describe("createJestRunner", () => {
     expect(result).toMatchObject({ passed: 1, total: 1, passedNames: [], failedNames: [] });
   });
 
+  describe("compileError", () => {
+    const ESC = String.fromCharCode(27);
+    const TS_MESSAGE =
+      "  ● Test suite failed to run\n\n    " +
+      `${ESC}[96msrc/a.ts${ESC}[0m:${ESC}[93m37${ESC}[0m:${ESC}[93m64${ESC}[0m - ${ESC}[91merror${ESC}[0m${ESC}[90m TS2345: ${ESC}[0m` +
+      "Argument of type 'X' is not assignable to parameter of type 'Y'.";
+
+    function failedSuite(message: string): string {
+      return JSON.stringify({
+        numTotalTests: 0,
+        numPassedTests: 0,
+        numFailedTests: 0,
+        numFailedTestSuites: 1,
+        success: false,
+        testResults: [{ status: "failed", assertionResults: [], message }],
+      });
+    }
+
+    it("is true when the suite failed on a TypeScript error", async () => {
+      const result = await fakeRunner().run(request({ FAKE_MODE: "ok", FAKE_PAYLOAD: failedSuite(TS_MESSAGE), FAKE_EXIT: "1" }));
+      expect(result).toMatchObject({ total: 0, compileError: true });
+    });
+
+    it("is false when the suite failed for another reason", async () => {
+      const payload = failedSuite("  ● Test suite failed to run\n\n    Cannot find module './x'");
+      const result = await fakeRunner().run(request({ FAKE_MODE: "ok", FAKE_PAYLOAD: payload, FAKE_EXIT: "1" }));
+      expect(result.compileError).toBe(false);
+    });
+
+    it("is false for a normal passing result", async () => {
+      const result = await fakeRunner().run(request({ FAKE_MODE: "ok", FAKE_PAYLOAD: JSON.stringify(PAYLOAD) }));
+      expect(result.compileError).toBe(false);
+    });
+
+    it("is false when tests ran even if a message mentions a TypeScript error", async () => {
+      const payload = JSON.stringify({ ...PAYLOAD, testResults: [{ status: "failed", message: TS_MESSAGE }] });
+      const result = await fakeRunner().run(request({ FAKE_MODE: "ok", FAKE_PAYLOAD: payload }));
+      expect(result.compileError).toBe(false);
+    });
+
+    it("is false when the result file is missing", async () => {
+      const result = await fakeRunner().run(request({ FAKE_MODE: "missing", FAKE_EXIT: "2" }));
+      expect(result.compileError).toBe(false);
+    });
+  });
+
   it("reports a timeout", async () => {
     const result = await fakeRunner().run(request({ FAKE_MODE: "sleep" }, 1500));
     expect(result).toMatchObject({ exitCode: null, timedOut: true, total: 0 });

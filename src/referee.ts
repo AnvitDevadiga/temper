@@ -4,7 +4,7 @@ import { isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:pat
 import { runCommand } from "./exec.js";
 import { applyMutant, UnsafeMutantError } from "./mutants.js";
 import type { Mutant, RepoCheck, RunRequest, RunResult, RunSummary, TestRunner, Verdict, VerdictKind } from "./types.js";
-import { issueVerdict } from "./verdict.js";
+import { DOES_NOT_COMPILE, issueVerdict } from "./verdict.js";
 
 export interface JudgeRequest {
   repoDir: string;
@@ -345,7 +345,10 @@ function originalProblem(original: RunResult, runs: Runs): Outcome | null {
 
 function decide(original: RunResult, mutant: RunResult, runs: Runs): Outcome {
   if (mutant.timedOut) return outcome("inconclusive", "test timed out on the mutant", runs);
-  if (mutant.total === 0) return outcome("inconclusive", "no tests ran on the mutant", runs);
+  if (mutant.total === 0) {
+    const reason = mutant.compileError === true ? DOES_NOT_COMPILE : "no tests ran on the mutant";
+    return outcome("inconclusive", reason, runs);
+  }
   if (mutant.failed === 0) return outcome("not_killing", "passes on the real code and on the mutant", runs);
   const passedOnOriginal = new Set(original.passedNames);
   const killedBy = mutant.failedNames.filter((name) => passedOnOriginal.has(name));

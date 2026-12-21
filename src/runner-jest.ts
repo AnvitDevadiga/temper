@@ -39,11 +39,31 @@ function countsFrom(report: unknown): Counts {
   };
 }
 
-async function readCounts(outputFile: string): Promise<Counts> {
+const COLOUR_CODES = /\u001b\[[0-9;]*m/g;
+const TYPESCRIPT_ERROR = /\berror TS\d+:/;
+
+function isTypeScriptFailure(file: unknown): boolean {
+  if (!isRecord(file) || file["status"] !== "failed" || typeof file["message"] !== "string") return false;
+  return TYPESCRIPT_ERROR.test(file["message"].replace(COLOUR_CODES, ""));
+}
+
+function compileErrorFrom(report: unknown): boolean {
+  if (!isRecord(report) || report["numTotalTests"] !== 0) return false;
+  const files = Array.isArray(report["testResults"]) ? report["testResults"] : [];
+  return files.some(isTypeScriptFailure);
+}
+
+interface Report {
+  counts: Counts;
+  compileError: boolean;
+}
+
+async function readReport(outputFile: string): Promise<Report> {
   try {
-    return countsFrom(JSON.parse(await readFile(outputFile, "utf8")));
+    const report: unknown = JSON.parse(await readFile(outputFile, "utf8"));
+    return { counts: countsFrom(report), compileError: compileErrorFrom(report) };
   } catch {
-    return noCounts();
+    return { counts: noCounts(), compileError: false };
   }
 }
 
@@ -62,8 +82,8 @@ export function createJestRunner(options: { command?: string; args?: string[] } 
           env: request.env,
           timeoutMs: request.timeoutMs,
         });
-        const counts = await readCounts(outputFile);
-        return { exitCode: exec.exitCode, timedOut: exec.timedOut, ...counts, durationMs: exec.durationMs };
+        const { counts, compileError } = await readReport(outputFile);
+        return { exitCode: exec.exitCode, timedOut: exec.timedOut, ...counts, compileError, durationMs: exec.durationMs };
       } finally {
         await rm(dir, { recursive: true, force: true });
       }

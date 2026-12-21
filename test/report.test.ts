@@ -8,7 +8,7 @@ import { Ledger } from "../src/ledger.js";
 import type { PullRecord } from "../src/publish.js";
 import { type ReportInput, buildReport, loadReportInput, resultSection } from "../src/report.js";
 import type { MutationScore, Receipt, VerdictKind } from "../src/types.js";
-import { issueVerdict } from "../src/verdict.js";
+import { DOES_NOT_COMPILE, issueVerdict } from "../src/verdict.js";
 
 const NOW = "2026-03-04T05:06:07.000Z";
 const START = "2026-03-04T00:00:00.000Z";
@@ -182,6 +182,18 @@ describe("buildReport", () => {
     );
     expect(markdown).toContain("| m4 | src/a.ts:4 | BooleanLiteral | 1 | claimed by the model, not verified: no test can catch it |");
     expect(markdown).toContain("| m5 | src/a.ts:4 | BooleanLiteral | 1 | tried and failed: passes on both |");
+  });
+
+  it("labels a planted bug that does not compile as cannot be planted", () => {
+    const markdown = buildReport(
+      input({
+        summary: summary({
+          counts: { proven: 0, gaveUp: 1, errored: 0, remaining: 0 },
+          outcomes: [outcome({ mutantId: "m6", state: "gave_up", verdictKind: "inconclusive", reason: DOES_NOT_COMPILE })],
+        }),
+      }),
+    );
+    expect(markdown).toContain(`| m6 | src/a.ts:4 | BooleanLiteral | 1 | cannot be planted: ${DOES_NOT_COMPILE} |`);
   });
 
   it("lists errored mutants with their error", () => {
@@ -640,6 +652,22 @@ describe("no tests ran", () => {
   it("uses singular wording for one judgment", () => {
     const markdown = buildReport(input({ receipts: [inconclusive("no tests ran")], ledger: { ok: true, count: 1 } }));
     expect(markdown).toContain("- 1 judgment was inconclusive because no tests ran on the planted bug.");
+  });
+
+  it("counts planted bugs that do not compile apart from the old no tests ran reason", () => {
+    const markdown = buildReport(
+      input({
+        receipts: [inconclusive(DOES_NOT_COMPILE), inconclusive(DOES_NOT_COMPILE), inconclusive("no tests ran on the mutant")],
+        ledger: { ok: true, count: 3 },
+      }),
+    );
+    const noTests = "- 1 judgment was inconclusive because no tests ran on the planted bug.";
+    const noCompile =
+      "- 2 judgments were inconclusive because the planted bug does not compile, so no test can run on it. " +
+      "The crew does not retry these.";
+    expect(markdown).toContain(noTests);
+    expect(markdown).toContain(noCompile);
+    expect(markdown.indexOf(noCompile)).toBeGreaterThan(markdown.indexOf(noTests));
   });
 
   it("stays silent for other inconclusive reasons and other verdicts", () => {

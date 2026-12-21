@@ -50,6 +50,8 @@ export interface RunResult {
   total: number;
   passedNames: string[];
   failedNames: string[];
+  /** True when the test suite did not run because the code failed the TypeScript check. */
+  compileError?: boolean;
   durationMs: number;
 }
 

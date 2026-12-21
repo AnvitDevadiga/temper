@@ -18,6 +18,7 @@ import { judge as defaultJudge, recover, type JudgeRequest, type RefereeOptions 
 import type { RunLog } from "./runlog.js";
 import { revertStray } from "./stray.js";
 import type { Mutant, Verdict } from "./types.js";
+import { DOES_NOT_COMPILE } from "./verdict.js";
 import { WriterUnavailableError, type Writer, type WriterRequest } from "./writer.js";
 
 export type StopReason =
@@ -117,6 +118,9 @@ export function decide(
   if (judged === null) return { action: "errored", reason: "judge step produced no result" };
   if (judged.kind === "proven") return { action: "proven" };
   if (judged.kind === "errored") return { action: "errored", reason: judged.reason };
+  if (judged.kind === "inconclusive" && judged.reason === DOES_NOT_COMPILE) {
+    return { action: "gave_up", reason: judged.reason };
+  }
   const reason = write.status === "failed" ? write.detail : judged.reason;
   if (attempt < maxAttempts) return { action: "retry_attempt", feedback: reason };
   return { action: "gave_up", reason };

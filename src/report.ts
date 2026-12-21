@@ -6,6 +6,7 @@ import { Ledger } from "./ledger.js";
 import type { PullRecord, PullState } from "./publish.js";
 import { readLog } from "./runlog.js";
 import type { MutationScore, Receipt } from "./types.js";
+import { DOES_NOT_COMPILE } from "./verdict.js";
 
 export interface Pulls {
   repo: string;
@@ -414,9 +415,13 @@ function pullProblems(pulls: Pulls | null): string[] {
   ];
 }
 
+function gaveUpLabel(outcome: MutantOutcome): string {
+  if (outcome.reason === DOES_NOT_COMPILE) return "cannot be planted";
+  return outcome.verdictKind === "claimed_equivalent" ? "claimed by the model, not verified" : "tried and failed";
+}
+
 function gaveUpRow(outcome: MutantOutcome): string[] {
-  const label =
-    outcome.verdictKind === "claimed_equivalent" ? "claimed by the model, not verified" : "tried and failed";
+  const label = gaveUpLabel(outcome);
   return [
     cell(outcome.mutantId),
     cell(`${outcome.file}:${outcome.line}`),
@@ -447,14 +452,26 @@ function noTestsRanLine(n: number): string {
   );
 }
 
+function doesNotCompileLine(n: number): string {
+  const verb = n === 1 ? "was" : "were";
+  return (
+    `${count(n, "judgment")} ${verb} inconclusive because the planted bug does not compile, ` +
+    "so no test can run on it. The crew does not retry these."
+  );
+}
+
 function ledgerProblems(input: ReportInput): string[] {
   const other = input.receipts.map((receipt) => receipt.verdict.kind).filter((kind) => kind !== "proven");
   const noTests = input.receipts.filter(
     ({ verdict }) => verdict.kind === "inconclusive" && verdict.reason.includes(NO_TESTS_RAN),
   ).length;
+  const noCompile = input.receipts.filter(
+    ({ verdict }) => verdict.kind === "inconclusive" && verdict.reason === DOES_NOT_COMPILE,
+  ).length;
   return [
     ...when(other.length, `Ledger verdicts other than proven: ${tally(other)}.`),
     ...when(noTests, noTestsRanLine(noTests)),
+    ...when(noCompile, doesNotCompileLine(noCompile)),
     ...(input.ledger.ok ? [] : ["The ledger does not verify."]),
   ];
 }

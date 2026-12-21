@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { judge, recover, type JudgeRequest, type RefereeOptions } from "../src/referee.js";
 import type { Mutant, RepoCheck, RunRequest, RunResult, TestRunner } from "../src/types.js";
+import { DOES_NOT_COMPILE } from "../src/verdict.js";
 
 const SOURCE = ["export function add(a: number, b: number): number {", "  return a + b;", "}", ""].join("\n");
 // The Referee plants an operator change inside parentheses, as Stryker does.
@@ -255,6 +256,20 @@ describe("judge: inconclusive", () => {
     const runner = runnerOf((call) => (call === 0 ? result() : result({ total: 0, passed: 0, exitCode: 1, passedNames: [] })));
     const verdict = await judge(requestFor(), optionsFor(runner));
     expect(verdict).toMatchObject({ kind: "inconclusive", reason: "no tests ran on the mutant" });
+  });
+
+  it("names a mutant that does not compile", async () => {
+    const runner = runnerOf((call) =>
+      call === 0 ? result() : result({ total: 0, passed: 0, exitCode: 1, passedNames: [], compileError: true }),
+    );
+    const verdict = await judge(requestFor(), optionsFor(runner));
+    expect(verdict).toMatchObject({ kind: "inconclusive", reason: DOES_NOT_COMPILE });
+  });
+
+  it("keeps a test that runs no tests on the real code broken even when it does not compile", async () => {
+    const runner = runnerOf(() => result({ passed: 0, total: 0, passedNames: [], compileError: true }));
+    const verdict = await judge(requestFor(), optionsFor(runner));
+    expect(verdict).toMatchObject({ kind: "broken_test", reason: "no tests ran" });
   });
 
   it("handles a runner that throws on the real code", async () => {

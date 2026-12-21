@@ -21,7 +21,7 @@ import {
 import { Ledger } from "../src/ledger.js";
 import { readLog, RunLog } from "../src/runlog.js";
 import type { Mutant, VerdictKind } from "../src/types.js";
-import { issueVerdict } from "../src/verdict.js";
+import { DOES_NOT_COMPILE, issueVerdict } from "../src/verdict.js";
 import { WriterUnavailableError, type Writer, type WriterRequest, type WriterResult } from "../src/writer.js";
 
 type JudgeFunction = NonNullable<CrewOptions["judge"]>;
@@ -385,6 +385,8 @@ describe("decide", () => {
     ["no_file write retries with the skip reason", write("no_file"), judged("skipped", "no file"), 1, { action: "retry_attempt", feedback: "no file" }],
     ["not_killing verdict retries with its reason", write("written"), judged("not_killing", "passes"), 1, { action: "retry_attempt", feedback: "passes" }],
     ["broken_test verdict on the last attempt gives up", write("written"), judged("broken_test", "fails"), 2, { action: "gave_up", reason: "fails" }],
+    ["inconclusive verdict retries with its reason", write("written"), judged("inconclusive", "timeout"), 1, { action: "retry_attempt", feedback: "timeout" }],
+    ["inconclusive verdict that does not compile gives up at once", write("written"), judged("inconclusive", DOES_NOT_COMPILE), 1, { action: "gave_up", reason: DOES_NOT_COMPILE }],
   ];
 
   it.each(rows)("%s", (_label, w, j, attempt, expected) => {
