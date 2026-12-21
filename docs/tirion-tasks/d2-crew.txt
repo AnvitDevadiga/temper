@@ -1,0 +1,80 @@
+You are building the core of Phase 2 of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (Stryker mutants), has an AI agent (Tirion, wrapped by src/writer.ts) write a test per surviving mutant, and has a Referee (src/referee.ts) prove each test by running it on the real code and on the mutant. This task is the CREW: the unattended overnight loop that connects them. It must survive being killed at any moment (SIGKILL, power cut) and, when started again, must not redo any finished work. Omega (@future-agi/omega-core 1.5.0, installed) provides the durable journal.
+
+READ FIRST, fully: src/types.ts (fixed contract; do NOT change it, package.json, tsconfig*.json or vitest.config.ts), src/writer.ts, src/referee.ts (the exports judge, recover, JudgeRequest, RefereeOptions), src/ledger.ts, src/stray.ts, src/runlog.ts, src/pacing.ts, src/mutants.ts, src/config.ts, test/config.test.ts and src/cli.ts (the readScoutMutants function shows how scout.json is read). Omega types: node_modules/@future-agi/omega-core/dist/durable-task.d.ts.
+
+HOW OMEGA'S DURABLE JOURNAL BEHAVES (measured with a real SIGKILL; treat as fact)
+- journal = new FileOmegaDurableTaskJournalStore(path). runOmegaDurableTaskEpoch({ taskId, epochId, steps, journal, takeOverStepIds, claimLeaseMs }) runs steps in order and returns a receipt { status: "succeeded"|"failed", steps: [{ stepId, status, replayed, result, error }] }. Use stepKind "activity" for every step.
+- Running an epoch id again replays every succeeded step from disk: the handler is NOT called, receipt step.replayed is true and step.result holds the journaled JSON result.
+- A step that was in flight when the process died stays "started". Re-running it is refused (a failed receipt) until you pass its id in takeOverStepIds. Get that list with planOmegaDurableTaskRecovery({ taskId, epochId, journal, expectedStepIds: ["write","judge"], staleAfterMs: 0 }).unsafeStartedStepIds, and pass it on every run (it is an empty list for a fresh epoch). Re-running with takeover calls the handler again, with the same idempotency key.
+- DANGER: if a handler THROWS, the step is journaled "failed" for good, and running that same epochId again THROWS an Error ("transition conflict ... cannot replace failed with started"). Therefore: handlers must never throw. Catch every error inside the handler and return it as a plain JSON result. Also wrap each runOmegaDurableTaskEpoch call in try/catch: if it throws anyway, record the mutant as "errored" with the message and move on.
+- Handler results must be plain JSON (no undefined fields).
+
+FILES TO WRITE OR CHANGE
+
+1) src/config.ts: add an optional top-level "crew" object to the config file and a required field `crew: CrewConfig` on TemperConfig (export CrewConfig):
+   { maxMutants: number (default 200), maxHours: number | null (default null, a positive number when set), maxAttempts: number (default 2, integer 1 to 5), pauseMs: number (default 0, integer >= 0), writer: { command: string (default "tirion"), commandArgs: string[] (default []), provider: string (default "claude_code"), model: string (default "claude-haiku-5-5"), timeoutSec: number (default 600, positive integer), passEnv: string[] (default [], each must match /^[A-Za-z_][A-Za-z0-9_]*$/ because it is an environment variable NAME, never a value) } }.
+   Validate with the same style and error messages as the existing parsers ("crew.maxMutants must be a positive integer" and so on). Update test/config.test.ts for the new field and add tests for defaults, overrides and every validation error.
+
+2) src/crew.ts
+
+   export interface CrewOptions {
+     config: TemperConfig; writer: Writer; referee: RefereeOptions; ledger: Ledger; log: RunLog; runId: string;
+     judge?: (request: JudgeRequest, options: RefereeOptions) => Promise<Verdict>;   // default: judge from referee.ts
+     sleep?: Sleep; now?: () => Date; signal?: AbortSignal; claimLeaseMs?: number;
+   }
+   export type StopReason = "finished" | "max_mutants" | "deadline" | "provider_unavailable" | "too_many_errors" | "aborted";
+   export type OutcomeState = "proven" | "gave_up" | "errored";
+   export interface MutantOutcome { mutantId: string; file: string; line: number; mutator: string; state: OutcomeState; attempts: number; reason: string; testFile: string | null; verdictKind: string | null }
+   export interface CrewSummary { runId: string; stopReason: StopReason; outcomes: MutantOutcome[]; counts: { proven: number; gaveUp: number; errored: number; remaining: number }; tokens: { input: number; output: number }; replayedSteps: number; freshSteps: number; startedAt: string; endedAt: string }
+   export class CrewBusyError extends Error {}
+   export async function runCrew(options: CrewOptions): Promise<CrewSummary>
+   export function testFileFor(mutant: Mutant): string    // `${allowedTestDir}/mutant-<id>.test.ts` is NOT possible without config; so take (allowedTestDir, mutant): export function testFileFor(allowedTestDir: string, mutant: Mutant): string  returning `<allowedTestDir>/<safe file basename of mutant.file>-m<id>.test.ts` where the id and basename are reduced to [A-Za-z0-9_-] (anything else becomes "-"), forward slashes only.
+   export function decide(write: WriteStepResult, judged: JudgeStepResult | null, attempt: number, maxAttempts: number): Decision   (pure; see below)
+
+   Step results (journaled JSON):
+     WriteStepResult = { status: "written" | "no_file" | "failed" | "unavailable"; detail: string; sessionId: string | null; inputTokens: number | null; outputTokens: number | null }
+     JudgeStepResult = { kind: string; reason: string; testSha256: string | null; receiptSeq: number | null } or { kind: "skipped"; reason } when the write step did not produce a test.
+
+   Startup, in this order, each with a RunLog line:
+     a. Acquire a lock file <stateDir>/crew.lock holding the pid. If it exists and that pid is alive (process.kill(pid, 0) succeeds or throws EPERM), throw CrewBusyError naming the pid. If the pid is dead, take it over and log that. Remove the lock in a finally block.
+     b. `recover(stateDir)` from referee.ts (restores a source file left mutated by a killed run); log the result. Then revertStray(repoDir, allowedTestDir) and log any paths it reverted.
+     c. Read <stateDir>/scout.json (same format as cli.ts reads), then use rankSurvivors(survivors(mutants)) as the work list. Log "scout" line with the count.
+
+   Main loop, mutant by mutant in ranked order. Before starting each mutant stop if: options.signal aborted ("aborted"); the deadline has passed (start time + config.crew.maxHours hours, when set) ("deadline"); the number of mutants started (not counting replayed ones from an earlier process? NO: count every mutant whose outcome is produced, replayed or fresh) has reached config.crew.maxMutants ("max_mutants"). When the list is exhausted: "finished". counts.remaining is the number of work-list mutants without an outcome.
+
+   For one mutant, attempts go 1..maxAttempts; for each attempt there is a "retry" counter r starting at 0. The epoch id is `${mutant.id}-a${attempt}-r${r}`; the taskId is `temper-${runId}`. Steps:
+     "write" (activity): builds the request { repoDir, mutant, testFile, attempt, feedback } (feedback is the previous attempt's judge reason, absent on attempt 1), first calls revertStray(repoDir, allowedTestDir) so the tree is clean, then writer.write. It catches WriterUnavailableError and returns status "unavailable" with the error message in detail; any other error becomes status "failed" with the message. Result fields come from the WriterResult.
+     "judge" (activity): if the write step's status was not "written", return { kind: "skipped", reason: <write detail>, ... } without judging. Otherwise call the judge function; append the verdict to the ledger exactly once (before appending, scan ledger.read() for a receipt with the same runId, verdict.mutantId, verdict.testSha256 and verdict.kind and reuse its seq instead of appending again, so a retried step after a crash never duplicates); then, when the verdict is not "proven", call revertStray again (the Referee never cleans a tree a test tampered with). Any thrown error becomes { kind: "errored", reason: message }.
+   After the epoch returns, read the two step results from the receipt (replayed or fresh) and call decide():
+     Decision = { action: "proven" } | { action: "retry_attempt"; feedback: string } | { action: "gave_up"; reason: string } | { action: "wait_retry" } | { action: "errored"; reason: string }
+     - write.status "unavailable" -> wait_retry (the same attempt again with r + 1; the Writer already waited as long as it is willing to).
+     - judge.kind "proven" -> proven.
+     - judge.kind "errored" -> errored.
+     - otherwise (write failed or no_file, or judge kinds not_killing, broken_test, inconclusive, rejected, skipped): if attempt < maxAttempts -> retry_attempt with feedback = the judge reason, or the write detail when the write failed; else gave_up with that same text as reason.
+   Acting on a decision: proven -> keep the test file, outcome "proven". retry_attempt -> next attempt (r back to 0). gave_up -> delete the test file (fs.rm force), revertStray, outcome "gave_up". wait_retry: if the crew has already seen two "unavailable" results in a row in this process (replayed ones from earlier processes do not count), stop the whole crew with "provider_unavailable" (every later mutant would fail the same way); otherwise log it and run the same attempt with r + 1. errored -> outcome "errored", delete the test file, revertStray.
+   Walking r upward replays old "unavailable" epochs cheaply, which is how a restarted crew continues after a provider limit without redoing finished work. Make sure of that with a test.
+   Pacing: after every epoch in which the write step was FRESH (not replayed) and status was written, failed or no_file, call sleep(config.crew.pauseMs) when pauseMs > 0. Never sleep for replayed steps.
+   Breaker: five fresh write steps in a row with status "failed" (not no_file) stop the crew with "too_many_errors".
+   Counters: tokens sum inputTokens and outputTokens of every write result seen (null counts as 0); replayedSteps and freshSteps count receipt steps by their `replayed` flag.
+   RunLog: use roles "crew", "scout", "writer", "referee" with one plain-language line per event (attempt started with mutant file, line and mutator; writer result with tokens and seconds; referee verdict and reason; outcome; stop reason). Never log environment values.
+   At the end write <stateDir>/crew-summary.json atomically (temp file plus rename) and return the summary. A SIGKILL leaves the previous summary, which is fine.
+
+TESTS (test/crew.test.ts, vitest, real Omega journal in a temporary directory, a fake Writer object and a fake judge function; no real Tirion). Use a real temporary git repository for the repoDir (git init, one commit) so revertStray works, and write scout.json with 4 or 5 small mutants. Cover at least:
+ - all proven; ledger has one receipt each and ledger.verify() is ok.
+ - decide() as a table test over every branch.
+ - not_killing then proven on attempt 2: the writer receives attempt 2 and feedback equal to the first verdict reason.
+ - gave_up after maxAttempts: test file deleted, a stray file created by the fake writer outside the test dir is reverted.
+ - writer no_file and failed paths; five failed in a row stops with too_many_errors.
+ - provider limit: the fake writer throws WriterUnavailableError for mutant 3; first process run stops with provider_unavailable after the second consecutive unavailable; then runCrew again (new journal store instance, same stateDir and runId) with a recovered writer: mutants 1 and 2 are NOT written again (count fake writer calls per mutant), mutant 3 succeeds, and the summary has replayedSteps > 0.
+ - resume after a crash: start an epoch's "write" step with the raw Omega API so it stays "started" with a handler that never resolves (do not await it), then runCrew: it must take the step over, call the writer for that mutant exactly once more, and every other finished mutant zero times.
+ - the judge step run twice for the same verdict does not append two receipts.
+ - lock: a second runCrew while the first is running throws CrewBusyError; a lock file holding a dead pid is taken over; the lock is removed afterwards even when the run throws.
+ - deadline (use the injected now), max_mutants, abort signal stops; pacing sleep is called with pauseMs after fresh writes only and not at all on a fully replayed second run.
+ - the run log contains lines for the roles crew, scout, writer and referee, each beginning with an ISO timestamp.
+ - testFileFor sanitising (slashes, dots, odd characters, a mutant id with symbols).
+
+GLOBAL RULES
+- Node built-ins and @future-agi/omega-core only. Relative imports use the .js extension.
+- Small functions (aim for under 40 lines), no comments that restate the code, no dead code, no emoji, no TODOs. Avoid nested ternaries. Handle every promise. Keep cognitive complexity low (SonarQube will analyse this).
+- Only create or change the files named above (src/crew.ts, test/crew.test.ts, src/config.ts, test/config.test.ts). Do not run git commands in the temper repo itself (tests may run git in temporary directories under os.tmpdir()).
+- Before finishing run `npx tsc --noEmit` and `npx vitest run --coverage`; fix every error and failing test. Aim for at least 90 percent line coverage on src/crew.ts with tests that assert real behaviour. At the end, state any deviation from this spec and any behaviour you were unsure about.

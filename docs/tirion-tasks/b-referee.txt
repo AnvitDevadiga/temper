@@ -1,0 +1,52 @@
+You are building part of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (using Stryker mutation reports) and proves new tests catch them. The Referee is the part that decides, by running code, whether a new test really catches a planted bug. It must never trust the test's author.
+
+READ FIRST: src/types.ts (fixed contract; do NOT change it, package.json, tsconfig*.json or vitest.config.ts). Also read src/mutants.ts (applyMutant) and src/verdict.ts (issueVerdict), which already exist.
+
+GLOBAL RULES
+- Node built-ins only. No new dependencies. Relative imports use the .js extension.
+- Small functions. No comments that restate the code. No dead code. No emoji. No TODOs.
+- Tests go in test/<module>.test.ts using vitest. Build test data inline; do not copy third-party source code.
+- Do not run any git command in the temper repo itself (tests may run git inside temporary directories they create under os.tmpdir()).
+- Only create the files listed below. Before finishing run `npx tsc --noEmit` and `npx vitest run --coverage` and fix every error. Aim for at least 90 percent line coverage per file, with tests that assert real behaviour.
+
+FILES TO WRITE
+
+1) src/exec.ts
+ export interface ExecOptions { command: string; args: string[]; cwd: string; env?: Record<string, string>; timeoutMs: number; inheritEnv?: boolean }
+ export interface ExecResult { exitCode: number | null; signal: string | null; stdout: string; stderr: string; timedOut: boolean; durationMs: number; spawnError?: string }
+ export function runCommand(options: ExecOptions): Promise<ExecResult>
+   Spawn without a shell, in its own process group. env is merged over process.env when inheritEnv is true (the default); when false only env plus PATH is used.
+   On timeout, kill the whole process group with SIGKILL and set timedOut true.
+   Capture stdout and stderr, each capped at 10 MB (drop the excess).
+   Never reject: a spawn failure such as ENOENT resolves with exitCode null and spawnError set.
+
+2) src/runner-jest.ts
+ export function createJestRunner(options?: { command?: string; args?: string[] }): TestRunner
+   Default command "npx", default args ["jest"]. For each run it creates a temporary directory under os.tmpdir(), then runs: <command> <args...> --runTestsByPath <testFile> --json --outputFile=<tmp>/result.json --silent
+   with cwd, env and timeoutMs from the request, using runCommand. It then reads the JSON file and fills RunResult: passed = numPassedTests, failed = numFailedTests, total = numTotalTests, passedNames/failedNames = fullName of each assertion in testResults[].assertionResults[] with status "passed" / "failed". durationMs comes from runCommand.
+   If the JSON file is missing or invalid, return total 0, passed 0, failed 0 and empty name lists (the exit code and timedOut flag are still reported). Always remove the temporary directory.
+   The command and args options exist so tests can substitute a small node script that writes a fake jest result file.
+
+3) src/referee.ts
+ export interface JudgeRequest { repoDir: string; mutant: Mutant; testFile: string }
+ export interface RefereeOptions { runner: TestRunner; stateDir: string; allowedTestDir: string; env: Record<string, string>; timeoutMs: number; now?: () => Date }
+ export async function judge(request: JudgeRequest, options: RefereeOptions): Promise<Verdict>
+ export async function recover(stateDir: string): Promise<string[]>
+
+ judge steps, in order. Every verdict is made with issueVerdict. This is the only file besides verdict.ts that may call it.
+  0. Call recover(stateDir) first.
+  1. Path checks. testFile and mutant.file must be relative, must not escape repoDir (reject ".." and absolute paths), and testFile must be inside allowedTestDir (a path relative to repoDir) and exist. Otherwise return kind "rejected" with a clear reason.
+  2. Scope check. Run `git status --porcelain=v1 -z --untracked-files=all` in repoDir with runCommand. Every changed or untracked path must be inside allowedTestDir. Otherwise return "rejected" and name up to 5 offending paths. If git fails, return "inconclusive".
+  3. Read the test file and compute testSha256. Read the mutant's source file and run applyMutant on it in memory. If that throws, return "inconclusive" with reason "mutant no longer matches the source".
+  4. Run the test on the real code with the runner. timedOut or a spawn failure gives "inconclusive". total 0 gives "broken_test" (reason: no tests ran). failed > 0 gives "broken_test" (reason: fails on the real code).
+  5. Plant the mutant on disk. Before touching the source: write the original to a backup file inside stateDir (fsync it) and write stateDir/journal.json containing { file (absolute path), backup (absolute path), sha256 (of the original) }. Then write the mutated source using a temp file plus rename. Run the test on the mutant. In a finally block, always restore the original (temp file plus rename), delete the journal, and check the restored file's sha256 equals the original. If the check fails throw an Error saying the source could not be restored; do not hide that.
+  6. Decide. timedOut on the mutant: "inconclusive". total 0 on the mutant (for example a compile error): "inconclusive". failed > 0: killedBy = names that failed on the mutant AND passed on the real code; if killedBy is non-empty the kind is "proven", otherwise "inconclusive". failed === 0: "not_killing".
+  7. If the runner itself throws, return "inconclusive" with the message, after restoring the source.
+  The verdict records onOriginal and onMutant summaries (passed, failed, total, timedOut, durationMs; null when that run never happened), startedAt (ISO, from options.now), and total durationMs. mutantLine = mutant.start.line.
+
+ recover(stateDir): if stateDir/journal.json exists, copy the backup over the file (temp file plus rename), verify the sha256, delete the journal, and return the restored file paths. If there is no journal return []. This repairs a source file left mutated by a crash or power cut.
+
+TESTS (test/exec.test.ts, test/runner-jest.test.ts, test/referee.test.ts)
+ - exec: success, non-zero exit, timeout kills a child that spawned its own child, ENOENT, env merge, output cap.
+ - runner-jest: use a small node script written into a temp dir as the "jest" command that writes a fake result file; cover parsing, a missing result file and invalid JSON.
+ - referee: create real temporary git repos (git init, set user.name and user.email locally, commit a source file) and use a fake TestRunner that inspects the files on disk at the moment it runs, so the test proves the mutant really was planted during the mutated run and the original is back afterwards. Cover: proven; not_killing; broken_test (fails on original, and no tests ran); inconclusive (timeout, no tests on mutant, runner throws, stale mutant); rejected (source file modified, test outside allowedTestDir, path traversal, missing test file); a multi-line mutant; the source is byte-identical after every outcome including a throwing runner; recover() after a simulated crash (write a journal and a mutated file by hand); and a restore failure raising an Error.

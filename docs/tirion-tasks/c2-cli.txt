@@ -1,0 +1,34 @@
+You are building the last part of Phase 1 of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (using Stryker mutation reports) and proves new tests catch them.
+
+READ FIRST: src/types.ts (fixed contract; do NOT change it, package.json, tsconfig*.json or vitest.config.ts). Then read every file in src/ (config, scout, referee, ledger, runner-jest, mutants, exec, verdict) so you use their real exported signatures.
+
+GLOBAL RULES
+- Node built-ins only (use node:util parseArgs). No new dependencies. Relative imports use the .js extension.
+- Small functions. No comments that restate the code. No dead code. No emoji. No TODOs.
+- Tests go in test/cli.test.ts using vitest. Do not run any git command in the temper repo itself.
+- Only create src/cli.ts and test/cli.test.ts. Before finishing run `npx tsc --noEmit`, `npm run build` and `npx vitest run --coverage` and fix every error. Aim for at least 90 percent line coverage on src/cli.ts with tests that assert real behaviour.
+
+src/cli.ts
+ First line: #!/usr/bin/env node
+ export interface Io { out(text: string): void; err(text: string): void }
+ export interface Deps { preflight; installTooling; runScout; judge; recover; createJestRunner }   (the real functions' types; all optional in the argument, defaulting to the real implementations, so tests can inject fakes)
+ export async function main(argv: string[], io: Io, deps?: Partial<Deps>): Promise<number>
+
+ argv excludes "node" and the script path. The first element is the command. Every command accepts --config <path> (default "temper.config.json" in the current directory). Output is plain text, one fact per line, no colour, no emoji.
+
+ Commands and exit codes:
+  - (no command), "help", "--help": print the usage text to out and return 0.
+  - unknown command: print "unknown command: <name>" and the usage text to err, return 64.
+  - preflight: load config, run preflight, print one line per check as "<status padded to 4>  <name>  <detail>", return 0 when report.ok, else 1.
+  - install-tooling: run installTooling, print its exit code outcome in one line, return 0 on success else 1.
+  - scout: run preflight first; if not ok print the failing checks and return 1. Otherwise run runScout, then print: the score line "mutation score <score>% (<killed+timeout> of <valid> caught)", the number of surviving mutants, and the first 10 ranked mutants as "<id>  <mutator>  <file>:<line>". Return 0.
+  - judge --mutant <id> --test <relative path> [--ledger <path>] [--run-id <id>]: load config, read stateDir/scout.json, find the mutant by id (error and return 1 with a clear message if scout.json is missing or the id is unknown). Call recover(stateDir) then judge with the jest runner and options { stateDir, allowedTestDir, env, timeoutMs: testTimeoutMs } from the config. Append the verdict to the ledger (default stateDir/receipts.jsonl, default run id "manual") and print "<kind>: <reason>" plus the receipt seq and hash. Return 0 when the kind is "proven", otherwise 2.
+  - recover: call recover(stateDir) and print each restored file, or "nothing to recover". Return 0.
+  - verify [--ledger <path>] (default <stateDir>/receipts.jsonl, so it still loads the config unless --ledger is given): print "ok" or "broken at receipt <n>", the receipt count, and the last receipt's hash as "head <hash>". Return 0 when ok, else 1.
+  - Any thrown Error inside a command: print "error: <message>" to err and return 1.
+  - Missing required options (--mutant, --test) print a clear message and return 64.
+
+ Direct execution: when the file is run as a script (compare fs.realpathSync(process.argv[1]) with the real path of import.meta.url's file), call main(process.argv.slice(2), { out: console.log, err: console.error }) and set process.exitCode to the result. Importing the module must not run anything.
+
+test/cli.test.ts
+ Use fake deps and temporary config and ledger files. Cover every command and exit code above, including help, unknown command, missing options, unknown mutant id, missing scout.json, a thrown error, verify on an intact ledger and on a tampered one, and that importing the module has no side effects. Also add one test that runs the built binary is NOT needed; keep tests in-process.

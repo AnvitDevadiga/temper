@@ -1,0 +1,8 @@
+distinct mutants tested: 65
+{"compileError":60,"loadsFine":5,"refused":0,"other":0}
+TypeScript error codes: {"TS2345":25,"TS2365":6,"TS2559":1,"TS2769":3,"TS2362":3,"TS2322":10,"TS2339":2,"TS2367":2,"TS2739":1,"TS2378":1,"TS2355":8}
+ODD: 2153 src/utils/get-global.util.ts:8 loads fine
+ODD: 2158 src/utils/get-global.util.ts:12 loads fine
+ODD: 2159 src/utils/get-global.util.ts:12 loads fine
+ODD: 2156 src/utils/get-global.util.ts:8 loads fine
+ODD: 2161 src/utils/get-global.util.ts:12 loads fine

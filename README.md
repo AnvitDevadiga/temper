@@ -31,6 +31,24 @@ Timing of that run: it took 6 hours 21 minutes from the first start to the final
 
 The run showed two gaps in the Referee, both fixed afterward. It planted some operator bugs differently from Stryker, so one proven test did not catch the real bug. And it did not run the repository's own checks, so 5 tests broke the type check and their pull requests were blocked.
 
+A second run was done on a fork of `class-validator` on 20 and 21 December 2026. The crew ran untouched for 8 hours 0 minutes 29 seconds (11:28 to 19:29 UTC on 20 December). The longest gap between two log lines was 136 seconds, and the crew log has no restart. It proved 365 tests, gave up on 118 bugs and did not reach 44. A fresh Stryker run on a clean clone of the fork measured the score going from 78.8% to 96.3% (1,959 to 2,394 of 2,486 bugs caught). 363 of the 365 tests are merged, each after its checks passed, and an independent re-run confirmed all 363. The other two are open pull requests, #210 and #307, whose checks failed for reasons outside the tests (see Limits). The log, the morning report and hand-written notes are in `runs/`.
+
+The run was done on a MacBook Air M4 (16 GB, no fan). About 10 hours after launch, an editor crash killed the wrapper script during the final scoring step. The crew had already stopped on its 8-hour deadline and the first 300 pull requests had been handled. The scoring step was started again by hand with 3 workers instead of 8, to keep the fanless laptop cool. The console log records both the crash and the restart.
+
+The first publish stopped at the 300 pull request limit that we had set, which left 65 proven tests unpublished. We ran `temper publish` again by hand with a higher limit. The crew log and the console log record that second publish, and the score above was measured after it. The score measured before it was 95.21%, with 299 merged tests. `runs/run-20261220-112838-notes.md` lists everything done by hand and everything not verified.
+
+## Where to check the claims
+
+| Claim | Where to look |
+|---|---|
+| The crew ran untouched for more than 6 hours | `runs/run-20261220-112838.log`, crew lines from 11:28 to 19:29 UTC, and `runs/overnight-cv-console.log` |
+| The crew survives being killed | The restart at 15:14 UTC in `runs/run-20261218-145941.log` ("took over the lock left by dead pid"), and a recorded repeat in `runs/pull-the-plug-20261221.txt` with its log |
+| What the run produced | `runs/run-20261220-112838-report.md`. The first version of the report is kept next to it, because the notes explain why it was replaced |
+| What was done by hand | `runs/run-20261220-112838-notes.md` |
+| How Tirion was used | `docs/tirion-build-record.md` and the task files in `docs/tirion-tasks/` |
+| The pull requests and their checks | [the pull requests on the fork](https://github.com/AnvitDevadiga/class-validator/pulls?q=is%3Apr) |
+| The quality gate of this repository | [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=AnvitDevadiga_temper) |
+
 ## Requirements
 
 - Node.js 22.18 or newer
@@ -114,7 +132,9 @@ Create `temper.config.json`. Relative paths are resolved from this file.
 
 The `crew` block is optional and the values above are the defaults. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
 
-The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge. Branches are named `<branchPrefix>/m<id>`. Use a new prefix for each pass, so an earlier pull request is never mistaken for a new one.
+The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge. Branches are named `<branchPrefix>/m<id>`. Use a new prefix for each pass, so an earlier pull request is never mistaken for a new one. `merge` is `false` unless you set it to `true`, which leaves every pull request open for a person to merge. `maxPulls` caps how many pull requests one publish opens, and `temper publish --max-prs <n>` raises the cap for one run.
+
+`pauseMs` waits that long after each Writer call that finished. The class-validator run used `30000`, `maxMutants` 600, `maxPulls` 300 and the branch prefix `temper-cv`. `temper.cv.config.json` is that run's exact configuration. The final scoring used the same file with two changes: `repoDir` pointed at a fresh clone of the fork, and `target.concurrency` was set to 3 so a fanless laptop stays cool. `target.concurrency` is the number of Stryker workers and is optional.
 
 ## Use
 
@@ -151,7 +171,7 @@ Temper never force-pushes. It refuses to start if `origin` is not the configured
 scripts/overnight.sh temper.config.json 8
 ```
 
-This keeps the Mac awake with `caffeinate`, runs the crew for 8 hours, and starts it again after 30 minutes if Tirion hits a usage limit. When the crew stops, the script runs `temper publish`, then `temper rescore`, then `temper report`, and each step runs even if the one before it failed. Keep the lid open and the charger plugged in, because a closed lid still sleeps the Mac. The run log is written to `runs/`, one timestamped line per event, and the morning report is saved next to it.
+This keeps the Mac awake with `caffeinate`, runs the crew for 8 hours, and starts it again after 30 minutes if Tirion hits a usage limit. When the crew stops, the script runs `temper publish`, then `temper rescore`, then `temper report`, and each step runs even if the one before it failed. Keep the lid open and the charger plugged in, because a closed lid still sleeps the Mac. Start it from Terminal.app, not from inside an editor: twice the script died together with the editor that started it. The run log is written to `runs/`, one timestamped line per event, and the morning report is saved next to it.
 
 A second pass can retry what the first one gave up on. `temper.pass2.config.json` uses a stronger model, a new state folder, three attempts per bug and its own branch prefix. The Scout measures the survivors again, so the second pass starts from the current score.
 
@@ -171,7 +191,7 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 
 ## Tools used
 
-- **Tirion** wrote most of the code in this repository and acts as the Writer.
+- **Tirion** wrote or changed code in this repository through 19 task files, including the first version of the main modules, and it is the Writer in every overnight run. Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) lists every task, the model used and what is not recorded.
 - **Omega** runs the crew and saves its progress.
 - **SonarQube Cloud** checks the quality of every change.
 - **Stryker** plants the bugs.
@@ -181,7 +201,10 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 
 - A proven test means it catches that one planted bug. It does not mean the code is bug-free.
 - Some planted bugs change nothing a test can observe. No test can catch those.
-- Tirion may answer that a planted bug cannot be caught by any test. Temper records that as the model's claim and does not verify it.
+- Tirion may answer that a planted bug cannot be caught by any test. Temper records that as the model's claim and does not verify it. In the class-validator run this happened 31 times. In the earlier `cron-parser` run Tirion said it for 37 bugs, and a later pass proved a test for 7 of them, so the claim is sometimes wrong.
+- Some planted bugs make the target fail to compile. Jest then reports that no tests ran, and the Referee marks the bug inconclusive. In the class-validator run this stopped 65 bugs. We replayed each one: 60 fail the TypeScript check when planted, and 5 in `src/utils/get-global.util.ts` load fine in a bare import and we have not found why they fail. The script is `docs/no-tests-ran-check.mjs` and its output is `docs/no-tests-ran-check.txt`. Temper still retries these bugs, which wastes time.
+- The pause between Writer calls is a setting. In the class-validator run it took 4 hours 53 minutes of the 8 hours, and Tirion itself took about 3 hours. A shorter pause would try more bugs.
+- A pull request can be blocked by the infrastructure and not by its test. Two were blocked in the class-validator run, one by a GitHub server error and one by a SonarQube scanner error. Both passed when their checks were run again. Temper does not retry a blocked pull request, and the two were left open.
 - Unattended runs refuse shell commands whose effect cannot be bounded. When Tirion tries one, Temper retries up to three times, then records a failure.
 - One crew can run per state folder. A second one refuses to start.
 - A test could try to cheat by reading the source text. The Referee rejects tests that read the file they test, but this check is a guard, not a proof. Review the tests you merge.

@@ -1,0 +1,38 @@
+TASK: add the morning report to Temper (TypeScript, ESM, NodeNext). Two new commands, `rescore` and `report`, plus a new module src/report.ts. Keep your reading small. Read only: src/cli.ts (the Deps type, the handler pattern, how runScoutCommand uses deps.preflight and deps.runScout, the flags parser, the help text), src/types.ts (MutationScore, Mutant, Receipt, Verdict), src/scout.ts (runScout, ScoutResult; use grep for the rest), src/crew.ts (use grep for CrewSummary and MutantOutcome only), src/runlog.ts (readLog), src/ledger.ts (Ledger), test/cli.test.ts (patterns). Do not change src/types.ts, package.json, tsconfig*.json or vitest.config.ts. Do not run git.
+
+SHELL RULE: run only plain commands such as `npx tsc --noEmit`, `npx vitest run test/report.test.ts`, `npx vitest run --coverage`. No command substitution, backticks, eval, node -e, python -c, sh -c, heredocs or pipes into sh. A refused command ends the run.
+
+DATA THAT EXISTS (real formats):
+- <stateDir>/scout.json = { generatedAt, score: { killed, timeout, survived, noCoverage, valid, score }, mutants: Mutant[] } (the surviving mutants before the crew ran).
+- <stateDir>/crew-summary.json = CrewSummary { runId, stopReason, outcomes: MutantOutcome[], counts: { proven, gaveUp, errored, remaining }, tokens: { input, output }, replayedSteps, freshSteps, startedAt, endedAt }. MutantOutcome = { mutantId, file, line, mutator, state: "proven"|"gave_up"|"errored", attempts, reason, testFile: string|null, verdictKind: string|null }. verdictKind "claimed_equivalent" means the model said no test can catch the bug; nobody verified that.
+- <stateDir>/receipts.jsonl = the Ledger (Receipt { seq, ts, runId, verdict, prevHash, hash }, verdict.kind is proven, not_killing, broken_test, inconclusive or rejected). Use the Ledger class (read, verify).
+- <stateDir>/run.json = { runId, startedAt }.
+- <runsDir>/<runId>.log = run log lines "<ISO time> <role padded> <message>"; read with readLog. Messages worth counting: "taking over interrupted step", "resumed run", "took over the lock", "Tirion unavailable", writer lines containing "asked for a permission", "failed:".
+- A rescore writes the same files as the scout into <stateDir>/after/ (so <stateDir>/scout.json stays the BEFORE data).
+
+COMMANDS (src/cli.ts, small handlers, update the help text, follow the existing patterns and exit codes):
+1. `temper rescore --config <file>`: run the same preflight as the scout command, then deps.runScout with a copy of the config whose stateDir is <stateDir>/after. Print the new mutation score line and the number of survivors. Exit like the scout command does.
+2. `temper report --config <file> [--out <file>]`: loadReportInput then buildReport; write the markdown to --out or <runsDir>/<runId>-report.md (create the folder), print the path and the "Result" section. Never fail because a file is missing; missing data becomes an honest sentence in the report. Exit 0.
+
+src/report.ts exports:
+- interface ReportInput { runId: string | null; before: MutationScore | null; after: MutationScore | null; afterSurvivorIds: string[] | null; summary: CrewSummary | null; receipts: Receipt[]; ledger: { ok: boolean; count: number; brokenAt?: number }; logLines: string[]; generatedAt: string }
+- function buildReport(input: ReportInput): string (pure, no file access, deterministic)
+- function loadReportInput(config: TemperConfig, now?: () => Date): ReportInput (reads the files above; every read tolerates a missing or broken file; the after data comes from <stateDir>/after/scout.json, whose surviving mutant ids become afterSurvivorIds)
+
+The markdown, plain English, short sentences, no emoji, tables only where they help:
+# Temper morning report  (run id, start and end time, duration; when there is no summary use the first and last log timestamps and say the run did not finish cleanly)
+## Result: the score before and after ("measured by a fresh Stryker run") or "after score not measured; run temper rescore"; counts of proven, gave up, errored and not reached; the stop reason in plain words.
+## Checked by an independent re-run: only when afterSurvivorIds is present. Say how many proven mutants are no longer surviving (confirmed) out of the proven total, and name every proven mutant that still survives ("the Referee proved it, the re-run disagrees").
+## Proven tests: table of mutant id, file:line, mutator, attempts, test file. Say these were verified by the Referee (passes on the real code, fails on the bugged code, passes again).
+## Gave up: table of mutant id, file:line, mutator, attempts, what happened. A claimed_equivalent outcome is labelled "claimed by the model, not verified". Others are labelled "tried and failed" with the reason.
+## What went wrong: computed honestly. Count: mutants that needed a second attempt; ledger verdicts by kind other than proven; writer failures; errored mutants (list them with the error); provider waits; permission refusals; crashes survived (log lines "taking over interrupted step", "took over the lock"); an unclean stop reason. When all counts are zero write exactly "Nothing in the log or ledger shows a problem." and nothing else; never invent problems and never hide them.
+## Cost: tokens in and out, steps replayed and fresh, mutants settled per hour (only when both times exist).
+## Record integrity: ledger length, the head hash (hash of the last receipt, or none), verify result (and the broken receipt number if broken), and one sentence telling the reader to compare the head hash with the one printed at the end of the run.
+## Limits: three plain sentences: a proven test catches only that planted bug; claimed equivalent bugs are the model's claim; mutants not reached were not tried.
+Escape the pipe character and newlines inside table cells. Cap reasons in tables at 160 characters.
+
+TESTS: test/report.test.ts for buildReport with synthetic input: a full run with before and after scores; no summary (crashed run); no after data; a proven mutant that still survives in the re-run; a claimed_equivalent outcome is labelled; errored outcomes listed; the all-zero sentence appears only when every count is zero; pipe and newline escaping; a broken ledger; plural and singular wording. Tests for loadReportInput with a temporary stateDir and runsDir: all files present, every file missing, a corrupt scout.json. CLI tests in test/cli.test.ts with injected fakes for rescore (uses <stateDir>/after) and report (writes the file, honours --out, exits 0 with no files).
+
+RULES: small functions (under 40 lines), no nested ternaries, no dead code, no comments that restate the code, no emoji, no TODOs, handle every promise. SonarQube analyses src and test. Only create or change src/report.ts, test/report.test.ts, src/cli.ts and test/cli.test.ts.
+
+FINISH: run `npx tsc --noEmit` and `npx vitest run --coverage`; fix everything. Keep line coverage of src/report.ts at or above 90 percent. In your final answer say clearly what is built and whether any item above is NOT done.

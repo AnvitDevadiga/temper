@@ -1,0 +1,30 @@
+TASK: add tests for a new feature. Only edit test/referee.test.ts and test/config.test.ts. Do NOT change anything under src/. TypeScript, ESM, vitest.
+
+THE FEATURE (already implemented and type-checking; read it first):
+- src/types.ts: new interface RepoCheck { name: string; command: string; args: string[]; timeoutMs: number | null }.
+- src/config.ts: loadConfig reads optional `target.checks` (an array). Each entry needs name (string), command (string), args (array of strings), and optional timeoutMs (positive integer; missing means null). Missing `checks` gives []. See parseCheck and parseChecks.
+- src/referee.ts: RefereeOptions has a new required field `checks: RepoCheck[]`. In evaluate(), before the test runner is used, checkProblem() runs each check in order with runCommand (cwd = repo, env = options.env, "{testFile}" in args replaced by the test path). Results:
+  * exit code 0 on every check: judging goes on as before.
+  * a check exits non-zero: verdict kind "broken_test", reason `the repository's check "<name>" rejects the test: <output>` where output is stdout and stderr with whitespace collapsed to single spaces, cut at 400 characters plus "..." when longer. The test runner is never called and later checks do not run.
+  * the command cannot start: kind "inconclusive", reason `check "<name>" could not start: <error>`.
+  * the check times out: kind "inconclusive", reason `check "<name>" timed out`. The timeout is the check's own timeoutMs, or options.timeoutMs when null.
+
+READ FIRST: src/referee.ts (checkProblem, evaluate), src/config.ts (parseCheck), test/referee.test.ts (use its fixture `fx`, helpers optionsFor, requestFor, passingRunner/killingRunner and whatever else it has; copy the style), test/config.test.ts (copy how it writes a config file and expects errors).
+
+WRITE THESE TESTS.
+
+A) In test/referee.test.ts add one new `describe("judge: repository checks", ...)` block at the end of the file, using real child processes through process.execPath (node). Fake checks look like { name: "types", command: process.execPath, args: ["-e", "<script>"], timeoutMs: null }. Tests:
+ 1. no checks (empty array): behaves exactly as before (a killing runner gives "proven").
+ 2. one passing check (script "process.exit(0)") then a killing runner: "proven", and the runner was called.
+ 3. a failing check (script `console.error("Type 100 is not assignable"); process.exit(1)`): kind "broken_test", the reason contains `the repository's check "types" rejects the test` and "Type 100 is not assignable"; the runner was called zero times; the source file is intact afterwards (use the existing helper that checks the source is intact).
+ 4. two checks, the first fails: the second never runs. Make the second check write a marker file inside the temp repo when it runs (use fs.writeFileSync in its script, using a path you pass as an extra argument) and assert the marker does not exist.
+ 5. the first passes and the second fails: broken_test and the reason names the second check.
+ 6. "{testFile}" is replaced: a check whose script is `process.exit(process.argv[1] === "test/calc.test.ts" ? 0 : 1)` with args ["-e", script, "{testFile}"] passes for the request's test file.
+ 7. a command that does not exist (command "temper-no-such-command-xyz"): kind "inconclusive", reason starts with `check "name" could not start`.
+ 8. a check that never ends (script `setTimeout(() => {}, 60000)`) with timeoutMs 300: kind "inconclusive", reason `check "slow" timed out`. Also one test where timeoutMs is null and options.timeoutMs is small (e.g. 300) so it still times out.
+ 9. long output: a failing check printing 1000 characters; the reason ends with "..." and the output part is at most 403 characters.
+ 10. a failed check still leaves the verdict with onOriginal null and onMutant null.
+
+B) In test/config.test.ts add tests: checks missing gives []; a valid list is read and timeoutMs defaults to null when missing and keeps the number when given; errors (use the file's existing error-expectation style) for: checks not an array, an entry that is not an object, missing name, missing command, args missing, args containing a non-string, timeoutMs 0, timeoutMs 1.5, timeoutMs "5". Error texts: `target.checks must be an array`, `target.checks[0].args must be an array of strings`, `target.checks[0].timeoutMs must be a positive integer`, and for name and command the message from requireString for `target.checks[0].name` and `target.checks[0].command`.
+
+RULES FOR YOU: Run only plain commands: `npx tsc --noEmit`, `npx vitest run test/referee.test.ts`, `npx vitest run test/config.test.ts`. No command substitution, backticks, eval, or shell pipes. Keep every test short and deterministic. Do not use sleeps longer than 1 second. When all new tests pass and `npx tsc --noEmit` is clean, reply with one sentence saying how many tests you added to each file.

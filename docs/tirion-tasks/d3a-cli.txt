@@ -1,0 +1,25 @@
+TASK: add two commands, `run` and `status`, to the Temper command line (TypeScript, ESM, NodeNext). Keep your reading small: read only src/cli.ts, test/cli.test.ts, src/config.ts, and use grep to see the exported names of src/crew.ts (runCrew, CrewOptions, CrewSummary, CrewBusyError), src/writer.ts (createWriter, writerPreflight, WriterOptions), src/runlog.ts (RunLog), src/ledger.ts (Ledger), src/referee.ts (RefereeOptions) and src/runner-jest.ts (createJestRunner). Do not change src/types.ts, package.json, tsconfig*.json or vitest.config.ts. Do not run git.
+
+SHELL RULE: run only plain commands such as `npx tsc --noEmit` and `npx vitest run test/cli.test.ts`. No command substitution, backticks, eval, node -e, python -c, sh -c, heredocs or pipes into sh. A refused command ends the run.
+
+STEP 1, src/config.ts and test/config.test.ts: add an optional top-level "runsDir" (non-empty string, default "runs") resolved against the config file's folder exactly like stateDir, exposed as TemperConfig.runsDir (absolute). Add tests. Fix any test literal of TemperConfig that stops type-checking (test/scout.test.ts, test/cli.test.ts and others).
+
+STEP 2, src/cli.ts:
+
+`temper run --config <file> [--new] [--hours <number>] [--max-mutants <number>]`
+ - loadConfig; --hours and --max-mutants override config.crew.maxHours and config.crew.maxMutants (a positive number; an integer for max-mutants); bad values are usage errors (exit 64, like the other commands). Add the new flags to the Flags type and the parser, and to the help text.
+ - Run id file <stateDir>/run.json = {"runId": string, "startedAt": ISO string}. Reuse it unless --new is given or the file is missing or unreadable. A new id looks like run-YYYYMMDD-HHMMSS (UTC). Write it atomically (temp file plus rename).
+ - Preflight: the existing deps.preflight(config), plus writerPreflight for config.crew.writer (WriterOptions = config.crew.writer plus stateDir). Print each check with the existing checkLine format; exit 1 if any check has status "fail". Fail with a clear message when <stateDir>/scout.json is missing ("run temper scout first").
+ - RunLog at <runsDir>/<runId>.log; Ledger at <stateDir>/receipts.jsonl (same default as the other commands); RefereeOptions from the config (createJestRunner(), stateDir, allowedTestDir, env, timeoutMs = config.testTimeoutMs).
+ - SIGINT and SIGTERM abort an AbortController so the crew stops between mutants; a second signal exits the process at once with code 130; remove the signal handlers when the run ends.
+ - Call runCrew through Deps (add runCrew, createWriter and writerPreflight to Deps so tests can inject fakes). Print: stop reason, proven, gave up, errored, remaining, tokens in and out, replayed and fresh steps, ledger length and head hash (hash of the last receipt, or "none"), ledger.verify() ok or not, and the run log path.
+ - Exit codes: 0 for finished, max_mutants and deadline; 1 for provider_unavailable, too_many_errors and CrewBusyError (print its message); 130 for aborted.
+
+`temper status --config <file>`
+ - Prints: run id (or "no run yet"); whether a crew run is active (read <stateDir>/crew.lock; a live pid means running, print it); the counts from <stateDir>/crew-summary.json when present; the survivor count in scout.json when present; ledger length, head hash and verify result; the last 5 lines of the run log (use readLog from src/runlog.ts). Never fail because a file is missing; exit 0.
+
+Keep every handler under 40 lines (split into helpers), no nested ternaries, no dead code, no comments that restate the code, no emoji.
+
+STEP 3, test/cli.test.ts: add tests with injected fakes (follow the file's existing pattern): usage errors; run id reuse and --new; a failed preflight stops before the crew starts; the exit code for each stop reason; the summary lines; status with and without files.
+
+FINISH: run `npx tsc --noEmit` and `npx vitest run --coverage`; fix everything. Keep line coverage of src/cli.ts at or above 90 percent. In your final answer list what you built, and say clearly if any step above is NOT done.

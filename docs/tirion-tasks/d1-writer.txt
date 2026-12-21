@@ -1,0 +1,64 @@
+You are building part of Phase 2 of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (Stryker mutants) and has an AI agent (Tirion) write tests that catch them; a Referee proves each test by running it. Phase 2 is an overnight crew built on Omega (@future-agi/omega-core 1.5.0, already installed).
+
+READ FIRST: src/types.ts (fixed contract; do NOT change it, package.json, tsconfig*.json or vitest.config.ts). Read src/exec.ts (runCommand), src/scout.ts (the Check type and style) and src/mutants.ts. Read the Omega type definitions you need in node_modules/@future-agi/omega-core/dist/subagents.d.ts (CommandSubagentRunner, SubagentSupervisor, FileSubagentSessionStore, createShellSubagentProfile) and the LocalSandbox class (search the .d.ts files). A working example of the supervisor pattern follows; copy its shape:
+
+  const profile = createShellSubagentProfile({ id, name, command, args, env, timeoutMs });
+  const sandbox = new LocalSandbox({ mode: "local", root: repoDir, inheritEnv: false });
+  const supervisor = new SubagentSupervisor({ store: new FileSubagentSessionStore(storePath) });
+  const session = await supervisor.start({ task, profile, sandbox });   // task text is written to the process stdin
+  const done = await supervisor.wait(session.id);                       // done.status, done.result.exitCode, done.result.stdout, done.result.stderr
+  supervisor.dispose();
+
+IMPORTANT: with inheritEnv false the worker gets only PATH, HOME, TMPDIR plus the profile's env. Tirion's Claude login needs USER and LOGNAME too, so they must be passed in the profile env.
+
+GLOBAL RULES
+- Node built-ins and @future-agi/omega-core only. Relative imports use the .js extension.
+- Small functions. No comments that restate the code. No dead code. No emoji. No TODOs.
+- Tests go in test/<module>.test.ts using vitest. Do not run any git command in the temper repo itself (tests may run git in temporary directories under os.tmpdir()).
+- Only create the files listed below. Before finishing run `npx tsc --noEmit` and `npx vitest run --coverage` and fix every error. Aim for at least 90 percent line coverage per new file with tests that assert real behaviour.
+
+FILES TO WRITE
+
+1) src/pacing.ts
+   export type Sleep = (ms: number) => Promise<void>
+   export const sleep: Sleep   (real timer)
+   export function backoffMs(attempt: number, baseMs: number, maxMs: number): number
+     min(maxMs, baseMs * 2 ** (attempt - 1)); attempt below 1 counts as 1.
+
+2) src/runlog.ts
+   export class RunLog { constructor(filePath: string, now?: () => Date); line(role: string, message: string): void }
+   Appends one line per call: "<ISO timestamp> <role padded to 8 characters> <message>\n". Creates parent directories. Newlines and carriage returns in the message become single spaces. Writes with fsync so a power cut does not lose an acknowledged line. Also export readLog(filePath: string): string[] returning the lines (empty when the file is missing).
+
+3) src/stray.ts
+   export async function revertStray(repoDir: string, allowedTestDir: string): Promise<string[]>
+   For a git work tree: list changed and untracked paths with `git status --porcelain=v1 -z --untracked-files=all` (use runCommand). For every path outside allowedTestDir (relative to repoDir): an untracked path is deleted (fs.rm, recursive, force); any other path is restored with `git restore --source=HEAD --staged --worktree -- <path>` (pass paths as separate args, never through a shell). Handle rename entries the way `changedPaths` in src/referee.ts does (read it). Return the reverted paths sorted. Throw an Error if repoDir is not a git work tree or a git command fails. Never touch paths inside allowedTestDir.
+
+4) src/writer.ts
+   export interface WriterOptions { command: string; commandArgs?: string[]; provider: string; model: string; timeoutSec: number; passEnv?: string[]; stateDir: string; maxWaitMs?: number; sleep?: Sleep }
+   export interface WriterRequest { repoDir: string; mutant: Mutant; testFile: string; attempt: number; feedback?: string }
+   export type WriterStatus = "written" | "no_file" | "failed"
+   export interface WriterResult { status: WriterStatus; testFile: string; sessionId: string | null; inputTokens: number | null; outputTokens: number | null; durationMs: number; detail: string }
+   export class WriterUnavailableError extends Error {}
+   export interface Writer { write(request: WriterRequest): Promise<WriterResult> }
+   export function createWriter(options: WriterOptions): Writer
+   export function buildPrompt(request: WriterRequest, sourceContext: string): string
+   export async function writerPreflight(options: WriterOptions): Promise<Check[]>   (Check from scout.ts)
+
+   buildPrompt: plain text, no emoji, containing these labelled facts so tests and a fake CLI can find them: a line "TEST FILE: <request.testFile>", the mutant file, line, mutator, original text and replacement text, the source context (see below), the attempt number, and when request.feedback is set a paragraph "Previous attempt: <feedback>. The old test file is still on disk; rewrite it." The rules in the prompt, stated as numbered rules: (1) create or overwrite only the TEST FILE and edit nothing else; (2) the test must pass on the current code and fail if the mutant replaced the original; (3) test behaviour by calling the code, never read source files or this file's own path; (4) assert concrete values; (5) match the style of the existing tests; (6) run only that file with the project's Jest and make sure it passes; (7) reply with one short sentence. Add a line telling it the test file must be a Jest test written in TypeScript.
+   sourceContext: the lines of the mutant's file from 12 lines before to 12 lines after mutant.start.line, each prefixed with its line number and a colon, read from disk (path relative to repoDir). If the file cannot be read, use the text "(source not available)".
+
+   write(request):
+     - builds the Tirion arguments: [...commandArgs, "--cd", repoDir, "--prompt", "Do the task described on stdin. When finished, reply with one short sentence.", "--access", "workspace", "--prompt-permission-mode", "fail-on-ask", "--timeout", String(timeoutSec), "--max-model-requests", "30", "--format", "result-json", "--build-base-model", model, "--no-subagents", "--no-memory-auto-save"]
+     - env for the profile: { TIRION_BUILD_PROVIDER_PROFILE: provider, USER, LOGNAME (copied from process.env when set) } plus every name listed in passEnv that is set in process.env.
+     - runs it with SubagentSupervisor and a FileSubagentSessionStore at <stateDir>/subagent-sessions.json, in a LocalSandbox rooted at repoDir with inheritEnv false, profile timeoutMs = (timeoutSec + 60) * 1000.
+     - parses the Tirion result: the first line of stdout that starts with {"schema_version" is JSON with fields outcome.status ("completed" or "failed"), exit_code, error (string, optional), session_id, usage.turn.input_tokens and usage.turn.output_tokens. Missing fields give null.
+     - classifies: the provider is "unavailable" when exit code is 75, or the error or stderr text matches /usage limit|rate limit|limit reached|too many requests|429|overloaded|plan is unavailable|connection lost|temporarily unavailable/i. When unavailable, wait backoffMs(n, 60000, 1800000) using the injected sleep, then try again, until the total waited reaches maxWaitMs (default 7200000); then throw WriterUnavailableError whose message names the last error.
+     - otherwise: if the run completed (outcome.status "completed") and the test file exists under repoDir, status "written"; completed but the file is missing, "no_file"; anything else "failed" with the error text in detail. detail is always a short plain sentence. durationMs covers all tries.
+     - always disposes the supervisor.
+
+   writerPreflight returns Checks (name, status ok/warn/fail, detail): "tirion" (the command runs with --version and exits 0; fail otherwise), "claude login env" (only when provider is "claude_code": USER and LOGNAME are both set, else fail with the explanation that Omega hides them from the worker and Tirion's Claude sign-in needs them), "provider" (when provider is not "claude_code", every name in passEnv is set; warn when one is missing).
+
+TESTS
+ - pacing and runlog: exact backoff values, cap, attempt below 1; log format, newline stripping, directory creation, reading a missing log.
+ - stray: build temporary git repos; cover untracked file outside the allowed dir removed, modified tracked file restored, deleted tracked file restored, staged change restored, rename handled, files inside the allowed dir untouched, nested untracked directory removed, non-git directory throws.
+ - writer: put a small node script in a temporary directory as the fake Tirion (use command: process.execPath and commandArgs: [scriptPath]). The fake reads stdin, finds the "TEST FILE:" line, parses --cd from argv, and by FAKE_MODE behaves as: ok (writes a small test file and prints a result-json line with session_id and token counts), no_file (completes without writing), failed (prints outcome failed with an error that is not a limit), limit (prints a failed result whose error says "usage limit reached"), limit_once (limited on the first call, ok afterwards, tracked with a counter file). Pass the mode through passEnv. Cover: written with tokens and session id parsed; no_file; failed; unavailable then recovered with the injected sleep called with 60000; unavailable until maxWaitMs then WriterUnavailableError; exit code 75 treated as unavailable; the prompt contains every labelled fact and the feedback paragraph only when feedback is given; sourceContext windows at the start and end of a file and an unreadable file; that the worker really did get USER and LOGNAME but not an unrelated secret environment variable set in the test process; preflight for a working command, a missing command, a missing USER, and a non-claude provider with and without a missing passEnv name.

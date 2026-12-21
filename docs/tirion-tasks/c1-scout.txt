@@ -1,0 +1,50 @@
+You are building part of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (using Stryker mutation reports) and proves new tests catch them. The Scout measures a target repository's mutation score and lists the surviving mutants.
+
+READ FIRST: src/types.ts (fixed contract; do NOT change it, package.json, tsconfig*.json or vitest.config.ts). Also read the existing src/mutants.ts (parseReport, scoreOf, rankSurvivors) and src/exec.ts (runCommand).
+
+GLOBAL RULES
+- Node built-ins only. No new dependencies. Relative imports use the .js extension.
+- Small functions. No comments that restate the code. No dead code. No emoji. No TODOs.
+- Tests go in test/<module>.test.ts using vitest. Build test data inline in temporary directories; do not copy third-party source code.
+- Do not run any git command in the temper repo itself (tests may run git inside temporary directories under os.tmpdir()).
+- Only create the files listed below. Before finishing run `npx tsc --noEmit` and `npx vitest run --coverage` and fix every error. Aim for at least 90 percent line coverage per file, with tests that assert real behaviour.
+
+FILES TO WRITE
+
+1) src/config.ts
+ export interface TemperConfig { repoDir: string; stateDir: string; runner: "jest"; env: Record<string, string>; mutate: string[]; allowedTestDir: string; tsconfig: string | null; testTimeoutMs: number }
+ export function loadConfig(filePath: string): TemperConfig
+   Reads a JSON file shaped like:
+   { "target": { "repoDir": "../x", "runner": "jest", "env": { "TZ": "UTC" }, "mutate": ["src/**/*.ts"], "allowedTestDir": "tests/mutants", "tsconfig": "tsconfig.json", "testTimeoutMs": 60000 }, "stateDir": ".temper-state" }
+   Relative repoDir and stateDir are resolved against the config file's directory. stateDir defaults to ".temper-state". env defaults to {}, tsconfig to null, testTimeoutMs to 60000. Required: target.repoDir, target.runner (only "jest" is allowed), target.mutate (non-empty array of strings), target.allowedTestDir (relative, must not contain ".." and must not be absolute).
+   Throw an Error with a clear message for a missing file, invalid JSON, or any violated rule.
+
+2) src/scout.ts
+ export type CheckStatus = "ok" | "warn" | "fail"
+ export interface Check { name: string; status: CheckStatus; detail: string }
+ export interface PreflightReport { ok: boolean; checks: Check[] }
+ export const STRYKER_VERSION = "10.1.1"
+
+ export async function preflight(config: TemperConfig): Promise<PreflightReport>
+   ok is true when no check has status "fail". Checks, each with a short plain detail:
+   - "repo": repoDir exists and is a git work tree (use runCommand with git rev-parse --is-inside-work-tree). Fail otherwise.
+   - "clean tree": git status --porcelain is empty. Warn (not fail) otherwise and list how many paths are dirty.
+   - "package.json": readable. Fail otherwise.
+   - "test runner": jest is installed (node_modules/jest/package.json). Report its version. Fail if missing.
+   - "stryker": node_modules/@stryker-mutator/core exists. Report its version. Warn with the text "run: temper install-tooling" if missing, warn if the version is not STRYKER_VERSION.
+   - "tooling mismatch": if node_modules/mocha exists with a major version >= 12 and @stryker-mutator/mocha-runner exists, fail with the explanation that Stryker 10's Mocha plugin cannot load Mocha 12. Otherwise ok.
+   - "node": the running Node major version is >= 22. Fail otherwise.
+
+ export function strykerConfigFor(config: TemperConfig, reportPath: string): Record<string, unknown>
+   Returns the Stryker options object: testRunner "jest"; checkers ["typescript"] and tsconfigFile only when config.tsconfig is set; mutate = config.mutate; coverageAnalysis "perTest"; reporters ["json"]; jsonReporter { fileName: reportPath }; concurrency = max(1, os.cpus().length - 2); timeoutMS 15000; and when a jest.config.js, .cjs, .mjs, .ts or .json exists in repoDir, jest: { configFile: <that name> }.
+
+ export async function installTooling(config: TemperConfig): Promise<ExecResult>
+   Runs, in repoDir: npm install --no-save --ignore-scripts --no-audit --no-fund @stryker-mutator/core@STRYKER_VERSION @stryker-mutator/jest-runner@STRYKER_VERSION and, when config.tsconfig is set, @stryker-mutator/typescript-checker@STRYKER_VERSION. Use runCommand with a 10 minute timeout.
+
+ export interface ScoutResult { score: MutationScore; ranked: Mutant[]; reportPath: string; scoutPath: string }
+ export async function runScout(config: TemperConfig, options?: { timeoutMs?: number }): Promise<ScoutResult>
+   Creates stateDir. Writes the Stryker options to stateDir/stryker.config.json (kept outside the target repo) and runs `npx stryker run <that file>` in repoDir with config.env and a default 2 hour timeout. If it timed out or exited non-zero, throw an Error that includes the last 20 lines of its output. Then read the JSON report with parseReport, compute scoreOf and rankSurvivors, write stateDir/scout.json as { generatedAt, score, mutants: ranked } (pretty printed with two spaces) and return the result. Never write inside repoDir.
+
+TESTS (test/config.test.ts, test/scout.test.ts)
+ - config: valid file, defaults, relative path resolution, every rule violation, missing file, invalid JSON.
+ - scout: preflight against temporary directories you build (a non-git directory, a clean git repo, a dirty repo, with and without fake node_modules entries, the mocha 12 mismatch, a Stryker version warning). strykerConfigFor with and without tsconfig and with a jest config file. runScout using a small fake "npx" executable placed first on PATH through config.env that writes a known Stryker-style JSON report to the path given in the config file it receives, so the test checks the parsed score, the ranking, scout.json contents, and that nothing was written inside repoDir. Also cover the failure paths (non-zero exit, timeout, unreadable report). installTooling with the same fake npx, asserting the exact arguments.

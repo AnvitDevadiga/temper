@@ -1,0 +1,54 @@
+You are building part of Temper, a TypeScript command-line tool (ESM, NodeNext, Node >= 22.18). Temper finds bugs a test suite misses (using Stryker mutation reports) and proves new tests catch them.
+
+READ FIRST: src/types.ts. It is the fixed contract. Do NOT change it, package.json, tsconfig*.json or vitest.config.ts.
+
+GLOBAL RULES
+- Node built-ins only. No new dependencies. Relative imports use the .js extension (NodeNext).
+- Small functions. No comments that restate the code. No dead code. No emoji. No TODOs.
+- Tests go in test/<module>.test.ts using vitest. Build test data inline in the tests (do not copy third-party source code).
+- Do not run any git command. Do not create files other than the ones listed below.
+- Before finishing run `npx tsc --noEmit` and `npx vitest run --coverage` and fix every error. Aim for at least 90 percent line coverage on each file you write, with tests that assert real behaviour and edge cases, not just that code runs.
+
+FILES TO WRITE
+
+1) src/mutants.ts
+ export function parseReport(report: unknown): Mutant[]
+   Reads a Stryker mutation-testing JSON report: { files: { [path]: { source: string, mutants: [ { id, mutatorName, replacement, status, location: { start: {line, column}, end: {line, column} } } ] } } }.
+   Lines and columns are 1-based and the end column is exclusive. Mutants can span several lines.
+   Map each to a Mutant: file = the path key with backslashes turned into forward slashes; mutator = mutatorName; original = the source text between start and end (multi-line supported).
+   Throw an Error with a clear message when the report is not an object, has no "files" object, a file has no string "source" or no "mutants" array, a mutant lacks a field or has a bad location, or the status is not one of the MutantStatus values.
+   A missing "replacement" is treated as the empty string.
+ export function scoreOf(mutants: Mutant[]): MutationScore
+   valid = killed + timeout + survived + noCoverage. score = (killed + timeout) / valid * 100 rounded to two decimals. When valid is 0, score is 0.
+   CompileError, RuntimeError, Ignored and Pending mutants are not counted.
+ export function survivors(mutants: Mutant[]): Mutant[]
+   Mutants whose status is Survived or NoCoverage, in input order.
+ export function rankSurvivors(mutants: Mutant[]): Mutant[]
+   Return a new array of the Survived and NoCoverage mutants, easiest to kill first. Sort by: mutator weight ascending, then Survived before NoCoverage, then file, line, column, id (all ascending, string compare for file and id).
+   Weights: ConditionalExpression, EqualityOperator, LogicalOperator, ArithmeticOperator, UnaryOperator, UpdateOperator, AssignmentOperator, BooleanLiteral, OptionalChaining, MethodExpression, Regex = 1. ArrayDeclaration, ObjectLiteral, CallExpression = 2. BlockStatement = 3. StringLiteral = 4. Any other mutator = 3.
+ export function applyMutant(source: string, mutant: Mutant): string
+   Return the source with the span from start to end replaced by mutant.replacement.
+   Throw an Error if the span is outside the source, or if the text currently in that span is not exactly mutant.original (the report is stale).
+   Treat "\n" as the line separator; a "\r" before it stays part of the line.
+
+2) src/verdict.ts
+ export function issueVerdict(fields: VerdictFields): Verdict
+   Returns a frozen copy of fields carrying the Referee stamp. The stamp is a type-level brand, so cast with `as unknown as Verdict`. Copy arrays so later changes to the input do not leak in.
+   The comment above this function must say that only src/referee.ts may call it.
+
+3) src/ledger.ts
+ export class Ledger
+   constructor(filePath: string)
+   append(verdict: Verdict, runId: string, now?: Date): Receipt
+     Creates parent directories. seq starts at 1 and counts up. prevHash is the previous receipt's hash, or 64 zeros for the first. hash = sha256 hex of the canonical JSON of { seq, ts, runId, verdict, prevHash }. Canonical JSON means object keys sorted recursively, no whitespace. ts is now.toISOString().
+     Writes one JSON line and calls fsync before returning, so a power cut cannot lose an acknowledged receipt.
+     If the file ends with a torn (unparsable, unterminated) last line from an earlier crash, drop that torn line before appending.
+   read(): Receipt[]
+     Missing file gives []. A torn last line (no trailing newline and invalid JSON) is ignored. Any other invalid line throws an Error that includes the line number.
+   verify(): { ok: boolean; count: number; brokenAt?: number }
+     Recompute every hash and check the chain and seq numbers. brokenAt is the seq of the first bad receipt.
+
+4) test/architecture.test.ts
+   One test that reads every .ts file in src/ and asserts the identifier issueVerdict appears only in verdict.ts and referee.ts. This enforces that only the Referee can create verdicts.
+
+Tests must cover: a normal report, a multi-line mutant, every parseReport error path, score maths including zero valid, ranking order with ties, applyMutant success and both error cases, ledger chain, tamper detection (edit a stored line then verify fails), torn-tail recovery, and a second Ledger instance continuing an existing chain.
