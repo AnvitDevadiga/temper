@@ -53,6 +53,7 @@ interface Flags {
   maxPrs: string | undefined;
   out: string | undefined;
   fresh: boolean;
+  retryBlocked: boolean;
 }
 
 type Handler = (flags: Flags, io: Io, deps: Deps) => Promise<number>;
@@ -107,6 +108,7 @@ const USAGE = [
   "  --hours <number>   stop after this many hours (run)",
   "  --max-mutants <n>  stop after this many mutants (run)",
   "  --max-prs <n>      stop after this many pull requests (publish)",
+  "  --retry-blocked    check pull requests that were blocked again (publish)",
   "  --out <path>       report file (report)",
 ].join("\n");
 
@@ -121,6 +123,7 @@ const OPTIONS = {
   "max-prs": { type: "string" },
   out: { type: "string" },
   new: { type: "boolean" },
+  "retry-blocked": { type: "boolean" },
 } as const;
 
 const DEFAULT_DEPS: Deps = {
@@ -153,6 +156,7 @@ function parseFlags(args: string[]): Flags {
     maxPrs: values["max-prs"],
     out: values.out,
     fresh: values.new ?? false,
+    retryBlocked: values["retry-blocked"] ?? false,
   };
 }
 
@@ -498,6 +502,7 @@ const runPublishCommand: Handler = async (flags, io, deps) => {
       runId: run.runId,
       signal: controller.signal,
       maxPulls,
+      retryBlocked: flags.retryBlocked,
     });
     for (const line of publishLines(summary)) io.out(line);
     return publishExit(summary);

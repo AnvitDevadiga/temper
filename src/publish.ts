@@ -27,6 +27,7 @@ export interface PublishOptions {
   now?: () => Date;
   signal?: AbortSignal;
   maxPulls?: number;
+  retryBlocked?: boolean;
 }
 
 export type PullState = "merged" | "open_gate_passed" | "gate_failed" | "gate_timeout" | "error";
@@ -142,6 +143,7 @@ const COMMAND_TIMEOUT_MS = 10 * 60_000;
 const LEASE_SLACK_MS = 10 * 60_000;
 const MINUTE_MS = 60_000;
 const NO_MERGE: MergeResult = { ok: true, merged: false, error: null };
+const MAX_RETRY_EPOCHS = 20;
 
 export async function runPublish(options: PublishOptions): Promise<PublishSummary> {
   const ctx = await prepareRun(options);
@@ -291,14 +293,55 @@ async function finishOne(ctx: RunContext, entry: Opened): Promise<Settled> {
   const { open } = entry;
   if (!open.ok || open.merged) return settle(base, { open });
   try {
-    const { mutantId } = entry.item.outcome;
-    const steps = [gateStep(ctx, open), mergeStep(ctx, entry.item, open)];
-    const epoch = await runEpochOf(ctx, `m${mutantId}-finish`, [GATE_STEP, MERGE_STEP], steps);
-    return settle(base, { ...resultsOf(epoch), open });
+    const settled = await finishEpoch(ctx, entry, base, "finish");
+    if (ctx.options.retryBlocked !== true || !isBlocked(settled.record.state)) return settled;
+    return await retryEpochs(ctx, entry, base, settled);
   } catch (error) {
     const record: PullRecord = { ...base, prNumber: open.prNumber, url: open.url, state: "error", detail: messageOf(error) };
     return { record, skipped: false };
   }
+}
+
+type RecordBase = Omit<PullRecord, "prNumber" | "url" | "state" | "detail">;
+
+function isBlocked(state: PullState): boolean {
+  return state === "gate_failed" || state === "gate_timeout";
+}
+
+function wasReplayed(epoch: OmegaDurableTaskEpochReceipt): boolean {
+  return epoch.steps.every((step) => step.replayed);
+}
+
+async function runFinishEpoch(
+  ctx: RunContext,
+  entry: Opened,
+  suffix: string,
+): Promise<OmegaDurableTaskEpochReceipt> {
+  const { mutantId } = entry.item.outcome;
+  const steps = [gateStep(ctx, entry.open), mergeStep(ctx, entry.item, entry.open)];
+  return runEpochOf(ctx, `m${mutantId}-${suffix}`, [GATE_STEP, MERGE_STEP], steps);
+}
+
+async function finishEpoch(ctx: RunContext, entry: Opened, base: RecordBase, suffix: string): Promise<Settled> {
+  const epoch = await runFinishEpoch(ctx, entry, suffix);
+  return settle(base, { ...resultsOf(epoch), open: entry.open });
+}
+
+async function retryEpochs(ctx: RunContext, entry: Opened, base: RecordBase, first: Settled): Promise<Settled> {
+  let settled = first;
+  for (let k = 1; k <= MAX_RETRY_EPOCHS; k += 1) {
+    const epoch = await runFinishEpoch(ctx, entry, `retry${k}`);
+    settled = settle(base, { ...resultsOf(epoch), open: entry.open });
+    const fresh = !wasReplayed(epoch);
+    if (fresh) logRetry(ctx, settled.record, k);
+    if (fresh || !isBlocked(settled.record.state)) return settled;
+  }
+  return settled;
+}
+
+function logRetry(ctx: RunContext, record: PullRecord, k: number): void {
+  const pull = record.prNumber === null ? "pull request not opened" : `pull request #${record.prNumber}`;
+  ctx.options.log.line("publisher", `mutant ${record.mutantId} ${pull} on ${record.branch}: retry ${k}: ${record.state}`);
 }
 
 function latestReceipt(options: PublishOptions, mutantId: string): Receipt | undefined {

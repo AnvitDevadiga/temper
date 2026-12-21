@@ -899,6 +899,39 @@ describe("cli", () => {
       expect(maxPulls).toBeUndefined();
     });
 
+    it("passes --retry-blocked as retryBlocked true", async () => {
+      withPublish();
+      writeRun("run-1");
+      let retryBlocked: boolean | undefined;
+      const result = await run(
+        cmd("publish", "--retry-blocked"),
+        publishDeps({
+          runPublish: async (options) => {
+            retryBlocked = options.retryBlocked;
+            return publishSummary();
+          },
+        }),
+      );
+      expect(result.code).toBe(0);
+      expect(retryBlocked).toBe(true);
+    });
+
+    it("leaves retryBlocked false without --retry-blocked", async () => {
+      withPublish();
+      writeRun("run-1");
+      let retryBlocked: boolean | undefined = true;
+      await run(
+        cmd("publish"),
+        publishDeps({
+          runPublish: async (options) => {
+            retryBlocked = options.retryBlocked;
+            return publishSummary();
+          },
+        }),
+      );
+      expect(retryBlocked).toBeFalsy();
+    });
+
     it("reports a thrown publisher error with exit 1", async () => {
       withPublish();
       writeRun("run-1");

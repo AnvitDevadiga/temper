@@ -734,6 +734,97 @@ describe("runPublish: records and logs", () => {
   });
 });
 
+describe("runPublish: retrying blocked pull requests", () => {
+  function retryLines(): string[] {
+    return readLog(join(fx.state, LOG)).filter((line) => line.includes(": retry "));
+  }
+
+  function checkCalls(fake: FakeExec): number {
+    return fake.calls.filter((call) => call.command === "gh" && call.args[1] === "checks").length;
+  }
+
+  async function blockOnce(conclusion: "fail" | "timeout"): Promise<void> {
+    await writeState([provenOutcome("1")]);
+    const first = new FakeExec();
+    first.on("gh pr checks", conclusion === "fail" ? checks([[CHECK, "fail"]]) : checks([["lint", "pass"]]));
+    const summary = await runPublish(optionsWith(first));
+    expect(summary.records[0]).toMatchObject({ state: conclusion === "fail" ? "gate_failed" : "gate_timeout" });
+  }
+
+  it("replays a blocked pull request without the option and does not check it again", async () => {
+    await blockOnce("fail");
+    const second = new FakeExec();
+    const summary = await runPublish(optionsWith(second));
+    expect(summary.records[0]).toMatchObject({ state: "gate_failed", prNumber: 101 });
+    expect(summary).toMatchObject({ blocked: 1, merged: 0 });
+    expect(checkCalls(second)).toBe(0);
+    expect(hasCall(second, "gh pr merge")).toBe(false);
+    expect(retryLines()).toHaveLength(0);
+  });
+
+  it("merges a gate_failed pull request whose check now passes and logs retry 1", async () => {
+    await blockOnce("fail");
+    const second = new FakeExec();
+    const summary = await runPublish(optionsWith(second, { retryBlocked: true }));
+    expect(summary).toMatchObject({ merged: 1, blocked: 0 });
+    expect(summary.records[0]).toMatchObject({ state: "merged", prNumber: 101 });
+    expect(second.calls.filter(isMerge)).toHaveLength(1);
+    expect(second.merged.has(101)).toBe(true);
+    expect(hasCall(second, "gh pr create")).toBe(false);
+    expect(hasCall(second, "git push")).toBe(false);
+    const lines = retryLines();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("publisher");
+    expect(lines[0]).toContain("mutant 1 pull request #101 on temper/m1: retry 1: merged");
+  });
+
+  it("replays the finished retry on a later run with the option", async () => {
+    await blockOnce("fail");
+    await runPublish(optionsWith(new FakeExec(), { retryBlocked: true }));
+    const third = new FakeExec();
+    const summary = await runPublish(optionsWith(third, { retryBlocked: true }));
+    expect(summary.records[0]).toMatchObject({ state: "merged", prNumber: 101 });
+    expect(checkCalls(third)).toBe(0);
+    expect(hasCall(third, "gh pr merge")).toBe(false);
+    expect(retryLines()).toHaveLength(1);
+  });
+
+  it("keeps a still failing pull request blocked on retry 1 and merges it on retry 2", async () => {
+    await blockOnce("fail");
+    const second = new FakeExec();
+    second.on("gh pr checks", checks([[CHECK, "fail"]]));
+    const stillFailing = await runPublish(optionsWith(second, { retryBlocked: true }));
+    expect(stillFailing.records[0]).toMatchObject({ state: "gate_failed" });
+    expect(stillFailing).toMatchObject({ blocked: 1, merged: 0 });
+    expect(hasCall(second, "gh pr merge")).toBe(false);
+    expect(retryLines()).toHaveLength(1);
+    expect(retryLines()[0]).toContain("retry 1: gate_failed");
+    const third = new FakeExec();
+    const summary = await runPublish(optionsWith(third, { retryBlocked: true }));
+    expect(summary).toMatchObject({ merged: 1, blocked: 0 });
+    expect(checkCalls(third)).toBe(1);
+    expect(third.calls.filter(isMerge)).toHaveLength(1);
+    const lines = retryLines();
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain("retry 2: merged");
+  });
+
+  it("retries a gate_timeout pull request the same way", async () => {
+    await blockOnce("timeout");
+    const second = new FakeExec();
+    second.on("gh pr checks", checks([["lint", "pass"]]));
+    const stillTimedOut = await runPublish(optionsWith(second, { retryBlocked: true }));
+    expect(stillTimedOut.records[0]).toMatchObject({ state: "gate_timeout" });
+    expect(retryLines()[0]).toContain("retry 1: gate_timeout");
+    const third = new FakeExec();
+    const summary = await runPublish(optionsWith(third, { retryBlocked: true }));
+    expect(summary).toMatchObject({ merged: 1, blocked: 0 });
+    expect(third.calls.filter(isMerge)).toHaveLength(1);
+    expect(retryLines()).toHaveLength(2);
+    expect(retryLines()[1]).toContain("retry 2: merged");
+  });
+});
+
 describe("runPublish: local state", () => {
   it("removes the local test file and refreshes the base branch after a merge, in order", async () => {
     await writeState([provenOutcome("1")]);
