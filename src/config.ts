@@ -27,6 +27,7 @@ export interface PublishConfig {
   requiredCheck: string;
   checkTimeoutMin: number;
   pollSeconds: number;
+  /** When false, a pull request that passes its checks is left open for a person to merge. */
   merge: boolean;
   maxPulls: number;
   /** Branches are named `<branchPrefix>/m<id>`. A separate prefix keeps one pass apart from an earlier one. */
@@ -281,7 +282,7 @@ function parsePublish(value: unknown): PublishConfig | null {
     pollSeconds: withDefault(publish["pollSeconds"], DEFAULT_PUBLISH_POLL_SECONDS, (v) =>
       parsePositiveInteger(v, "publish.pollSeconds"),
     ),
-    merge: withDefault(publish["merge"], true, (v) => parseBoolean(v, "publish.merge")),
+    merge: withDefault(publish["merge"], false, (v) => parseBoolean(v, "publish.merge")),
     maxPulls: withDefault(publish["maxPulls"], DEFAULT_PUBLISH_MAX_PULLS, (v) =>
       parsePositiveInteger(v, "publish.maxPulls"),
     ),

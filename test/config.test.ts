@@ -139,10 +139,20 @@ describe("loadConfig", () => {
       requiredCheck: "SonarQube",
       checkTimeoutMin: 45,
       pollSeconds: 30,
-      merge: true,
+      merge: false,
       maxPulls: 100,
       branchPrefix: "temper",
     });
+  });
+
+  it("merges only when merge is set to true", async () => {
+    const path = await writeConfig({ ...withTarget({}), publish: { repo: "a/b", merge: true } });
+    expect(loadConfig(path).publish?.merge).toBe(true);
+  });
+
+  it("leaves merge off when the publish section does not mention it", async () => {
+    const path = await writeConfig({ ...withTarget({}), publish: { repo: "a/b" } });
+    expect(loadConfig(path).publish?.merge).toBe(false);
   });
 
   it("reads every publish field", async () => {
