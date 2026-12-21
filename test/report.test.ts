@@ -470,6 +470,190 @@ describe("pull requests in the report", () => {
   });
 });
 
+function provenSummary(ids: string[]): CrewSummary {
+  return summary({
+    counts: { proven: ids.length, gaveUp: 0, errored: 0, remaining: 0 },
+    outcomes: ids.map((mutantId) => outcome({ mutantId })),
+  });
+}
+
+function rerunInput(ids: string[], survivors: string[], records: PullRecord[] | null): ReportInput {
+  return input({
+    after: AFTER,
+    afterSurvivorIds: survivors,
+    summary: provenSummary(ids),
+    pulls: records === null ? null : { repo: "o/r", records },
+  });
+}
+
+describe("re-run section and merged tests", () => {
+  it("does not call an unmerged proven mutant a disagreement", () => {
+    const markdown = buildReport(rerunInput(["m1", "m2"], ["m2"], [pullRecord()]));
+    expect(markdown).toContain("Confirmed by the re-run: 1 of 1 merged proven mutant.");
+    expect(markdown).toContain(
+      "- Not part of the re-run: 1 proven mutant not merged, so the re-run did not include its test.",
+    );
+    expect(markdown).not.toContain("still survives the re-run");
+  });
+
+  it("uses plural wording when several proven mutants are not merged", () => {
+    const markdown = buildReport(rerunInput(["m1", "m2"], [], [pullRecord({ state: "gate_failed" })]));
+    expect(markdown).toContain("Confirmed by the re-run: 0 of 0 merged proven mutants.");
+    expect(markdown).toContain(
+      "- Not part of the re-run: 2 proven mutants not merged, so the re-run did not include their tests.",
+    );
+  });
+
+  it("still lists a merged proven mutant that survives the re-run", () => {
+    const markdown = buildReport(rerunInput(["m1"], ["m1"], [pullRecord()]));
+    expect(markdown).toContain("Confirmed by the re-run: 0 of 1 merged proven mutant.");
+    expect(markdown).toContain(
+      "- m1 at src/a.ts:4 still survives the re-run: the Referee proved it, the re-run disagrees.",
+    );
+    expect(markdown).not.toContain("Not part of the re-run");
+  });
+
+  it("keeps the old behaviour when there are no pull request records", () => {
+    const markdown = buildReport(rerunInput(["m1", "m2"], ["m2"], null));
+    expect(markdown).toContain("Confirmed by the re-run: 1 of 2 proven mutants.");
+    expect(markdown).toContain("m2 at src/a.ts:4 still survives the re-run");
+    expect(markdown).not.toContain("Not part of the re-run");
+  });
+});
+
+function blockedRecords(numbers: number[]): PullRecord[] {
+  return numbers.map((prNumber) => pullRecord({ mutantId: `b${prNumber}`, prNumber, state: "gate_failed" }));
+}
+
+describe("next steps", () => {
+  const heading = "## Next steps\n\n";
+
+  it("sits between the Result section and the re-run section", () => {
+    const markdown = buildReport(rerunInput([], [], null));
+    expect(markdown.indexOf("## Next steps")).toBeGreaterThan(markdown.indexOf("## Result"));
+    expect(markdown.indexOf("## Next steps")).toBeLessThan(markdown.indexOf("## Checked by an independent re-run"));
+  });
+
+  it("says nothing needs action when there is nothing to do", () => {
+    expect(buildReport(input())).toContain(`${heading}- Nothing needs action.\n`);
+  });
+
+  it("says the crew summary is missing when there is none", () => {
+    expect(buildReport(input({ summary: null }))).toContain(`${heading}- ${NO_SUMMARY}\n`);
+  });
+
+  it("asks for a publish when proven tests have no pull request file", () => {
+    const markdown = buildReport(input({ summary: provenSummary(["m1", "m2"]) }));
+    expect(markdown).toContain("- No pull requests were opened for 2 proven tests. Run temper publish.");
+    expect(markdown).not.toContain("Nothing needs action.");
+  });
+
+  it("counts proven tests that were not merged", () => {
+    const markdown = buildReport(rerunInput(["m1", "m2", "m3"], [], [pullRecord()]));
+    expect(markdown).toContain("- 2 proven tests not merged. Run temper publish again to open and merge them.");
+  });
+
+  it("uses singular wording for one unmerged proven test", () => {
+    const markdown = buildReport(rerunInput(["m1", "m2"], [], [pullRecord()]));
+    expect(markdown).toContain("- 1 proven test not merged. Run temper publish again to open and merge it.");
+  });
+
+  it("has no publish step when every proven test merged", () => {
+    const markdown = buildReport(rerunInput(["m1"], [], [pullRecord()]));
+    expect(markdown).toContain(`${heading}- Nothing needs action.\n`);
+  });
+
+  it("lists the pull requests left blocked or open", () => {
+    const records = [
+      pullRecord({ mutantId: "m1", prNumber: 12, state: "gate_failed" }),
+      pullRecord({ mutantId: "m2", prNumber: 15, state: "open_gate_passed" }),
+      pullRecord({ mutantId: "m3", prNumber: 16, state: "merged" }),
+    ];
+    const markdown = buildReport(rerunInput(["m1", "m2", "m3"], [], records));
+    expect(markdown).toContain("- 2 pull requests blocked or left open: #12, #15.");
+  });
+
+  it("uses singular wording for one blocked pull request and skips unopened ones", () => {
+    const records = [
+      pullRecord({ prNumber: 12, state: "gate_timeout" }),
+      pullRecord({ mutantId: "m2", prNumber: null, url: null, state: "error" }),
+    ];
+    const markdown = buildReport(withPulls(records));
+    expect(markdown).toContain("- 1 pull request blocked or left open: #12.");
+  });
+
+  it("lists at most five blocked pull requests and counts the rest", () => {
+    const markdown = buildReport(withPulls(blockedRecords([1, 2, 3, 4, 5, 6, 7])));
+    expect(markdown).toContain("- 7 pull requests blocked or left open: #1, #2, #3, #4, #5 and 2 more.");
+  });
+
+  it("does not add an and-more tail for exactly five", () => {
+    const markdown = buildReport(withPulls(blockedRecords([1, 2, 3, 4, 5])));
+    expect(markdown).toContain("- 5 pull requests blocked or left open: #1, #2, #3, #4, #5.");
+  });
+
+  it("counts mutants not reached", () => {
+    const many = buildReport(input({ summary: summary({ counts: { proven: 0, gaveUp: 0, errored: 0, remaining: 3 } }) }));
+    expect(many).toContain("- 3 mutants not reached. Run the crew again to try them.");
+    const one = buildReport(input({ summary: summary({ counts: { proven: 0, gaveUp: 0, errored: 0, remaining: 1 } }) }));
+    expect(one).toContain("- 1 mutant not reached. Run the crew again to try it.");
+  });
+
+  it("orders the bullets: unmerged, blocked, not reached", () => {
+    const markdown = buildReport(
+      input({
+        summary: summary({
+          counts: { proven: 1, gaveUp: 0, errored: 0, remaining: 2 },
+          outcomes: [outcome()],
+        }),
+        pulls: { repo: "o/r", records: blockedRecords([4]) },
+      }),
+    );
+    const unmerged = markdown.indexOf("- 1 proven test not merged.");
+    const blocked = markdown.indexOf("- 1 pull request blocked or left open: #4.");
+    const unreached = markdown.indexOf("- 2 mutants not reached.");
+    expect(unmerged).toBeGreaterThan(-1);
+    expect(blocked).toBeGreaterThan(unmerged);
+    expect(unreached).toBeGreaterThan(blocked);
+  });
+});
+
+describe("no tests ran", () => {
+  function inconclusive(reason: string): Receipt {
+    const receipt = receiptOf("inconclusive");
+    return { ...receipt, verdict: { ...receipt.verdict, reason } };
+  }
+
+  it("explains inconclusive judgments where no tests ran", () => {
+    const markdown = buildReport(
+      input({
+        receipts: [inconclusive("no tests ran on the mutant"), inconclusive("no tests ran at all")],
+        ledger: { ok: true, count: 2 },
+      }),
+    );
+    expect(markdown).toContain(
+      "- 2 judgments were inconclusive because no tests ran on the planted bug. " +
+        "This often means the planted bug does not compile, so no test can run.",
+    );
+  });
+
+  it("uses singular wording for one judgment", () => {
+    const markdown = buildReport(input({ receipts: [inconclusive("no tests ran")], ledger: { ok: true, count: 1 } }));
+    expect(markdown).toContain("- 1 judgment was inconclusive because no tests ran on the planted bug.");
+  });
+
+  it("stays silent for other inconclusive reasons and other verdicts", () => {
+    const markdown = buildReport(
+      input({
+        receipts: [inconclusive("timeout"), receiptOf("broken_test")],
+        ledger: { ok: true, count: 2 },
+      }),
+    );
+    expect(markdown).toContain("Ledger verdicts other than proven: 1 inconclusive, 1 broken_test.");
+    expect(markdown).not.toContain("no tests ran");
+  });
+});
+
 describe("resultSection", () => {
   it("returns the Result section lines only", () => {
     const markdown = buildReport(input());

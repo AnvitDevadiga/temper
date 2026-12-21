@@ -64,6 +64,9 @@ const GAVE_UP_HEADERS = ["Mutant", "File:line", "Mutator", "Attempts", "What hap
 const PULL_HEADERS = ["Mutant", "Pull request", "Result", "Detail"];
 const PULL_INTRO = "Each pull request merges only when the SonarQube check and every other check on it pass.";
 const BLOCKED_STATES: PullState[] = ["gate_failed", "gate_timeout"];
+const UNFINISHED_STATES: PullState[] = [...BLOCKED_STATES, "open_gate_passed"];
+const MAX_LISTED_PULLS = 5;
+const NO_TESTS_RAN = "no tests ran";
 const PULL_STATES: readonly string[] = ["merged", "open_gate_passed", "gate_failed", "gate_timeout", "error"];
 const PULL_RESULT: Record<PullState, string> = {
   merged: "merged after SonarQube and the other checks passed",
@@ -292,13 +295,26 @@ function resultLines(input: ReportInput): string[] {
   ]);
 }
 
-function rerunLines(summary: CrewSummary | null, survivorIds: string[]): string[] {
+function isMerged(pulls: Pulls, mutantId: string): boolean {
+  return pulls.records.some((record) => record.mutantId === mutantId && record.state === "merged");
+}
+
+function notRerunLine(n: number): string {
+  const tests = n === 1 ? "its test" : "their tests";
+  return `Not part of the re-run: ${count(n, "proven mutant")} not merged, so the re-run did not include ${tests}.`;
+}
+
+function rerunLines(summary: CrewSummary | null, survivorIds: string[], pulls: Pulls | null): string[] {
   if (summary === null) return bullets([NO_SUMMARY]);
   const proven = outcomesOf(summary, "proven");
-  const disagreeing = proven.filter((outcome) => survivorIds.includes(outcome.mutantId));
-  const confirmed = proven.length - disagreeing.length;
+  const measured = pulls === null ? proven : proven.filter((outcome) => isMerged(pulls, outcome.mutantId));
+  const disagreeing = measured.filter((outcome) => survivorIds.includes(outcome.mutantId));
+  const confirmed = measured.length - disagreeing.length;
+  const unmeasured = proven.length - measured.length;
+  const label = pulls === null ? "proven mutant" : "merged proven mutant";
   return bullets([
-    `Confirmed by the re-run: ${confirmed} of ${count(proven.length, "proven mutant")}.`,
+    `Confirmed by the re-run: ${confirmed} of ${count(measured.length, label)}.`,
+    ...when(unmeasured, notRerunLine(unmeasured)),
     ...disagreeing.map(
       (outcome) =>
         `${outcome.mutantId} at ${outcome.file}:${outcome.line} still survives the re-run: ` +
@@ -309,7 +325,42 @@ function rerunLines(summary: CrewSummary | null, survivorIds: string[]): string[
 
 function rerunSection(input: ReportInput): string[] {
   if (input.afterSurvivorIds === null) return [];
-  return section("Checked by an independent re-run", rerunLines(input.summary, input.afterSurvivorIds));
+  return section("Checked by an independent re-run", rerunLines(input.summary, input.afterSurvivorIds, input.pulls));
+}
+
+function unmergedLines(summary: CrewSummary, pulls: Pulls | null): string[] {
+  const proven = outcomesOf(summary, "proven");
+  if (pulls === null) {
+    return when(proven.length, `No pull requests were opened for ${count(proven.length, "proven test")}. Run temper publish.`);
+  }
+  const n = proven.filter((outcome) => !isMerged(pulls, outcome.mutantId)).length;
+  const them = n === 1 ? "it" : "them";
+  return when(n, `${count(n, "proven test")} not merged. Run temper publish again to open and merge ${them}.`);
+}
+
+function unfinishedLines(pulls: Pulls | null): string[] {
+  if (pulls === null) return [];
+  const unfinished = pulls.records.filter((record) => UNFINISHED_STATES.includes(record.state));
+  const numbers = unfinished.flatMap((record) => (record.prNumber === null ? [] : [`#${record.prNumber}`]));
+  const more = unfinished.length > MAX_LISTED_PULLS ? ` and ${unfinished.length - MAX_LISTED_PULLS} more` : "";
+  const listed = numbers.slice(0, MAX_LISTED_PULLS).join(", ");
+  return when(unfinished.length, `${count(unfinished.length, "pull request")} blocked or left open: ${listed}${more}.`);
+}
+
+function unreachedLines(summary: CrewSummary): string[] {
+  const r = summary.counts.remaining;
+  const them = r === 1 ? "it" : "them";
+  return when(r, `${count(r, "mutant")} not reached. Run the crew again to try ${them}.`);
+}
+
+function nextStepLines(input: ReportInput): string[] {
+  if (input.summary === null) return bullets([NO_SUMMARY]);
+  const steps = [
+    ...unmergedLines(input.summary, input.pulls),
+    ...unfinishedLines(input.pulls),
+    ...unreachedLines(input.summary),
+  ];
+  return bullets(steps.length === 0 ? ["Nothing needs action."] : steps);
 }
 
 function provenLines(summary: CrewSummary | null): string[] {
@@ -388,10 +439,22 @@ function tally(kinds: string[]): string {
   return [...counts].map(([kind, n]) => `${n} ${kind}`).join(", ");
 }
 
+function noTestsRanLine(n: number): string {
+  const verb = n === 1 ? "was" : "were";
+  return (
+    `${count(n, "judgment")} ${verb} inconclusive because no tests ran on the planted bug. ` +
+    "This often means the planted bug does not compile, so no test can run."
+  );
+}
+
 function ledgerProblems(input: ReportInput): string[] {
   const other = input.receipts.map((receipt) => receipt.verdict.kind).filter((kind) => kind !== "proven");
+  const noTests = input.receipts.filter(
+    ({ verdict }) => verdict.kind === "inconclusive" && verdict.reason.includes(NO_TESTS_RAN),
+  ).length;
   return [
     ...when(other.length, `Ledger verdicts other than proven: ${tally(other)}.`),
+    ...when(noTests, noTestsRanLine(noTests)),
     ...(input.ledger.ok ? [] : ["The ledger does not verify."]),
   ];
 }
@@ -499,6 +562,7 @@ export function buildReport(input: ReportInput): string {
     ...bullets(runFacts(input)),
     "",
     ...section("Result", resultLines(input)),
+    ...section("Next steps", nextStepLines(input)),
     ...rerunSection(input),
     ...section("Proven tests", provenLines(input.summary)),
     ...section("Pull requests", pullLines(input.pulls)),

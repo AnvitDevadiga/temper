@@ -449,7 +449,9 @@ async function openBranchPull(ctx: RunContext, item: WorkItem, receipt: Receipt 
   if (merged !== undefined) return openedPull(branch, merged, true);
   const open = listed.find((pull) => pull.state === "OPEN");
   if (open !== undefined) return openedPull(branch, open, false);
-  return openedPull(branch, await createPull(ctx, item, receipt, branch), false);
+  const created = await createPull(ctx, item, receipt, branch);
+  ctx.options.log.line("publisher", `mutant ${item.outcome.mutantId} pull request #${created.number} on ${branch}: opened`);
+  return openedPull(branch, created, false);
 }
 
 async function listPulls(ctx: RunContext, branch: string): Promise<PullListing[]> {

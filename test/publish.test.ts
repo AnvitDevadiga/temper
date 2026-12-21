@@ -697,11 +697,40 @@ describe("runPublish: records and logs", () => {
     const summary = await runPublish(optionsWith(fake));
     const pulls: unknown = JSON.parse(await readFile(join(fx.state, PULLS), "utf8"));
     expect(pulls).toEqual({ runId: RUN, repo: REPO, records: summary.records });
-    const lines = readLog(join(fx.state, LOG)).filter((line) => line.split(/\s+/)[1] === "publisher");
+    const lines = readLog(join(fx.state, LOG)).filter((line) => line.split(/\s+/)[1] === "publisher" && !line.endsWith(": opened"));
     expect(lines).toHaveLength(3);
     expect(lines[0]).toContain("mutant 1 pull request #101");
     expect(lines[1]).toContain("mutant 2 pull request not opened");
     expect(lines[2]).toContain("mutant 3 pull request #103");
+  });
+
+  function openedLines(): string[] {
+    return readLog(join(fx.state, LOG)).filter((line) => line.endsWith(": opened"));
+  }
+
+  it("logs one opened line per pull request it creates", async () => {
+    await writeState([provenOutcome("1"), provenOutcome("2")]);
+    await runPublish(optionsWith(new FakeExec()));
+    const opened = openedLines();
+    expect(opened).toHaveLength(2);
+    expect(opened[0]).toContain("mutant 1 pull request #101 on temper/m1: opened");
+    expect(opened[1]).toContain("mutant 2 pull request #102 on temper/m2: opened");
+  });
+
+  it("logs no opened line when an existing pull request is reused", async () => {
+    await writeState([provenOutcome("1")]);
+    const fake = new FakeExec();
+    fake.on("gh pr list", reply(0, JSON.stringify([{ number: 55, url: pullUrl(55), state: "OPEN" }])));
+    await runPublish(optionsWith(fake));
+    expect(openedLines()).toHaveLength(0);
+  });
+
+  it("logs no new opened line when a second run replays the open step", async () => {
+    await writeState([provenOutcome("1")]);
+    await runPublish(optionsWith(new FakeExec()));
+    expect(openedLines()).toHaveLength(1);
+    await runPublish(optionsWith(new FakeExec()));
+    expect(openedLines()).toHaveLength(1);
   });
 });
 
