@@ -4,3 +4,5 @@
 {"task":"phase7-task1-report.md","model":"claude-sonnet-5-5","started":"2026-12-21T04:26:53Z","ended":"2026-12-21T04:28:40Z","exit":0}
 {"task":"phase7-task2-publish-log.md","model":"claude-haiku-5-5","started":"2026-12-21T04:30:00Z","ended":"2026-12-21T04:30:52Z","exit":0}
 {"task":"phase7-task3-merge-default.md","model":"claude-haiku-5-5","started":"2026-12-21T05:00:45Z","ended":"2026-12-21T05:01:21Z","exit":0}
+{"task":"phase9-task1-compile-error.md","model":"claude-sonnet-5-5","started":"2026-12-21T07:35:10Z","ended":"2026-12-21T07:36:06Z","exit":0}
+{"task":"phase9-task2-retry-blocked.md","model":"claude-sonnet-5-5","started":"2026-12-21T07:39:13Z","ended":"2026-12-21T07:40:17Z","exit":0}

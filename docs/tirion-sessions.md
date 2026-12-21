@@ -32,15 +32,17 @@ python3 docs/extract-tirion-sessions.py ~/.tirion/workspaces/<workspace>/state/s
 | `sess_a9800a6a74f82d45` | 2026-12-21 04:26 | sonnet-5-5 | build | completed | 106 s | 396,091 / 9,623 | 2 | 88 / 185 | `phase7-task1-report.md` |
 | `sess_2f911c3a920b3cc9` | 2026-12-21 04:30 | haiku-5-5 | build | completed | 52 s | 212,541 / 7,648 | 3 | 3 / 33 | `phase7-task2-publish-log.md` |
 | `sess_4fce49ab14c02c9d` | 2026-12-21 05:00 | haiku-5-5 | build | completed | 35 s | 75,286 / 1,204 | 1 | 4 / 17 | `phase7-task3-merge-default.md` |
+| `sess_adfef02f8b754ccd` | 2026-12-21 07:35 | sonnet-5-5 | build | completed | 56 s | 303,132 / 7,620 | 3 | 79 / 102 | `phase9-task1-compile-error.md` |
+| `sess_6d196c82c9cf00d4` | 2026-12-21 07:39 | sonnet-5-5 | build | completed | 64 s | 468,321 / 7,831 | 4 | 80 / 128 | `phase9-task2-retry-blocked.md` |
 
-Sessions: 22. By model: haiku-5-5 18, sonnet-5-5 4.
-Lines sent in write calls: 4,186 to src, 5,978 to test.
+Sessions: 24. By model: haiku-5-5 18, sonnet-5-5 6.
+Lines sent in write calls: 4,345 to src, 6,208 to test.
 
 ## How to read it
 
-- All 22 sessions ran in Tirion's `build` mode, on the Claude Pro plan, through the headless runner.
-- "Write calls" is the number of `write_file` and `apply_patch` calls Tirion made. "Lines sent" counts the lines inside those calls. It includes unchanged lines inside a replaced block, and a file that was written more than once is counted each time. So it is a measure of what Tirion wrote, not a share of the final code. The repository now has 4,521 lines in `src/` and 6,237 lines in `test/`.
-- 19 sessions match a kept task file. Three do not, because their task texts were not kept: the follow-up of `d2-crew` (09:03), the follow-up that wrote `test/crew.test.ts` (09:07), and a follow-up of `d5b-publish-tests` (12:45). The first `d2-crew` session was cancelled and then run again.
+- All 24 sessions ran in Tirion's `build` mode, on the Claude Pro plan, through the headless runner.
+- "Write calls" is the number of `write_file` and `apply_patch` calls Tirion made. "Lines sent" counts the lines inside those calls. It includes unchanged lines inside a replaced block, and a file that was written more than once is counted each time. So it is a measure of what Tirion wrote, not a share of the final code. The repository now has 4,617 lines in `src/` and 6,452 lines in `test/`.
+- 21 sessions match a kept task file. Three do not, because their task texts were not kept: the follow-up of `d2-crew` (09:03), the follow-up that wrote `test/crew.test.ts` (09:07), and a follow-up of `d5b-publish-tests` (12:45). The first `d2-crew` session was cancelled and then run again.
 - Claude Code also edited `src/` by hand about 34 times (see `docs/tirion-build-record.md`). Those edits are not in this table.
 
 ## Limits

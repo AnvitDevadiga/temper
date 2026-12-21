@@ -8,7 +8,7 @@ Temper was built by giving task files to Tirion and checking what it wrote. This
 
 ## The tasks
 
-19 task files are kept in `docs/tirion-tasks/`: 15 ran on Claude Haiku 5.5 and 4 on Claude Sonnet 5.5.
+21 task files are kept in `docs/tirion-tasks/`: 15 ran on Claude Haiku 5.5 and 6 on Claude Sonnet 5.5.
 
 | Task file | Date | Model | Files the task names |
 |---|---|---|---|
@@ -31,15 +31,17 @@ Temper was built by giving task files to Tirion and checking what it wrote. This
 | `phase7-task1-report.md` | 2026-12-21 | Sonnet 5.5 | `src/report.ts` |
 | `phase7-task2-publish-log.md` | 2026-12-21 | Haiku 5.5 | `src/publish.ts` |
 | `phase7-task3-merge-default.md` | 2026-12-21 | Haiku 5.5 | `src/config.ts` |
+| `phase9-task1-compile-error.md` | 2026-12-21 | Sonnet 5.5 | `src/types.ts`, `src/runner-jest.ts`, `src/verdict.ts`, `src/referee.ts`, `src/crew.ts`, `src/report.ts` |
+| `phase9-task2-retry-blocked.md` | 2026-12-21 | Sonnet 5.5 | `src/publish.ts`, `src/cli.ts` |
 
 The files a task names include files it had to read as well as files it had to create or change.
 
 ## What is and is not recorded
 
-- Tirion keeps its own record of every session. It lists 22 sessions for this repository, 18 on Claude Haiku 5.5 and 4 on Claude Sonnet 5.5, all in build mode. [Tirion sessions](tirion-sessions.md) has the table, with start time, model, tokens, write calls and the task file of each session. The table is made by `extract-tirion-sessions.py`.
-- 19 of the 22 sessions match a task file kept here. Three continued earlier tasks and their texts were not kept: a follow-up of `d2-crew`, the follow-up that wrote `test/crew.test.ts`, and a follow-up of `d5b-publish-tests`. The first `d2-crew` session was cancelled and then run again.
-- The six tasks from 20 and 21 December (`phase6-*` and `phase7-*`) also have start and end times in `docs/tirion-tasks/tirion-runs.jsonl` and Tirion's own result files (`*.result.json`). The earlier ones have only the session records, and their dates also agree with the Claude Code session record.
+- Tirion keeps its own record of every session. It lists 24 sessions for this repository, 18 on Claude Haiku 5.5 and 6 on Claude Sonnet 5.5, all in build mode. [Tirion sessions](tirion-sessions.md) has the table, with start time, model, tokens, write calls and the task file of each session. The table is made by `extract-tirion-sessions.py`.
+- 21 of the 24 sessions match a task file kept here. Three continued earlier tasks and their texts were not kept: a follow-up of `d2-crew`, the follow-up that wrote `test/crew.test.ts`, and a follow-up of `d5b-publish-tests`. The first `d2-crew` session was cancelled and then run again.
+- The eight tasks from 20 and 21 December (`phase6-*`, `phase7-*` and `phase9-*`) also have start and end times in `docs/tirion-tasks/tirion-runs.jsonl` and Tirion's own result files (`*.result.json`). The earlier ones have only the session records, and their dates also agree with the Claude Code session record.
 - The session records are files on the author's laptop. They are written by Tirion, but they are not signed, and nobody else can check them without seeing the folder.
 - Claude Code wrote the task files and checked the results. It also edited files under `src/` by hand 34 times (2 with the editor tool and 32 with small scripted replacements). This count comes from the session record, so it is approximate.
-- Tirion's tool calls contain 4,186 lines for `src/` and 5,978 lines for `test/`. The repository now has 4,521 and 6,237. These numbers are not shares, because files were written more than once. We do not know how many lines of the final code Tirion wrote and how many Claude Code edited.
+- Tirion's tool calls contain 4,345 lines for `src/` and 6,208 lines for `test/`. The repository now has 4,617 and 6,452. These numbers are not shares, because files were written more than once. We do not know how many lines of the final code Tirion wrote and how many Claude Code edited.
 - In the overnight runs Tirion is the Writer, and every call is recorded in the run log. The class-validator run made 586 Writer calls: 555 wrote a test and 31 said the bug cannot be caught.

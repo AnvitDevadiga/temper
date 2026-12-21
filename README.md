@@ -12,8 +12,8 @@ The overnight run on a fork of `class-validator`, 20 December 2026:
 |---|---|
 | Mutation score | 78.8% to 96.3% (1,959 to 2,394 of 2,486 bugs caught) |
 | Time the crew ran untouched | 8 hours 0 minutes 29 seconds |
-| Tests proven by the Referee | 365, and 363 of them are merged after SonarQube and the other checks passed |
-| Independent re-run of the merged tests | 363 of 363 confirmed |
+| Tests proven by the Referee | 365, and all 365 are merged after SonarQube and the other checks passed |
+| Independent re-run of the merged tests | 365 of 365 confirmed |
 | Crash recovery | `kill -9` test passed, see `runs/pull-the-plug-20261221.txt` |
 
 ## The problem
@@ -45,11 +45,11 @@ Timing of that run: it took 6 hours 21 minutes from the first start to the final
 
 The run showed two gaps in the Referee, both fixed afterward. It planted some operator bugs differently from Stryker, so one proven test did not catch the real bug. And it did not run the repository's own checks, so 5 tests broke the type check and their pull requests were blocked.
 
-A second run was done on a fork of `class-validator` on 20 and 21 December 2026. The crew ran untouched for 8 hours 0 minutes 29 seconds (11:28 to 19:29 UTC on 20 December). The longest gap between two log lines was 136 seconds, and the crew log has no restart. It proved 365 tests, gave up on 118 bugs and did not reach 44. A fresh Stryker run on a clean clone of the fork measured the score going from 78.8% to 96.3% (1,959 to 2,394 of 2,486 bugs caught). 363 of the 365 tests are merged, each after its checks passed, and an independent re-run confirmed all 363. The other two are open pull requests, #210 and #307, whose checks failed for reasons outside the tests (see Limits). The log, the morning report and hand-written notes are in `runs/`.
+A second run was done on a fork of `class-validator` on 20 and 21 December 2026. The crew ran untouched for 8 hours 0 minutes 29 seconds (11:28 to 19:29 UTC on 20 December). The longest gap between two log lines was 136 seconds, and the crew log has no restart. It proved 365 tests, gave up on 118 bugs and did not reach 44. A fresh Stryker run on a clean clone of the fork measured the score going from 78.8% to 96.3% (1,959 to 2,394 of 2,486 bugs caught). All 365 tests are merged, each after its checks passed, and an independent re-run confirmed all 365. Two of them, #210 and #307, were blocked at first by a GitHub error and a scanner error, and were merged on 21 December by `temper publish --retry-blocked` (see Limits). The log, the morning report and hand-written notes are in `runs/`.
 
 The run was done on a MacBook Air M4 (16 GB, no fan). About 10 hours after launch, an editor crash killed the wrapper script during the final scoring step. The crew had already stopped on its 8-hour deadline and the first 300 pull requests had been handled. The scoring step was started again by hand with 3 workers instead of 8, to keep the fanless laptop cool. The console log records both the crash and the restart.
 
-The first publish stopped at the 300 pull request limit that we had set, which left 65 proven tests unpublished. We ran `temper publish` again by hand with a higher limit. The crew log and the console log record that second publish, and the score above was measured after it. The score measured before it was 95.21%, with 299 merged tests. `runs/run-20261220-112838-notes.md` lists everything done by hand and everything not verified.
+The first publish stopped at the 300 pull request limit that we had set, which left 65 proven tests unpublished. We ran `temper publish` again by hand with a higher limit. The crew log and the console log record that second publish. The score was measured three times after the run: 95.21% with 299 merged tests, 96.3% with 363, and 96.3% with all 365 after the retry. The last two tests did not change the score, because other tests had already caught those two bugs. `runs/run-20261220-112838-notes.md` lists everything done by hand and everything not verified.
 
 ## Where to check the claims
 
@@ -205,7 +205,7 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 
 ## Tools used
 
-- **Tirion** wrote or changed code in this repository through 19 task files, including the first version of the main modules, and it is the Writer in every overnight run. Its own records list 22 build sessions that sent 4,186 lines to `src/` and 5,978 lines to `test/` ([the table](docs/tirion-sessions.md)). Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) says what is not recorded.
+- **Tirion** wrote or changed code in this repository through 21 task files, including the first version of the main modules, and it is the Writer in every overnight run. Its own records list 24 build sessions that sent 4,345 lines to `src/` and 6,208 lines to `test/` ([the table](docs/tirion-sessions.md)). Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) says what is not recorded.
 - **Omega** runs the crew and saves its progress.
 - **SonarQube Cloud** checks the quality of every change.
 - **Stryker** plants the bugs.
@@ -216,10 +216,10 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 - A proven test means it catches that one planted bug. It does not mean the code is bug-free.
 - Some planted bugs change nothing a test can observe. No test can catch those.
 - Tirion may answer that a planted bug cannot be caught by any test. Temper records that as the model's claim and does not verify it. In the class-validator run this happened 31 times. In the earlier `cron-parser` run Tirion said it for 37 bugs, and a later pass proved a test for 7 of them, so the claim is sometimes wrong.
-- Some planted bugs make the target fail to compile. Jest then reports that no tests ran, and the Referee marks the bug inconclusive. In the class-validator run this stopped 65 bugs. We replayed each one: 60 fail the TypeScript check when planted, and 5 in `src/utils/get-global.util.ts` load fine in a bare import and we have not found why they fail. The script is `docs/no-tests-ran-check.mjs` and its output is `docs/no-tests-ran-check.txt`. Temper still retries these bugs, which wastes time.
+- Some planted bugs make the target fail to compile. Jest then reports that no tests ran, and the Referee marks the bug inconclusive. In the class-validator run this stopped 65 bugs. We replayed each one: 60 fail the TypeScript check when planted, and 5 in `src/utils/get-global.util.ts` load fine in a bare import and we have not found why they fail. The script is `docs/no-tests-ran-check.mjs` and its output is `docs/no-tests-ran-check.txt`. The run itself retried these bugs, which wasted time. Since then the Referee gives them their own reason (the planted bug does not compile), the crew stops after the first try, and the report lists them as cannot be planted. That change was tested on real planted bugs and on a test suite, but no overnight run has used it yet. The 5 unexplained bugs are still treated as no tests ran.
 - The pause after a Writer call is a setting. In the class-validator run the pauses took 4 hours 38 minutes of the 8 hours, and Tirion itself took about 3 hours. A shorter pause would try more bugs.
 - Pull requests were merged without a human review. The fork required only the SonarQube check, and `publish.merge` was `true` for the class-validator run. SonarQube has not rejected a test for its own findings: in the `cron-parser` run the 5 blocked pull requests passed SonarQube and failed the build, and in the class-validator run the 2 blocked ones failed on a GitHub error and a scanner error. Review the pull requests before you merge, or leave `merge` off.
-- A pull request can be blocked by the infrastructure and not by its test. Two were blocked in the class-validator run, one by a GitHub server error and one by a SonarQube scanner error. Both passed when their checks were run again. Temper does not retry a blocked pull request, and the two were left open.
+- A pull request can be blocked by the infrastructure and not by its test. Two were blocked in the class-validator run, one by a GitHub server error and one by a SonarQube scanner error. Both passed when their checks were run again. Temper did not retry a blocked pull request until we added `temper publish --retry-blocked`, which checks them again and merges the ones that now pass. It merged both pull requests on 21 December, after the run.
 - Unattended runs refuse shell commands whose effect cannot be bounded. When Tirion tries one, Temper retries up to three times, then records a failure.
 - One crew can run per state folder. A second one refuses to start.
 - A test could try to cheat by reading the source text. The Referee rejects tests that read the file they test, but this check is a guard, not a proof. Review the tests you merge.
