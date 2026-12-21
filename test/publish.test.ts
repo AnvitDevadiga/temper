@@ -171,6 +171,7 @@ function baseConfig(): TemperConfig {
     allowedTestDir: ALLOWED,
     tsconfig: null,
     testTimeoutMs: 1000,
+    concurrency: null,
     checks: [],
     format: null,
     crew: {

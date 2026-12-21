@@ -156,6 +156,7 @@ function crewConfig(crew: Partial<CrewConfig> = {}): TemperConfig {
     allowedTestDir: ALLOWED,
     tsconfig: null,
     testTimeoutMs: 1000,
+    concurrency: null,
     checks: [],
     format: null,
     crew: {

@@ -65,6 +65,7 @@ describe("loadConfig", () => {
       allowedTestDir: "tests/mutants",
       tsconfig: "tsconfig.json",
       testTimeoutMs: 60000,
+      concurrency: null,
       checks: [],
       format: null,
       crew: DEFAULT_CREW,
@@ -86,6 +87,7 @@ describe("loadConfig", () => {
       allowedTestDir: "t",
       tsconfig: null,
       testTimeoutMs: 60000,
+      concurrency: null,
       checks: [],
       format: null,
       crew: DEFAULT_CREW,
@@ -341,5 +343,24 @@ describe("target.format", () => {
   it.each(FORMAT_VIOLATIONS)("rejects %s", async (_name, format, message) => {
     const path = await writeConfig(withTarget({ format }));
     expect(() => loadConfig(path)).toThrow(message);
+  });
+});
+
+describe("target.concurrency", () => {
+  it("is null when concurrency is missing", async () => {
+    expect(loadConfig(await writeConfig(withTarget({}))).concurrency).toBeNull();
+  });
+
+  it("is null when concurrency is explicitly null", async () => {
+    expect(loadConfig(await writeConfig(withTarget({ concurrency: null }))).concurrency).toBeNull();
+  });
+
+  it.each([1, 3, 16])("keeps %d workers", async (concurrency) => {
+    expect(loadConfig(await writeConfig(withTarget({ concurrency }))).concurrency).toBe(concurrency);
+  });
+
+  it.each([0, -1, 1.5, "3", true, [], {}])("rejects %j", async (concurrency) => {
+    const path = await writeConfig(withTarget({ concurrency }));
+    expect(() => loadConfig(path)).toThrow("target.concurrency must be a positive integer");
   });
 });

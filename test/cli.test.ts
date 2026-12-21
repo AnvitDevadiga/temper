@@ -239,6 +239,40 @@ describe("cli", () => {
     });
   });
 
+  describe("rescore", () => {
+    function withTargetPatch(patch: Record<string, unknown>): void {
+      const current = JSON.parse(readFileSync(configPath, "utf8"));
+      current.target = { ...current.target, ...patch };
+      writeFileSync(configPath, JSON.stringify(current));
+    }
+
+    it("scouts into the after folder with the configured number of workers", async () => {
+      withTargetPatch({ concurrency: 3 });
+      const seen: { concurrency: number | null; stateDir: string }[] = [];
+      const result = await run(cmd("rescore"), {
+        preflight: async () => report(true, []),
+        runScout: async (config) => {
+          seen.push({ concurrency: config.concurrency, stateDir: config.stateDir });
+          return scoutResult([]);
+        },
+      });
+      expect(result.code).toBe(0);
+      expect(seen).toEqual([{ concurrency: 3, stateDir: join(stateDir, "after") }]);
+    });
+
+    it("leaves the worker count at its default when the config does not set one", async () => {
+      const seen: (number | null)[] = [];
+      await run(cmd("rescore"), {
+        preflight: async () => report(true, []),
+        runScout: async (config) => {
+          seen.push(config.concurrency);
+          return scoutResult([]);
+        },
+      });
+      expect(seen).toEqual([null]);
+    });
+  });
+
   describe("judge", () => {
     it("requires --mutant and --test and returns 64 without judging", async () => {
       let judged = false;

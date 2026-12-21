@@ -149,7 +149,7 @@ export function strykerConfigFor(config: TemperConfig, reportPath: string): Reco
     coverageAnalysis: "perTest",
     reporters: ["json"],
     jsonReporter: { fileName: reportPath },
-    concurrency: Math.max(1, cpus().length - 2),
+    concurrency: config.concurrency ?? Math.max(1, cpus().length - 2),
     timeoutMS: STRYKER_TIMEOUT_MS,
     ...jestConfigOptions(config.repoDir),
   };

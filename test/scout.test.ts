@@ -102,6 +102,7 @@ function makeConfig(overrides: Partial<TemperConfig> = {}): TemperConfig {
     allowedTestDir: "tests/mutants",
     tsconfig: null,
     testTimeoutMs: 60_000,
+    concurrency: null,
     checks: [],
     format: null,
     crew: {
@@ -274,6 +275,16 @@ describe("strykerConfigFor", () => {
     });
   });
 
+  it("uses the configured number of workers instead of the core count", () => {
+    expect(strykerConfigFor(makeConfig({ concurrency: 3 }), "/state/report.json")).toMatchObject({ concurrency: 3 });
+    expect(strykerConfigFor(makeConfig({ concurrency: 1 }), "/state/report.json")).toMatchObject({ concurrency: 1 });
+  });
+
+  it("falls back to every core but two when concurrency is null", () => {
+    const options = strykerConfigFor(makeConfig({ concurrency: null }), "/state/report.json");
+    expect(options).toMatchObject({ concurrency: Math.max(1, cpus().length - 2) });
+  });
+
   it("adds the TypeScript checker when tsconfig is set", () => {
     const options = strykerConfigFor(makeConfig({ tsconfig: "tsconfig.json" }), "/state/report.json");
     expect(options).toMatchObject({ checkers: ["typescript"], tsconfigFile: "tsconfig.json" });
@@ -287,6 +298,13 @@ describe("strykerConfigFor", () => {
 });
 
 describe("runScout", () => {
+  it("writes the configured number of workers into the Stryker config file it runs", async () => {
+    const config = makeConfig({ concurrency: 2, env: fakeEnv({ FAKE_REPORT: JSON.stringify(REPORT) }) });
+    await runScout(config);
+    const written = JSON.parse(await readFile(join(stateDir, "stryker.config.json"), "utf8"));
+    expect(written.concurrency).toBe(2);
+  });
+
   it("runs Stryker, scores and ranks the mutants, and writes scout.json", async () => {
     const config = makeConfig({ env: fakeEnv({ FAKE_REPORT: JSON.stringify(REPORT) }) });
     const result = await runScout(config);

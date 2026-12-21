@@ -12,6 +12,8 @@ export interface TemperConfig {
   allowedTestDir: string;
   tsconfig: string | null;
   testTimeoutMs: number;
+  /** How many test workers Stryker may use. Null means every core but two. */
+  concurrency: number | null;
   checks: RepoCheck[];
   /** The repository's formatter, run on each test before it is judged. */
   format: RepoCheck | null;
@@ -177,6 +179,11 @@ function parsePositiveInteger(value: unknown, what: string): number {
   return value;
 }
 
+function parseConcurrency(value: unknown): number | null {
+  if (value === undefined || value === null) return null;
+  return parsePositiveInteger(value, "target.concurrency");
+}
+
 function parseMaxHours(value: unknown): number | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
@@ -297,6 +304,7 @@ export function loadConfig(filePath: string): TemperConfig {
     allowedTestDir: parseAllowedTestDir(target["allowedTestDir"]),
     tsconfig: parseTsconfig(target["tsconfig"]),
     testTimeoutMs: parseTimeout(target["testTimeoutMs"]),
+    concurrency: parseConcurrency(target["concurrency"]),
     checks: parseChecks(target["checks"]),
     format: parseFormat(target["format"]),
     crew: parseCrew(raw["crew"]),
