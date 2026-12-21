@@ -1,0 +1,38 @@
+2026-12-21T04:34:06.790Z crew     no source file was left mutated
+2026-12-21T04:34:06.813Z scout    591 surviving mutants in ranked order
+2026-12-21T04:34:06.818Z crew     new run run-20261221-043406
+2026-12-21T04:34:06.822Z crew     attempt 1 started on mutant 4: src/container.ts line 23, ConditionalExpression
+2026-12-21T04:34:30.227Z writer   [4-a1-r0] written test/mutants/container-ts-m4.test.ts in 23.4s, tokens in 89438 out 1384
+2026-12-21T04:34:32.891Z referee  [4-a1-r0] proven for test/mutants/container-ts-m4.test.ts on mutant 4: passes on the real code and fails on the mutant
+2026-12-21T04:34:35.897Z crew     proven mutant 4 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:34:35.902Z crew     attempt 1 started on mutant 7: src/container.ts line 24, ConditionalExpression
+2026-12-21T04:34:48.112Z writer   [7-a1-r0] written test/mutants/container-ts-m7.test.ts in 12.2s, tokens in 70322 out 1100
+2026-12-21T04:34:50.742Z referee  [7-a1-r0] proven for test/mutants/container-ts-m7.test.ts on mutant 7: passes on the real code and fails on the mutant
+2026-12-21T04:34:53.747Z crew     proven mutant 7 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:34:53.753Z crew     attempt 1 started on mutant 15: src/container.ts line 48, ConditionalExpression
+2026-12-21T04:34:58.504Z crew     took over the lock left by dead pid 10946
+2026-12-21T04:34:58.510Z crew     no source file was left mutated
+2026-12-21T04:34:58.531Z scout    591 surviving mutants in ranked order
+2026-12-21T04:34:58.536Z crew     resumed run run-20261221-043406
+2026-12-21T04:34:58.539Z crew     attempt 1 started on mutant 4: src/container.ts line 23, ConditionalExpression
+2026-12-21T04:34:58.544Z crew     proven mutant 4 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:34:58.548Z crew     attempt 1 started on mutant 7: src/container.ts line 24, ConditionalExpression
+2026-12-21T04:34:58.552Z crew     proven mutant 7 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:34:58.555Z crew     attempt 1 started on mutant 15: src/container.ts line 48, ConditionalExpression
+2026-12-21T04:34:58.558Z crew     taking over interrupted step write of epoch 15-a1-r0
+2026-12-21T04:35:15.398Z writer   [15-a1-r0] written test/mutants/container-ts-m15.test.ts in 16.8s, tokens in 92934 out 1653
+2026-12-21T04:35:18.037Z referee  [15-a1-r0] proven for test/mutants/container-ts-m15.test.ts on mutant 15: passes on the real code and fails on the mutant
+2026-12-21T04:35:21.044Z crew     proven mutant 15 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:35:21.050Z crew     attempt 1 started on mutant 36: src/decorator/ValidationOptions.ts line 41, BooleanLiteral
+2026-12-21T04:35:31.076Z writer   [36-a1-r0] written test/mutants/ValidationOptions-ts-m36.test.ts in 10.0s, tokens in 69783 out 889
+2026-12-21T04:35:33.674Z referee  [36-a1-r0] proven for test/mutants/ValidationOptions-ts-m36.test.ts on mutant 36: passes on the real code and fails on the mutant
+2026-12-21T04:35:36.680Z crew     proven mutant 36 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:35:36.687Z crew     attempt 1 started on mutant 37: src/decorator/ValidationOptions.ts line 44, ConditionalExpression
+2026-12-21T04:35:51.208Z writer   [37-a1-r0] written test/mutants/ValidationOptions-ts-m37.test.ts in 14.5s, tokens in 70108 out 922
+2026-12-21T04:35:53.802Z referee  [37-a1-r0] proven for test/mutants/ValidationOptions-ts-m37.test.ts on mutant 37: passes on the real code and fails on the mutant
+2026-12-21T04:35:56.808Z crew     proven mutant 37 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:35:56.814Z crew     attempt 1 started on mutant 40: src/decorator/ValidationOptions.ts line 44, ConditionalExpression
+2026-12-21T04:36:07.384Z writer   [40-a1-r0] written test/mutants/ValidationOptions-ts-m40.test.ts in 10.5s, tokens in 69783 out 1083
+2026-12-21T04:36:09.973Z referee  [40-a1-r0] proven for test/mutants/ValidationOptions-ts-m40.test.ts on mutant 40: passes on the real code and fails on the mutant
+2026-12-21T04:36:12.979Z crew     proven mutant 40 after 1 attempt(s): passes on the real code and fails on the mutant
+2026-12-21T04:36:12.985Z crew     stopped: max_mutants

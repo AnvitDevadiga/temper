@@ -1,0 +1,43 @@
+[run 1] ok    repo  git work tree at /private/tmp/claude-501/s/492298131660/scratchpad/ptp/repo
+[run 1] ok    clean tree  no uncommitted changes
+[run 1] ok    package.json  package.json is readable
+[run 1] ok    test runner  jest 29.7.0
+[run 1] ok    stryker  @stryker-mutator/core 10.1.1
+[run 1] ok    tooling mismatch  no Mocha conflict
+[run 1] ok    node  Node 26.7.0
+[run 1] ok    tirion  tirion --version exits 0
+[run 1] ok    claude login env  USER and LOGNAME are set
+
+PULLING THE PLUG: kill -9 on the crew and everything it started
+
+killing leftover Tirion process 12439
+first run ended by: {"code":null,"signal":"SIGKILL"}
+
+[run 2] ok    repo  git work tree at /private/tmp/claude-501/s/492298131660/scratchpad/ptp/repo
+[run 2] warn  clean tree  1 path(s) have uncommitted changes
+[run 2] ok    package.json  package.json is readable
+[run 2] ok    test runner  jest 29.7.0
+[run 2] ok    stryker  @stryker-mutator/core 10.1.1
+[run 2] ok    tooling mismatch  no Mocha conflict
+[run 2] ok    node  Node 26.7.0
+[run 2] ok    tirion  tirion --version exits 0
+[run 2] ok    claude login env  USER and LOGNAME are set
+[run 2] stop reason: max_mutants
+[run 2] proven: 6
+[run 2] gave up: 0
+[run 2] errored: 0
+[run 2] remaining: 585
+[run 2] tokens in 462368 out 7031
+[run 2] steps replayed 4 fresh 8
+[run 2] ledger length 6
+[run 2] ledger head 4df87516c8b11039f6cfa134e54c3d2b46c84b90ca68afdd927b35c51ae38128
+[run 2] ledger verify ok
+[run 2] run log: /private/tmp/claude-501/s/492298131660/scratchpad/ptp/runs/run-20261221-043406.log
+PASS  second run finished normally (exit 0)
+PASS  second run says it resumed the first
+PASS  finished work was not repeated (epochs with two entries: none)
+PASS  ledger hash chain verifies (6 receipts)
+PASS  no changes left outside test/mutants 
+PASS  interrupted steps taken over: taking over interrupted step write of epoch 15-a1-r0
+
+PULL-THE-PLUG TEST: PASS

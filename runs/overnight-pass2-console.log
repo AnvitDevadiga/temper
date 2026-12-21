@@ -1,0 +1,98 @@
+2026-12-19T14:48:27Z overnight run for 8 hours, config temper.pass2.config.json
+scout.json not found; running the Scout first
+mutation score 95.55% (1332 of 1394 caught)
+surviving mutants: 62
+ok    repo  git work tree at /Users/anvit/Downloads/Projects/cron-parser
+ok    clean tree  no uncommitted changes
+ok    package.json  package.json is readable
+ok    test runner  jest 30.5.2
+ok    stryker  @stryker-mutator/core 10.1.1
+ok    tooling mismatch  no Mocha conflict
+ok    node  Node 26.7.0
+ok    tirion  tirion --version exits 0
+ok    claude login env  USER and LOGNAME are set
+stopping after the current mutant; send another signal to exit now
+stop reason: aborted
+proven: 13
+gave up: 9
+errored: 0
+remaining: 40
+tokens in 4665027 out 137285
+steps replayed 0 fresh 54
+ledger length 16
+ledger head 13588167928043495e000c923dd4ffce6f30fffae0b6f00cd8f6ed2b690b2d24
+ledger verify ok
+run log: /Users/anvit/Downloads/Projects/temper/runs/run-20261219-150150.log
+2026-12-19T16:08:45Z note: the editor crashed at about 16:01Z and sent a termination signal; the wrapper script died, the crew finished mutant 618 and stopped cleanly at 16:08:22Z (ledger verified); resuming the same job for the remaining 6.66 hours in its own session
+2026-12-19T16:08:45Z overnight run for 6.66 hours, config temper.pass2.config.json
+ok    repo  git work tree at /Users/anvit/Downloads/Projects/cron-parser
+warn  clean tree  14 path(s) have uncommitted changes
+ok    package.json  package.json is readable
+ok    test runner  jest 30.5.2
+ok    stryker  @stryker-mutator/core 10.1.1
+ok    tooling mismatch  no Mocha conflict
+ok    node  Node 26.7.0
+ok    tirion  tirion --version exits 0
+ok    claude login env  USER and LOGNAME are set
+stop reason: finished
+proven: 25
+gave up: 37
+errored: 0
+remaining: 0
+tokens in 9152086 out 216591
+steps replayed 54 fresh 102
+ledger length 40
+ledger head d834936163f692e70fbec78b52da6e2a99f6ea712591572b4c9bc2d4af618b82
+ledger verify ok
+run log: /Users/anvit/Downloads/Projects/temper/runs/run-20261219-150150.log
+2026-12-19T17:08:11Z crew finished
+2026-12-19T17:08:11Z publish started
+stop reason: finished
+merged: 25
+blocked: 0
+errored: 0
+skipped: 0
+mutant 44: merged https://github.com/AnvitDevadiga/cron-parser/pull/91 - the required check passed and the pull request was merged
+mutant 155: merged https://github.com/AnvitDevadiga/cron-parser/pull/92 - the required check passed and the pull request was merged
+mutant 263: merged https://github.com/AnvitDevadiga/cron-parser/pull/93 - the required check passed and the pull request was merged
+mutant 287: merged https://github.com/AnvitDevadiga/cron-parser/pull/94 - the required check passed and the pull request was merged
+mutant 302: merged https://github.com/AnvitDevadiga/cron-parser/pull/95 - the required check passed and the pull request was merged
+mutant 305: merged https://github.com/AnvitDevadiga/cron-parser/pull/96 - the required check passed and the pull request was merged
+mutant 311: merged https://github.com/AnvitDevadiga/cron-parser/pull/97 - the required check passed and the pull request was merged
+mutant 353: merged https://github.com/AnvitDevadiga/cron-parser/pull/98 - the required check passed and the pull request was merged
+mutant 360: merged https://github.com/AnvitDevadiga/cron-parser/pull/99 - the required check passed and the pull request was merged
+mutant 375: merged https://github.com/AnvitDevadiga/cron-parser/pull/100 - the required check passed and the pull request was merged
+mutant 392: merged https://github.com/AnvitDevadiga/cron-parser/pull/101 - the required check passed and the pull request was merged
+mutant 555: merged https://github.com/AnvitDevadiga/cron-parser/pull/102 - the required check passed and the pull request was merged
+mutant 618: merged https://github.com/AnvitDevadiga/cron-parser/pull/103 - the required check passed and the pull request was merged
+mutant 1325: merged https://github.com/AnvitDevadiga/cron-parser/pull/104 - the required check passed and the pull request was merged
+mutant 1485: merged https://github.com/AnvitDevadiga/cron-parser/pull/105 - the required check passed and the pull request was merged
+mutant 1775: merged https://github.com/AnvitDevadiga/cron-parser/pull/106 - the required check passed and the pull request was merged
+mutant 1777: merged https://github.com/AnvitDevadiga/cron-parser/pull/107 - the required check passed and the pull request was merged
+mutant 603: merged https://github.com/AnvitDevadiga/cron-parser/pull/108 - the required check passed and the pull request was merged
+mutant 756: merged https://github.com/AnvitDevadiga/cron-parser/pull/109 - the required check passed and the pull request was merged
+mutant 760: merged https://github.com/AnvitDevadiga/cron-parser/pull/110 - the required check passed and the pull request was merged
+mutant 1849: merged https://github.com/AnvitDevadiga/cron-parser/pull/111 - the required check passed and the pull request was merged
+mutant 1706: merged https://github.com/AnvitDevadiga/cron-parser/pull/112 - the required check passed and the pull request was merged
+mutant 1721: merged https://github.com/AnvitDevadiga/cron-parser/pull/113 - the required check passed and the pull request was merged
+mutant 1781: merged https://github.com/AnvitDevadiga/cron-parser/pull/114 - the required check passed and the pull request was merged
+mutant 1429: merged https://github.com/AnvitDevadiga/cron-parser/pull/115 - the required check passed and the pull request was merged
+2026-12-19T17:23:43Z publish finished with code 0
+2026-12-19T17:23:43Z rescore started
+mutation score 97.35% (1357 of 1394 caught)
+surviving mutants: 37
+2026-12-19T17:42:49Z rescore finished with code 0
+2026-12-19T17:42:49Z report started
+report written to /Users/anvit/Downloads/Projects/temper/runs/run-20261219-150150-report.md
+## Result
+
+- Mutation score before: 95.55% (1332 of 1394 caught).
+- Mutation score after: 97.35% (1357 of 1394 caught), measured by a fresh Stryker run.
+- Proven: 25.
+- Gave up: 37.
+- Errored: 0.
+- Not reached: 0.
+- Stop reason: the crew finished the mutants it chose to try.
+- Pull requests: 25 opened, 25 merged after the checks passed, 0 blocked, 0 errored.
+
+2026-12-19T17:42:50Z report finished with code 0
