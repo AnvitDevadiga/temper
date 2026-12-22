@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="218" viewBox="0 0 1010 218" role="img" aria-labelledby="t d"><title id="t">Results</title><desc id="d">Mutation score 96.3 percent, up from 78.8. The crew ran 8 hours 0 minutes 29 seconds untouched. 365 of 365 proven tests merged and confirmed by an independent re-run. The kill -9 crash recovery test passed.</desc>
+<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect x="1" y="6" width="231" height="206" rx="4" fill="#100c1d" stroke="#ffeb4e" stroke-width="1.6"/>
+<rect x="1" y="6" width="231" height="3" fill="#4df2ff" opacity=".9"/>
+<text x="17" y="42" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="700" letter-spacing="2" fill="#ffeb4e">MUTATION SCORE</text>
+<text x="17" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="172" lengthAdjust="spacingAndGlyphs" fill="#4df2ff" filter="url(#glow)" opacity=".75">96.3%</text>
+<text x="17" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="172" lengthAdjust="spacingAndGlyphs" fill="#c9fbff">96.3%</text>
+<text x="17" y="152" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#f5f1ff">up from 78.8%</text>
+<text x="17" y="178" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">2,394 of 2,486 bugs caught</text>
+<rect x="260" y="6" width="231" height="206" rx="4" fill="#100c1d" stroke="#242036" stroke-width="1"/>
+<rect x="260" y="6" width="231" height="3" fill="#4df2ff" opacity=".9"/>
+<text x="276" y="42" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="700" letter-spacing="2" fill="#ffeb4e">RAN UNTOUCHED</text>
+<text x="276" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="186" lengthAdjust="spacingAndGlyphs" fill="#4df2ff" filter="url(#glow)" opacity=".75">8h 00m</text>
+<text x="276" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="186" lengthAdjust="spacingAndGlyphs" fill="#c9fbff">8h 00m</text>
+<text x="276" y="152" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#f5f1ff">8 h 0 min 29 s</text>
+<text x="276" y="178" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">no restart in the crew log</text>
+<rect x="519" y="6" width="231" height="206" rx="4" fill="#100c1d" stroke="#242036" stroke-width="1"/>
+<rect x="519" y="6" width="231" height="3" fill="#4df2ff" opacity=".9"/>
+<text x="535" y="42" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="700" letter-spacing="2" fill="#ffeb4e">PROVEN AND MERGED</text>
+<text x="535" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="198" lengthAdjust="spacingAndGlyphs" fill="#4df2ff" filter="url(#glow)" opacity=".75">365/365</text>
+<text x="535" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="198" lengthAdjust="spacingAndGlyphs" fill="#c9fbff">365/365</text>
+<text x="535" y="152" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#f5f1ff">all merged after SonarQube</text>
+<text x="535" y="178" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">re-run confirmed all 365</text>
+<rect x="778" y="6" width="231" height="206" rx="4" fill="#100c1d" stroke="#242036" stroke-width="1"/>
+<rect x="778" y="6" width="231" height="3" fill="#4df2ff" opacity=".9"/>
+<text x="794" y="42" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="700" letter-spacing="2" fill="#ffeb4e">PULL THE PLUG</text>
+<text x="794" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#4df2ff" filter="url(#glow)" opacity=".75">PASS</text>
+<text x="794" y="112" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="54" font-weight="700" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#c9fbff">PASS</text>
+<text x="794" y="152" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#f5f1ff">kill -9, then resume</text>
+<text x="794" y="178" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">no finished work repeated</text>
+</svg>

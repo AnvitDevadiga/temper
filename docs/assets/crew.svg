@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="452" viewBox="0 0 1010 452" role="img" aria-labelledby="t d"><title id="t">How the crew works</title><desc id="d">Scout plants bugs with Stryker and ranks the survivors. Writer, which is Tirion, writes one test per bug. Referee proves the test on real code and on the bugged code. Publisher opens a pull request per proven test, merged after SonarQube passes. Reporter writes the morning report. Omega keeps a durable journal under all of it.</desc>
+<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect width="1010" height="452" rx="16" fill="#080613"/><rect x=".5" y=".5" width="1009" height="451" rx="16" fill="none" stroke="#2f2650"/>
+<text x="24" y="42" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" font-weight="700" letter-spacing="3" fill="#ffeb4e">HOW THE CREW WORKS</text>
+<text x="986" y="42" text-anchor="end" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" letter-spacing="1.6" fill="#b1aec3">ONE TEST PER SURVIVING BUG</text>
+<rect x="24" y="62" width="170" height="206" rx="4" fill="#100c1d" stroke="#242036"/>
+<rect x="24" y="62" width="170" height="4" fill="#4df2ff"/>
+<text x="38" y="100" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f1ff" textLength="76" lengthAdjust="spacingAndGlyphs">SCOUT</text>
+<text x="38" y="122" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#4df2ff">STRYKER</text>
+<text x="38" y="154" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">Plants bugs in your</text>
+<text x="38" y="176" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">code one at a time</text>
+<text x="38" y="198" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">and lists the ones</text>
+<text x="38" y="220" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">your tests miss,</text>
+<text x="38" y="242" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">easiest first.</text>
+<path d="M198,162 h14 m-6,-6 l6,6 l-6,6" fill="none" stroke="#4df2ff" stroke-width="2.4" stroke-linecap="square"/>
+<rect x="222" y="62" width="170" height="206" rx="4" fill="#100c1d" stroke="#242036"/>
+<rect x="222" y="62" width="170" height="4" fill="#ff5adc"/>
+<text x="236" y="100" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f1ff" textLength="91" lengthAdjust="spacingAndGlyphs">WRITER</text>
+<text x="236" y="122" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#ff5adc">TIRION</text>
+<text x="236" y="154" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">Writes one test</text>
+<text x="236" y="176" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">aimed at one</text>
+<text x="236" y="198" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">surviving bug.</text>
+<text x="236" y="220" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">A failed test gets</text>
+<text x="236" y="242" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">another try.</text>
+<path d="M396,162 h14 m-6,-6 l6,6 l-6,6" fill="none" stroke="#4df2ff" stroke-width="2.4" stroke-linecap="square"/>
+<rect x="420" y="62" width="170" height="206" rx="4" fill="#100c1d" stroke="#242036"/>
+<rect x="420" y="62" width="170" height="4" fill="#ffeb4e"/>
+<text x="434" y="100" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f1ff" textLength="106" lengthAdjust="spacingAndGlyphs">REFEREE</text>
+<text x="434" y="122" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#ffeb4e">PROOF</text>
+<text x="434" y="154" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">Runs the test on</text>
+<text x="434" y="176" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">the real code and</text>
+<text x="434" y="198" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">on the bugged code.</text>
+<text x="434" y="220" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">It never trusts</text>
+<text x="434" y="242" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">the Writer.</text>
+<path d="M594,162 h14 m-6,-6 l6,6 l-6,6" fill="none" stroke="#4df2ff" stroke-width="2.4" stroke-linecap="square"/>
+<rect x="618" y="62" width="170" height="206" rx="4" fill="#100c1d" stroke="#242036"/>
+<rect x="618" y="62" width="170" height="4" fill="#4df2ff"/>
+<text x="632" y="100" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f1ff" textLength="106" lengthAdjust="spacingAndGlyphs">PUBLISH</text>
+<text x="632" y="122" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#4df2ff">SONARQUBE GATE</text>
+<text x="632" y="154" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">One pull request per</text>
+<text x="632" y="176" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">proven test, merged</text>
+<text x="632" y="198" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">only after the</text>
+<text x="632" y="220" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">required check</text>
+<text x="632" y="242" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">passes.</text>
+<path d="M792,162 h14 m-6,-6 l6,6 l-6,6" fill="none" stroke="#4df2ff" stroke-width="2.4" stroke-linecap="square"/>
+<rect x="816" y="62" width="170" height="206" rx="4" fill="#100c1d" stroke="#242036"/>
+<rect x="816" y="62" width="170" height="4" fill="#ff5adc"/>
+<text x="830" y="100" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f1ff" textLength="122" lengthAdjust="spacingAndGlyphs">REPORTER</text>
+<text x="830" y="122" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#ff5adc">MORNING REPORT</text>
+<text x="830" y="154" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">Score before and</text>
+<text x="830" y="176" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">after, every proven</text>
+<text x="830" y="198" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">test, and what</text>
+<text x="830" y="220" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="14.5" fill="#b1aec3">failed.</text>
+<rect x="24" y="290" width="962" height="132" rx="4" fill="#100c1d" stroke="#ff5adc" stroke-width="1.4"/>
+<rect x="24" y="290" width="962" height="4" fill="#ff5adc"/>
+<text x="42" y="326" font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#ffeb4e">OMEGA</text>
+<text x="112" y="326" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="700" fill="#f5f1ff">Durable journal under every step</text>
+<text x="42" y="356" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#b1aec3">Every step is saved to disk. After kill -9 the crew takes over the step that was in flight</text>
+<text x="42" y="378" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#b1aec3">and reads finished steps back from the journal.</text>
+<text x="42" y="404" font-family="'Chakra Petch','Rajdhani','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#b1aec3">Every verdict is also written to a hash-chained ledger: 512 receipts in the overnight run, and the chain verifies.</text>
+</svg>
