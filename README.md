@@ -21,10 +21,18 @@ Built for the WeMakeDevs Night Shift hackathon, with Tirion, Omega from Future A
 ## 01 / Results
 
 <p align="center">
-  <img src="docs/assets/results.svg" width="100%" alt="Results. Mutation score 96.3 percent, up from 78.8, with 2,394 of 2,486 planted bugs caught. The crew ran 8 hours 0 minutes 29 seconds untouched, with no restart in the crew log. 365 of 365 proven tests merged after SonarQube passed, and an independent re-run confirmed all 365. The kill -9 crash recovery test passed.">
+  <img src="docs/assets/results.svg" width="100%" alt="Results of the class-validator run. Mutation score 96.3 percent, up from 78.8, with 2,394 of 2,486 planted bugs caught. The crew ran 8 hours 0 minutes 29 seconds untouched, with no restart in the crew log. 527 surviving bugs found, 365 proven, 118 given up on, 44 not reached. 586 Writer calls and 512 ledger receipts. All 365 proven tests merged after SonarQube passed, and an independent re-run confirmed all 365.">
 </p>
 
-The overnight run on a fork of `class-validator`, 20 December 2026. Below are the top of the morning report and the first and last lines of the overnight log, copied from the files in `runs/`. Lines are left out only where `...` appears. Nothing else is edited.
+<p align="center">
+  <img src="docs/assets/night-city.svg" width="100%" alt="Night city. One block for each of the 527 surviving bugs, in the order the crew tried them. A taller block means Tirion took longer to write the test. 365 blocks are proven tests, 65 are bugs where no tests ran because the planted bug does not compile, 31 are bugs Tirion called equivalent, 22 are bugs where the test passed on the real code and on the bugged code, and 44 were not reached. A chart below shows proven tests per hour in UTC, from 11:00 to 19:00: 29, 54, 53, 47, 32, 44, 29, 44 and 33.">
+</p>
+
+<p align="center">
+  <img src="docs/assets/achievements.svg" width="100%" alt="Four achievements. Night shift: the crew ran 8 hours with nobody touching it. Pull the plug: kill -9 the crew, start it again, and nothing is repeated. Quality gate: 365 pull requests merged, each after SonarQube passed. Show your work: every hand step and every unverified claim is listed.">
+</p>
+
+The overnight run on a fork of `class-validator`, 20 December 2026. The night city and the hourly chart above are read from `runs/run-20261220-112838.log` by `docs/art/make_readme_art.py`. Below are the top of the morning report and the first and last lines of the overnight log, copied from the files in `runs/`. Lines are left out only where `...` appears. Nothing else is edited.
 
 ```text
 # Temper morning report
@@ -70,6 +78,10 @@ Mutation testing checks that. It plants small bugs in your code one at a time, f
 
 Example: the `cron-parser` library has 100% test coverage. We planted 1,394 bugs in it. The tests missed 154 of them, a mutation score of 88.95%.
 
+<p align="center">
+  <img src="docs/assets/divider.svg" width="100%" alt="">
+</p>
+
 ## 03 / How a night shift works
 
 1. **Pick a chore.** Write a test for every bug that survives mutation testing. In the class-validator run the Scout listed 527 of them.
@@ -111,6 +123,10 @@ A second run was done on a fork of `class-validator` on 20 and 21 December 2026.
 The run was done on a MacBook Air M4 (16 GB, no fan). About 10 hours after launch, an editor crash killed the wrapper script during the final scoring step. The crew had already stopped on its 8-hour deadline and the first 300 pull requests had been handled. The scoring step was started again by hand with 3 workers instead of 8, to keep the fanless laptop cool. The console log records both the crash and the restart.
 
 The first publish stopped at the 300 pull request limit that we had set, which left 65 proven tests unpublished. We ran `temper publish` again by hand with a higher limit. The crew log and the console log record that second publish. The score was measured three times after the run: 95.21% with 299 merged tests, 96.3% with 363, and 96.3% with all 365 after the retry. The last two tests did not change the score, because other tests had already caught those two bugs. `runs/run-20261220-112838-notes.md` lists everything done by hand and everything not verified.
+
+<p align="center">
+  <img src="docs/assets/divider.svg" width="100%" alt="">
+</p>
 
 ## 05 / Where to check the claims
 
@@ -275,6 +291,10 @@ This starts a real run, kills it with `kill -9` while Tirion is working, starts 
 
 The recorded tests, on 18 and 21 December, ran before `src/crew.ts` got 4 new lines on 21 December (commit `6de972a`) that stop retrying bugs that do not compile. Those lines do not touch the recovery code, but the recorded tests did not run them. Run the script to check the current code.
 
+<p align="center">
+  <img src="docs/assets/divider.svg" width="100%" alt="">
+</p>
+
 ## 08 / Tools used
 
 - **Tirion** wrote or changed code in this repository through 21 task files, including the first version of the main modules, and it is the Writer in every overnight run. Its own records list 24 build sessions that sent 4,345 lines to `src/` and 6,208 lines to `test/` ([the table](docs/tirion-sessions.md)). Claude Code wrote the task files, checked the results and also edited `src/` by hand. [The build record](docs/tirion-build-record.md) says what is not recorded.
@@ -303,6 +323,12 @@ The recorded tests, on 18 and 21 December, ran before `src/crew.ts` got 4 new li
 ## License
 
 MIT
+
+<p align="center">
+  <img src="docs/assets/debug.svg" width="100%" alt="Summary of this repository on 22 December 2026. Temper 0.1.0. Run run-20261220-112838. The crew ran 8 hours 0 minutes 29 seconds and stopped on its deadline. The ledger has 512 receipts and verifies. 365 pull requests merged, 0 open, 0 blocked. 613 tests pass with 95.7 percent coverage. The SonarQube gate is OK. The Writer is Tirion on claude-haiku-5-5 and made 586 calls. The run was done on a MacBook Air M4 with 16 GB and no fan.">
+</p>
+
+The pictures in this README are drawn by `docs/art/make_readme_art.py`. The night city and the hourly chart are read from `runs/run-20261220-112838.log`, and the step counts from `runs/run-20261220-112838-report.md`. The other numbers in the pictures are typed in from the morning report, the notes and the SonarQube page, and the last panel is a snapshot of 22 December 2026. The art is original, made of plain squares, and is not affiliated with any game or game company.
 
 <p align="center">
   <sub>Temper &nbsp;·&nbsp; MIT &nbsp;·&nbsp; Built for the WeMakeDevs Night Shift hackathon</sub>
