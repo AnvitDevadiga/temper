@@ -529,6 +529,24 @@ def divider():
     put("divider.svg", svg(W, H, "Divider", "A strip of grass, flowers and dirt blocks.", "".join(body)))
 
 
+def watch():
+    W, H = 1010, 112
+    body = [panel(0, 0, W, H, bg="#120c22", hi="#8d7ad6", lo="#05020c", b=4)]
+    body.append(slot(24, 14, 84, bg="#2a1d4d", hi="#0b0716", lo="#5b4a8c"))
+    px = 6
+    tri = []
+    for i, n in enumerate([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]):
+        tri.append(f'<rect x="50" y="{23 + i * px}" width="{n * px}" height="{px}" fill="{PINK}"/>')
+        tri.append(f'<rect x="50" y="{23 + i * px}" width="{px}" height="{px}" fill="#ffc2ee"/>')
+    body.append('<g>' + "".join(tri) + '<animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></g>')
+    body.append(text("WATCH THE DEMO", 130, 20, 5, GOLD, "#3a2a00"))
+    body.append(text("LESS THAN 3 MINUTES. TIRION, THE 8-HOUR LOG AND THE LIVE KILL -9 TEST.", 130, 74, 2, MUTED, "#000000"))
+    body.append(f'<g>{text("CLICK TO PLAY", W - 28, 26, 3, GREEN, "#06240f", anchor="end")}<animate attributeName="opacity" values="1;0;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/></g>')
+    put("watch.svg", svg(W, H, "Watch the demo video",
+        "Button that opens the demo video on YouTube. The video is less than 3 minutes. It shows Tirion's session records, the 8-hour overnight log, and the live kill -9 test.",
+        "".join(body)))
+
+
 def debug():
     W, H = 1010, 268
     left = ["TEMPER 0.1.0", "RUN RUN-20261220-112838", "CREW 8H 0M 29S, STOPPED ON ITS DEADLINE", "LEDGER 512 RECEIPTS, VERIFY OK",
@@ -556,5 +574,6 @@ night_city()
 crew()
 achievements()
 divider()
+watch()
 debug()
 print("wrote", sorted(p.name for p in OUT.glob("*.svg")))

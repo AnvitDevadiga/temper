@@ -12,7 +12,11 @@
   <a href="#04--the-two-runs"><img src="https://img.shields.io/badge/runs%20on-Omega-ffeb4e?labelColor=100c1d&style=flat-square" alt="Runs on Omega"></a>
 </p>
 
-<p align="center"><a href="#01--results">Results</a> &nbsp;·&nbsp; <a href="#03--how-a-night-shift-works">How it works</a> &nbsp;·&nbsp; <a href="#05--where-to-check-the-claims">Check the claims</a> &nbsp;·&nbsp; <a href="#06--get-started">Get started</a> &nbsp;·&nbsp; <a href="#09--limits">Limits</a></p>
+<p align="center"><a href="https://youtu.be/fA_4yatRJfY">Demo video</a> &nbsp;·&nbsp; <a href="#01--results">Results</a> &nbsp;·&nbsp; <a href="#03--how-a-night-shift-works">How it works</a> &nbsp;·&nbsp; <a href="#05--where-to-check-the-claims">Check the claims</a> &nbsp;·&nbsp; <a href="#06--get-started">Get started</a> &nbsp;·&nbsp; <a href="#09--limits">Limits</a></p>
+
+<p align="center">
+  <a href="https://youtu.be/fA_4yatRJfY"><img src="docs/assets/watch.svg" width="100%" alt="Watch the demo video on YouTube. It is less than 3 minutes and shows Tirion's session records, the 8-hour overnight log, and the live kill -9 test."></a>
+</p>
 
 **Temper finds the bugs your tests miss, then writes tests that catch them.** It is built to run overnight, and it proves every test by running it.
 
@@ -134,6 +138,7 @@ The first publish stopped at the 300 pull request limit that we had set, which l
 |---|---|
 | The crew ran untouched for more than 6 hours | `runs/run-20261220-112838.log`, crew lines from 11:28 to 19:29 UTC, and `runs/overnight-cv-console.log` |
 | The crew survives being killed | The restart at 15:14 UTC in `runs/run-20261218-145941.log` ("took over the lock left by dead pid"), and a recorded repeat in `runs/pull-the-plug-20261221.txt` with its log |
+| A short demo of Tirion, the overnight log and the kill test | [The demo video on YouTube](https://youtu.be/fA_4yatRJfY), less than 3 minutes. The kill -9 clip is sped up about 4x, and the video says so on screen |
 | What the run produced | `runs/run-20261220-112838-report.md`. The first version of the report is kept next to it, because the notes explain why it was replaced |
 | What was done by hand | `runs/run-20261220-112838-notes.md` |
 | How Tirion was used | `docs/tirion-build-record.md`, `docs/tirion-sessions.md` (from Tirion's own session records) and the task files in `docs/tirion-tasks/` |
