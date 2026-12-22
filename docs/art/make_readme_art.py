@@ -396,7 +396,7 @@ def night_city():
         body.append(text(str(cnt[k]), lx + 42, y + 20, 2, GOLD, "#000000"))
     notes = [f"{total - cnt['notreached']} TRIED, {total} IN ALL", "ORDER: DOWN THE LEFT", "EDGE FIRST, THEN ACROSS.", "",
              "EQUIVALENT IS TIRION'S", "OWN CLAIM. IT WAS NOT", "CHECKED.", "",
-             "NO TESTS RAN MEANS THE", "PLANTED BUG DID NOT", "COMPILE."]
+             "NO TESTS RAN: 60 BUGS DID", "NOT COMPILE WHEN PLANTED,", "5 ARE UNEXPLAINED."]
     for j, ln in enumerate(notes):
         if ln:
             body.append(text(ln, lx, ly + 246 + j * 20, 2, MUTED, "#000000"))
@@ -440,7 +440,7 @@ def night_city():
         body.append(text(h, x + 16, base_y + 12, 2, INK, "#000000", anchor="middle"))
     body.append(f'<rect x="40" y="{base_y}" width="{W - 80}" height="4" fill="#4a3a7a"/>')
     desc = ("Night city. One block for each of the 527 bugs the Scout found, in the order the crew tried them. A taller block means Tirion spent more time writing "
-            f"the test. {cnt['proven']} blocks are proven tests, {cnt['notests']} are bugs where no tests ran because the planted bug does not compile, "
+            f"the test. {cnt['proven']} blocks are proven tests, {cnt['notests']} are bugs where no tests ran (60 of them do not compile when planted and 5 are unexplained), "
             f"{cnt['equiv']} are bugs Tirion called equivalent, {cnt['both']} are bugs where the test passed on the real code and on the bugged code, "
             f"and {cnt['notreached']} were not reached. A second chart shows proven tests per hour, from 11:00 to 19:00 UTC: "
             + ", ".join(f"{h} had {by_hour[h]}" for h in hours) + ".")

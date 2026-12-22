@@ -29,7 +29,7 @@ Built for the WeMakeDevs Night Shift hackathon, with Tirion, Omega from Future A
 </p>
 
 <p align="center">
-  <img src="docs/assets/night-city.svg" width="100%" alt="Night city. One block for each of the 527 surviving bugs, in the order the crew tried them. A taller block means Tirion took longer to write the test. 365 blocks are proven tests, 65 are bugs where no tests ran because the planted bug does not compile, 31 are bugs Tirion called equivalent, 22 are bugs where the test passed on the real code and on the bugged code, and 44 were not reached. A chart below shows proven tests per hour in UTC, from 11:00 to 19:00: 29, 54, 53, 47, 32, 44, 29, 44 and 33.">
+  <img src="docs/assets/night-city.svg" width="100%" alt="Night city. One block for each of the 527 surviving bugs, in the order the crew tried them. A taller block means Tirion took longer to write the test. 365 blocks are proven tests, 65 are bugs where no tests ran (60 of them do not compile when planted, and 5 are unexplained), 31 are bugs Tirion called equivalent, 22 are bugs where the test passed on the real code and on the bugged code, and 44 were not reached. A chart below shows proven tests per hour in UTC, from 11:00 to 19:00: 29, 54, 53, 47, 32, 44, 29, 44 and 33.">
 </p>
 
 <p align="center">
@@ -203,7 +203,7 @@ Create `temper.config.json`. Relative paths are resolved from this file.
     "maxMutants": 200,
     "maxAttempts": 2,
     "maxHours": null,
-    "pauseMs": 0,
+    "pauseMs": 30000,
     "writer": {
       "command": "tirion",
       "provider": "claude_code",
@@ -231,7 +231,7 @@ Create `temper.config.json`. Relative paths are resolved from this file.
 
 `format` is optional. It is one command that rewrites the new test into your repository's style, for example `prettier --write {testFile}`. It runs before the checks, and the Referee judges and records the formatted file, so the recorded hash matches the file that gets published. Use it when your CI rejects badly formatted tests. If the formatter fails, the test is rejected and the error is sent back to Tirion.
 
-The `crew` block is optional and the values above are the defaults. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
+The `crew` block is optional. The values above are the defaults, except `pauseMs`: its default is `0`, and `30000` is what the class-validator run used. `passEnv` lists the names of environment variables to hand to Tirion, for example an API key for another provider. Never put the key itself in this file.
 
 The `publish` block is needed only for `temper publish`. `repo` is the GitHub repository that receives the pull requests, and `requiredCheck` is the name of the check that must pass before a merge. Branches are named `<branchPrefix>/m<id>`. Use a new prefix for each pass, so an earlier pull request is never mistaken for a new one. `merge` is `false` unless you set it to `true`, which leaves every pull request open for a person to merge. `maxPulls` caps how many pull requests one publish opens, and `temper publish --max-prs <n>` raises the cap for one run.
 
